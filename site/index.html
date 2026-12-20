@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pivo — reworked &amp; optimized VODKA fork · live statistics</title>
-  <meta name="description" content="Pivo — a reworked and optimized fork of VODKA: a GTA VI recomp runtime for Windows that launches the game itself. Live downloads, releases, community and telemetry statistics.">
-  <meta name="theme-color" content="#0c0913">
-  <meta property="og:title" content="Pivo — live project statistics">
-  <meta property="og:description" content="Downloads, releases, stars, community activity and telemetry for Pivo — a reworked, optimized fork of VODKA for Windows.">
+  <title>Pivo — GTA VI recomp runtime for Windows</title>
+  <meta name="description" content="Pivo is a reworked and optimized fork of VODKA: a standalone GTA VI recomp runtime, pivo.exe and Pivo Launcher for Windows. Real GitHub releases, downloads and languages.">
+  <meta name="theme-color" content="#0a0704">
+  <meta property="og:title" content="Pivo — GTA VI recomp runtime for Windows">
+  <meta property="og:description" content="Standalone pivo.exe runtime, direct game launch, honey overlay and Pivo Launcher. Verified GitHub release statistics.">
   <meta property="og:url" content="https://sunsetcomp.github.io/Pivo/">
   <meta property="og:image" content="https://sunsetcomp.github.io/Pivo/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -18,196 +18,207 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="Pivo home">
-      <img src="./logo.svg" alt="" width="36" height="36">
-      <span class="brand-name">Pivo</span>
-      <span class="brand-version" data-bind="latestTag">v1.1.1</span>
-    </a>
-    <nav class="nav" aria-label="Main navigation">
-      <a href="#optimizations">Optimizations</a>
-      <a href="#statistics">Statistics</a>
-      <a href="#downloads">Downloads</a>
-      <a href="#telemetry">Telemetry</a>
-      <a href="#community">Community</a>
-    </nav>
-    <div class="header-actions">
-      <span class="live-pill" id="liveStatus"><i></i> loading…</span>
-      <a class="gh-pill" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">★ <span data-bind="stars">—</span></a>
-      <a class="btn btn-primary" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">Download</a>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Pivo home">
+        <img src="./logo.svg" alt="" width="38" height="38">
+        <span class="brand-name">Pivo</span>
+        <span class="brand-tag" data-bind="latestTag">v1.1.2</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#releases">Releases</a>
+        <a href="#languages">Languages</a>
+        <a href="#download">Download</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-link" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-gold btn-sm" href="#download">Download</a>
+      </div>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero">
+    <section class="hero wrap">
       <div class="hero-copy">
-        <p class="eyebrow">REWORKED &amp; OPTIMIZED FORK OF VODKA</p>
-        <h1>Pivo <span>project monitor</span></h1>
-        <p class="lede">Pivo is a reworked, optimized fork of VODKA: a GTA VI recomp runtime and desktop front-end that launches the game itself. Same solid base as VODKA, rebuilt with Pivo runtime tuning, a honey launcher and direct game launch. Watch releases, downloads, community activity and telemetry in real time.</p>
+        <p class="eyebrow"><i></i> GTA VI recomp runtime · Windows x64</p>
+        <h1>Pivo<span class="brand-dot">.</span><br><span class="h1-thin">Honey for your recomp.</span></h1>
+        <p class="lead">A reworked and optimized fork of VODKA. Pivo rebuilds the runtime as <strong>pivo.exe</strong>, launches the game directly, tunes VRAM pressure and ships with a honey in-game overlay and a rebuilt desktop launcher.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">⬇ Download <span data-bind="latestTag">latest</span></a>
-          <a class="btn btn-ghost" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub repository</a>
-          <a class="btn btn-fluxer" href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Join Fluxer</a>
+          <a class="btn btn-gold" href="#download">Download Pivo <span data-bind="latestTag">v1.1.2</span></a>
+          <a class="btn btn-ghost" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">View source on GitHub</a>
+          <a class="btn btn-text" href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Join Fluxer <span aria-hidden="true">→</span></a>
         </div>
-        <div class="meta-line">
-          <span>Pivo release <b data-bind="latestTag">—</b></span>
-          <span>Updated <b id="updatedAt">—</b></span>
-          <span>License <b>GPL-3.0-or-later</b></span>
-        </div>
+        <ul class="facts" aria-label="Project facts">
+          <li><span>UI</span> <b data-bind="uiLangCount">4</b> languages</li>
+          <li><span>License</span> GPL-3.0-or-later</li>
+          <li><span>Platform</span> Windows x64</li>
+        </ul>
       </div>
-      <div class="hero-card">
-        <div class="hero-card-glow" aria-hidden="true"></div>
-        <img src="./logo.svg" alt="" width="96" height="96">
-        <div class="hero-card-tag">PIVO · LIVE MONITOR</div>
-        <div class="hero-card-number" data-bind="totalDownloads">—</div>
-        <div class="hero-card-label">total release downloads</div>
-        <div class="mini-grid">
-          <div><b data-bind="installs">—</b><span>installs</span></div>
-          <div><b data-bind="uniqueUsers">—</b><span>devices</span></div>
-          <div><b data-bind="releaseCount">—</b><span>releases</span></div>
-          <div><b data-bind="contributors">—</b><span>contributors</span></div>
+
+      <aside class="hero-card" aria-label="Latest release">
+        <div class="hero-card-top">
+          <img class="hero-logo" src="./logo.svg" alt="Pivo logo" width="72" height="72">
+          <span class="tag-pill">Latest release</span>
         </div>
-      </div>
+        <div class="hero-card-tag" data-bind="latestTag">v1.1.2</div>
+        <div class="hero-card-name" data-bind="latestName">Pivo release</div>
+        <div class="hero-card-meta">
+          <span data-bind="latestDate">—</span>
+          <span data-bind="latestDownloads">—</span>
+        </div>
+        <a class="btn btn-gold btn-full" data-link="launcher" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">Download launcher zip <span aria-hidden="true">↓</span></a>
+        <a class="hero-card-link" href="https://github.com/sunsetcomp/Pivo/releases" target="_blank" rel="noopener">All releases on GitHub <span aria-hidden="true">→</span></a>
+      </aside>
     </section>
 
-    <section id="optimizations" class="section">
+    <section class="wrap stats-section" aria-label="Verified GitHub statistics">
+      <div class="stats-head">
+        <p class="eyebrow"><i></i> Verified GitHub data</p>
+        <p class="stats-updated">Updated <span id="updatedAt">—</span></p>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card featured">
+          <span class="stat-label">Package downloads</span>
+          <strong class="stat-value" data-bind="totalDownloads">32</strong>
+          <span class="stat-sub"><b data-bind="installerDownloads">16</b> launcher zips · <b data-bind="sourceDownloads">16</b> source zips</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Launcher downloads</span>
+          <strong class="stat-value" data-bind="installerDownloads">16</strong>
+          <span class="stat-sub">win64 launcher archives</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Releases</span>
+          <strong class="stat-value" data-bind="releaseCount">4</strong>
+          <span class="stat-sub">published on GitHub</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">GitHub stars</span>
+          <strong class="stat-value" data-bind="stars">0</strong>
+          <span class="stat-sub"><b data-bind="forks">0</b> forks · <b data-bind="watchers">0</b> watchers</span>
+        </article>
+      </div>
+      <p class="stats-note">Only public GitHub data: release package downloads, repository stars/forks and language bytes. Banner images and checksum files are not counted as downloads.</p>
+    </section>
+
+    <section id="features" class="wrap section">
       <div class="section-head">
         <div>
-          <p class="eyebrow">REWORKED ON TOP OF VODKA</p>
-          <h2>What Pivo changes in the runtime</h2>
+          <p class="eyebrow"><i></i> What Pivo changes</p>
+          <h2>Built on VODKA. Rebuilt for Pivo.</h2>
         </div>
-        <a class="section-link" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">Source on GitHub ↗</a>
+        <a class="section-link" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">Explore the repository <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="split-grid">
-        <article class="panel"><div class="panel-head"><h3>🎮 Direct game launch</h3><span class="panel-tag">pivo.exe</span></div><p class="opt-text">The runtime binary is rebuilt as <b>pivo.exe</b>. Pivo Launcher runs <b>pivo.exe run game_scarlett_master.exe --execute</b> directly — no second vodka-launcher window in the middle.</p></article>
-        <article class="panel"><div class="panel-head"><h3>🧠 VRAM pressure tuning</h3><span class="panel-tag">8 GB cards</span></div><p class="opt-text">Based on Pivo profiling (90–95% VRAM on 8 GB cards): default <b>+0.5 texture LOD bias</b> and a wider <b>1/12 texture-heap reserve</b> (320–1280 MB) to cut texture bandwidth and thrash.</p></article>
-        <article class="panel"><div class="panel-head"><h3>⚡ Performance build</h3><span class="panel-tag">LTO + PGO</span></div><p class="opt-text">Fat LTO + <code>codegen-units = 1</code> plus a ready <b>PGO script</b> (<code>scripts/build-pivo-pgo.ps1</code>) for profile-guided runtime builds.</p></article>
-      </div>
-      <div class="split-grid three" style="margin-top:14px">
-        <article class="panel"><div class="panel-head"><h3>🍯 Honey in-game menus</h3><span class="panel-tag">F10 / HUD</span></div><p class="opt-text">New <b>honey</b> palette in the Pivo overlay module is the runtime default; seven selectable overlay themes in the launcher.</p></article>
-        <article class="panel"><div class="panel-head"><h3>🖥️ Pivo Launcher</h3><span class="panel-tag">Tauri 2</span></div><p class="opt-text">Honey Glass design, runner auto-detect, <b>Auto-Optimize</b> profile by GPU/VRAM, presets, save import, tweaks with rollback, 15 languages.</p></article>
-        <article class="panel"><div class="panel-head"><h3>🧩 Open fork</h3><span class="panel-tag">GPL-3.0</span></div><p class="opt-text">Same license and upstream credit as VODKA. Runtime optimizations live in the GPU and overlay modules; launcher in <code>launcher/</code>.</p></article>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-num">01</span>
+          <h3>Standalone runtime</h3>
+          <p>The runtime binary is rebuilt as <code>pivo.exe</code>. Pivo Launcher starts <code>game_scarlett_master.exe</code> through it directly — no second vodka-launcher window in the middle.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">02</span>
+          <h3>VRAM pressure tuning</h3>
+          <p>For 8 GB cards: default <b>+0.5 texture LOD bias</b> and a wider <b>1/12 texture-heap reserve</b> (320–1280 MB) to reduce texture bandwidth and thrash.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">03</span>
+          <h3>Performance build</h3>
+          <p>Fat LTO and <code>codegen-units = 1</code>, plus a ready PGO build script <code>scripts/build-pivo-pgo.ps1</code> for profile-guided runtime builds.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">04</span>
+          <h3>Honey overlay</h3>
+          <p>A warm honey palette is the default in the Pivo in-game overlay. Seven selectable overlay themes are available in the launcher.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">05</span>
+          <h3>Pivo Launcher</h3>
+          <p>Tauri 2 desktop front-end with Auto-Optimize profiles by GPU/VRAM, presets, save import, tweaks with rollback and <b>4 UI languages</b>.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-num">06</span>
+          <h3>Open fork</h3>
+          <p>GPL-3.0-or-later, same open base and upstream credit as VODKA by skuza. Fork, runtime and launcher changes by sunsetcomp.</p>
+        </article>
       </div>
     </section>
 
-    <section id="statistics" class="section">
+    <section id="releases" class="wrap section">
       <div class="section-head">
         <div>
-          <p class="eyebrow">PROJECT PULSE</p>
-          <h2>Repository &amp; release statistics</h2>
+          <p class="eyebrow"><i></i> Release history</p>
+          <h2>Every published release.</h2>
         </div>
-        <a class="section-link" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">github.com/sunsetcomp/Pivo ↗</a>
+        <a class="section-link" href="https://github.com/sunsetcomp/Pivo/releases" target="_blank" rel="noopener">Open releases <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="stat-grid">
-        <article class="stat-card"><span class="stat-icon">★</span><div class="stat-value" data-bind="stars">—</div><div class="stat-label">GitHub stars</div><small>Live from GitHub API</small></article>
-        <article class="stat-card"><span class="stat-icon">⑂</span><div class="stat-value" data-bind="forks">—</div><div class="stat-label">Forks</div><small>Reworked VODKA fork</small></article>
-        <article class="stat-card"><span class="stat-icon">👁</span><div class="stat-value" data-bind="watchers">—</div><div class="stat-label">Watchers</div><small>Subscribers</small></article>
-        <article class="stat-card hot"><span class="stat-icon">⬇</span><div class="stat-value" data-bind="totalDownloads">—</div><div class="stat-label">Total downloads</div><small>All releases &amp; assets</small></article>
-        <article class="stat-card"><span class="stat-icon">📦</span><div class="stat-value" data-bind="releaseCount">—</div><div class="stat-label">Releases</div><small>Latest <span data-bind="latestTag">—</span></small></article>
-        <article class="stat-card"><span class="stat-icon">🧩</span><div class="stat-value" data-bind="languagesCount">—</div><div class="stat-label">Languages</div><small>Rust · TypeScript · HLSL</small></article>
+      <div class="release-list" id="releasesList">
+        <div class="loading">Loading releases from stats.json…</div>
       </div>
+      <p class="section-note">Counts cover launcher <code>.zip</code> and source <code>.zip</code> assets only. Banners and checksum files are excluded.</p>
     </section>
 
-    <section id="telemetry" class="section">
+    <section id="languages" class="wrap section">
       <div class="section-head">
         <div>
-          <p class="eyebrow">ANONYMOUS TELEMETRY</p>
-          <h2>Runtime &amp; community monitor</h2>
+          <p class="eyebrow"><i></i> Languages</p>
+          <h2>UI languages and code, separately.</h2>
         </div>
-        <span class="hint">Collected anonymously by Pivo · no paths, names or personal data</span>
       </div>
-      <div class="stat-grid telemetry-grid">
-        <article class="stat-card"><div class="stat-value" data-bind="uniqueUsers">—</div><div class="stat-label">Unique devices</div><small>Last 14 days</small></article>
-        <article class="stat-card hot"><div class="stat-value" data-bind="installs">—</div><div class="stat-label">Installs</div><small>New devices</small></article>
-        <article class="stat-card"><div class="stat-value" data-bind="dau">—</div><div class="stat-label">DAU</div><small>Active today</small></article>
-        <article class="stat-card"><div class="stat-value" data-bind="wau">—</div><div class="stat-label">WAU</div><small>Last 7 days</small></article>
-        <article class="stat-card"><div class="stat-value" data-bind="mau">—</div><div class="stat-label">MAU</div><small>Last 30 days</small></article>
-        <article class="stat-card"><div class="stat-value" data-bind="opens">—</div><div class="stat-label">Launcher opens</div><small>Last 14 days</small></article>
-      </div>
-
-      <div class="chart-grid">
-        <article class="panel">
-          <div class="panel-head"><h3>Active devices by day</h3><span class="panel-tag">14 days</span></div>
-          <div class="bar-chart" id="perDayChart"><div class="empty">Loading chart…</div></div>
-          <div class="legend"><span><i class="dot amber"></i>Active devices</span><span><i class="dot cream"></i>New installs</span></div>
+      <div class="lang-grid">
+        <article class="panel ui-lang-panel">
+          <span class="panel-label">Pivo Launcher interface</span>
+          <div class="ui-lang-count"><b data-bind="uiLangCount">4</b><span>UI languages</span></div>
+          <div class="lang-chips" id="uiLanguageList">
+            <span class="chip">Русский</span>
+            <span class="chip">English</span>
+            <span class="chip">Deutsch</span>
+            <span class="chip">Español</span>
+          </div>
+          <p class="panel-note">Counted from <code>launcher/src/i18n.ts</code> — these are the actual languages supported by the launcher interface.</p>
         </article>
-        <article class="panel">
-          <div class="panel-head"><h3>Online activity by hour</h3><span class="panel-tag">Last 48h</span></div>
-          <div class="spark-wrap" id="onlineChart"><div class="empty">Loading chart…</div></div>
-          <div class="legend"><span><i class="dot amber"></i>Devices online per hour</span></div>
-        </article>
-      </div>
-
-      <div class="split-grid">
-        <article class="panel">
-          <div class="panel-head"><h3>Pivo versions</h3><span class="panel-tag">opens</span></div>
-          <div class="list-bars" id="versionsList"><div class="empty">No telemetry yet</div></div>
-        </article>
-        <article class="panel">
-          <div class="panel-head"><h3>Platforms</h3><span class="panel-tag">OS · arch</span></div>
-          <div class="list-bars" id="platformsList"><div class="empty">No telemetry yet</div></div>
-        </article>
-        <article class="panel">
-          <div class="panel-head"><h3>Runtimes used</h3><span class="panel-tag">launches</span></div>
-          <div class="list-bars" id="runnersList"><div class="empty">No telemetry yet</div></div>
+        <article class="panel code-lang-panel">
+          <span class="panel-label">Repository code composition</span>
+          <div class="lang-bars" id="languageList">
+            <div class="loading">Loading language data…</div>
+          </div>
+          <p class="panel-note" id="languageNote">By bytes from GitHub Linguist. This is code composition, not a count of launcher languages.</p>
         </article>
       </div>
     </section>
 
-    <section id="downloads" class="section">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">RELEASES</p>
-          <h2>Downloads by version</h2>
+    <section id="download" class="wrap section download-section">
+      <div class="download-panel">
+        <div class="download-copy">
+          <p class="eyebrow"><i></i> Ready when you are</p>
+          <h2>Download Pivo <span data-bind="latestTag">v1.1.2</span></h2>
+          <p>Windows x64. The package contains only Pivo launcher and runtime files — no game files are bundled. Source code and checksums are available for every release.</p>
+          <div class="download-actions">
+            <a class="btn btn-gold" data-link="launcher" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">Launcher zip <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-ghost-dark" data-link="source" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">Source zip</a>
+            <a class="btn btn-text-dark" data-link="checksums" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">SHA256SUMS</a>
+          </div>
         </div>
-        <a class="section-link" href="https://github.com/sunsetcomp/Pivo/releases" target="_blank" rel="noopener">All releases ↗</a>
-      </div>
-      <article class="panel">
-        <div class="release-list" id="releasesList"><div class="empty">Loading releases…</div></div>
-      </article>
-    </section>
-
-    <section class="section">
-      <div class="split-grid two">
-        <article class="panel">
-          <div class="panel-head"><h3>Code composition</h3><span class="panel-tag">bytes</span></div>
-          <div class="list-bars" id="languagesList"><div class="empty">Loading languages…</div></div>
-        </article>
-        <article class="panel">
-          <div class="panel-head"><h3>Commit activity</h3><span class="panel-tag">weeks</span></div>
-          <div class="spark-wrap" id="commitChart"><div class="empty">Loading activity…</div></div>
-          <div class="contributors" id="contributorsList"></div>
-        </article>
-      </div>
-    </section>
-
-    <section id="community" class="section community">
-      <div class="community-card">
-        <div>
-          <p class="eyebrow">COMMUNITY</p>
-          <h2>Join the honey side</h2>
-          <p>Chat with other players, share screenshots, suggest ideas and follow Pivo releases. Pivo is a reworked, optimized fork of VODKA that runs the game itself — and the community lives on Fluxer and GitHub Discussions.</p>
-        </div>
-        <div class="community-actions">
-          <a class="btn btn-fluxer" href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Fluxer community</a>
-          <a class="btn btn-primary" href="https://github.com/sunsetcomp/Pivo/discussions" target="_blank" rel="noopener">GitHub Discussions</a>
-          <a class="btn btn-ghost" href="https://github.com/sunsetcomp/Pivo/releases" target="_blank" rel="noopener">Releases</a>
-        </div>
+        <img class="download-logo" src="./logo.svg" alt="" width="136" height="136">
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div>
-      <b>Pivo</b> — a reworked and optimized fork of the open-source <a href="https://github.com/skuza/vodka" target="_blank" rel="noopener">VODKA project</a> by skuza. GTA VI recomp runtime for Windows. GPL-3.0-or-later.
-    </div>
-    <div class="footer-links">
-      <a href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Fluxer</a>
-      <a href="https://github.com/sunsetcomp/Pivo/discussions" target="_blank" rel="noopener">Discussions</a>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="./logo.svg" alt="" width="30" height="30">
+        <span><b>Pivo</b> — a reworked and optimized fork of the open-source <a href="https://github.com/skuza/vodka" target="_blank" rel="noopener">VODKA project</a> by skuza. GPL-3.0-or-later.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/sunsetcomp/Pivo/blob/main/README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/sunsetcomp/Pivo/discussions" target="_blank" rel="noopener">Discussions</a>
+        <a href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Fluxer</a>
+      </div>
     </div>
   </footer>
 

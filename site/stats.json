@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T22:19:35.845Z",
+  "generatedAt": "2026-12-20T22:29:17.137Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -8,170 +8,225 @@
     "forks": 0,
     "watchers": 0,
     "openIssues": 0,
-    "sizeKb": 19830,
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-20T22:19:17Z"
+    "pushedAt": "2026-12-20T22:27:16Z"
   },
   "releaseCount": 4,
   "latestRelease": {
     "tag": "v1.1.2",
     "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-    "downloads": 26,
+    "publishedAt": "2026-12-20T20:05:23Z",
+    "prerelease": false,
+    "downloads": 10,
+    "installerDownloads": 7,
+    "sourceDownloads": 3,
     "assetsCount": 4,
+    "packageAssetsCount": 2,
     "assets": [
       {
         "name": "banner.png",
-        "downloads": 12,
-        "sizeMb": 0.4
+        "kind": "image",
+        "downloads": 13,
+        "sizeMb": 0.4,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/banner.png"
       },
       {
         "name": "Pivo-1.1.2-win64.zip",
+        "kind": "installer",
         "downloads": 7,
-        "sizeMb": 5.2
+        "sizeMb": 5.2,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/Pivo-1.1.2-win64.zip"
       },
       {
         "name": "Pivo-Source-1.1.2.zip",
+        "kind": "source",
         "downloads": 3,
-        "sizeMb": 22.2
+        "sizeMb": 22.2,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/Pivo-Source-1.1.2.zip"
       },
       {
         "name": "SHA256SUMS.txt",
+        "kind": "checksum",
         "downloads": 4,
-        "sizeMb": 0
+        "sizeMb": 0,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/SHA256SUMS.txt"
       }
-    ],
-    "publishedAt": "2026-12-20T20:05:23Z",
-    "prerelease": false
+    ]
   },
-  "totalDownloads": 89,
-  "totalAssets": 16,
+  "totalDownloads": 32,
+  "installerDownloads": 16,
+  "sourceDownloads": 16,
   "releases": [
     {
       "tag": "v1.1.2",
       "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-      "downloads": 26,
+      "publishedAt": "2026-12-20T20:05:23Z",
+      "prerelease": false,
+      "downloads": 10,
+      "installerDownloads": 7,
+      "sourceDownloads": 3,
       "assetsCount": 4,
+      "packageAssetsCount": 2,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 12,
-          "sizeMb": 0.4
+          "kind": "image",
+          "downloads": 13,
+          "sizeMb": 0.4,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/banner.png"
         },
         {
           "name": "Pivo-1.1.2-win64.zip",
+          "kind": "installer",
           "downloads": 7,
-          "sizeMb": 5.2
+          "sizeMb": 5.2,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/Pivo-1.1.2-win64.zip"
         },
         {
           "name": "Pivo-Source-1.1.2.zip",
+          "kind": "source",
           "downloads": 3,
-          "sizeMb": 22.2
+          "sizeMb": 22.2,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/Pivo-Source-1.1.2.zip"
         },
         {
           "name": "SHA256SUMS.txt",
+          "kind": "checksum",
           "downloads": 4,
-          "sizeMb": 0
+          "sizeMb": 0,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/SHA256SUMS.txt"
         }
-      ],
-      "publishedAt": "2026-12-20T20:05:23Z",
-      "prerelease": false
+      ]
     },
     {
       "tag": "v1.1.0",
       "name": "🍯 Pivo 1.1.0 — Overlay themes, Auto-Optimize & What's New",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.0",
-      "downloads": 17,
+      "publishedAt": "2026-12-20T18:53:12Z",
+      "prerelease": false,
+      "downloads": 6,
+      "installerDownloads": 2,
+      "sourceDownloads": 4,
       "assetsCount": 4,
+      "packageAssetsCount": 2,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 9,
-          "sizeMb": 0.4
+          "kind": "image",
+          "downloads": 10,
+          "sizeMb": 0.4,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.0/banner.png"
         },
         {
           "name": "Pivo-1.1.0-win64.zip",
+          "kind": "installer",
           "downloads": 2,
-          "sizeMb": 5
+          "sizeMb": 5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.0/Pivo-1.1.0-win64.zip"
         },
         {
           "name": "Pivo-Source-1.1.0.zip",
+          "kind": "source",
           "downloads": 4,
-          "sizeMb": 21.3
+          "sizeMb": 21.3,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.0/Pivo-Source-1.1.0.zip"
         },
         {
           "name": "SHA256SUMS.txt",
+          "kind": "checksum",
           "downloads": 2,
-          "sizeMb": 0
+          "sizeMb": 0,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.0/SHA256SUMS.txt"
         }
-      ],
-      "publishedAt": "2026-12-20T18:53:12Z",
-      "prerelease": false
+      ]
     },
     {
       "tag": "v1.0.1",
       "name": "🍯 Pivo 1.0.1 — Honey in the menus, Honey Glass launcher",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.1",
-      "downloads": 26,
+      "publishedAt": "2026-12-20T18:45:09Z",
+      "prerelease": false,
+      "downloads": 10,
+      "installerDownloads": 5,
+      "sourceDownloads": 5,
       "assetsCount": 4,
+      "packageAssetsCount": 2,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 12,
-          "sizeMb": 0.4
+          "kind": "image",
+          "downloads": 13,
+          "sizeMb": 0.4,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.1/banner.png"
         },
         {
           "name": "Pivo-1.0.1-win64.zip",
+          "kind": "installer",
           "downloads": 5,
-          "sizeMb": 5
+          "sizeMb": 5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.1/Pivo-1.0.1-win64.zip"
         },
         {
           "name": "Pivo-Source-1.0.1.zip",
+          "kind": "source",
           "downloads": 5,
-          "sizeMb": 21.3
+          "sizeMb": 21.3,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.1/Pivo-Source-1.0.1.zip"
         },
         {
           "name": "SHA256SUMS.txt",
+          "kind": "checksum",
           "downloads": 4,
-          "sizeMb": 0
+          "sizeMb": 0,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.1/SHA256SUMS.txt"
         }
-      ],
-      "publishedAt": "2026-12-20T18:45:09Z",
-      "prerelease": false
+      ]
     },
     {
       "tag": "v1.0.0",
       "name": "🍯 Pivo 1.0.0 — First Public Release",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.0",
-      "downloads": 20,
+      "publishedAt": "2026-12-20T18:27:06Z",
+      "prerelease": false,
+      "downloads": 6,
+      "installerDownloads": 2,
+      "sourceDownloads": 4,
       "assetsCount": 4,
+      "packageAssetsCount": 2,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 11,
-          "sizeMb": 0.4
+          "kind": "image",
+          "downloads": 12,
+          "sizeMb": 0.4,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.0/banner.png"
         },
         {
           "name": "Pivo-1.0.0-win64.zip",
+          "kind": "installer",
           "downloads": 2,
-          "sizeMb": 5
+          "sizeMb": 5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.0/Pivo-1.0.0-win64.zip"
         },
         {
           "name": "Pivo-Source-1.0.0.zip",
+          "kind": "source",
           "downloads": 4,
-          "sizeMb": 21.3
+          "sizeMb": 21.3,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.0/Pivo-Source-1.0.0.zip"
         },
         {
           "name": "SHA256SUMS.txt",
+          "kind": "checksum",
           "downloads": 3,
-          "sizeMb": 0
+          "sizeMb": 0,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.0/SHA256SUMS.txt"
         }
-      ],
-      "publishedAt": "2026-12-20T18:27:06Z",
-      "prerelease": false
+      ]
     }
   ],
   "languages": [
@@ -241,184 +296,19 @@
       "pct": 0
     }
   ],
-  "stableRelease": {
-    "tag": "v1.1.2",
-    "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
-    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-    "downloads": 26,
-    "assetsCount": 4,
-    "assets": [
-      {
-        "name": "banner.png",
-        "downloads": 12,
-        "sizeMb": 0.4
-      },
-      {
-        "name": "Pivo-1.1.2-win64.zip",
-        "downloads": 7,
-        "sizeMb": 5.2
-      },
-      {
-        "name": "Pivo-Source-1.1.2.zip",
-        "downloads": 3,
-        "sizeMb": 22.2
-      },
-      {
-        "name": "SHA256SUMS.txt",
-        "downloads": 4,
-        "sizeMb": 0
-      }
+  "uiLanguages": {
+    "count": 4,
+    "codes": [
+      "ru",
+      "en",
+      "de",
+      "es"
     ],
-    "publishedAt": "2026-12-20T20:05:23Z",
-    "prerelease": false
-  },
-  "contributors": [
-    {
-      "login": "sunsetcomp",
-      "avatar": "https://avatars.githubusercontent.com/u/151402082?v=4",
-      "contributions": 14
-    },
-    {
-      "login": "github-actions[bot]",
-      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
-      "contributions": 1
-    }
-  ],
-  "commitActivity": [],
-  "telemetry": {
-    "totalUnique": 1,
-    "installs": 1,
-    "opens": 7,
-    "perDay": [
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 0,
-        "newInstalls": 0
-      },
-      {
-        "date": "",
-        "users": 1,
-        "newInstalls": 1
-      }
-    ],
-    "versions": [
-      {
-        "k": "0.8.2",
-        "n": 3
-      },
-      {
-        "k": "1.1.1",
-        "n": 2
-      },
-      {
-        "k": "1.1.2",
-        "n": 2
-      }
-    ],
-    "platforms": [
-      {
-        "k": "Windows 11 10.0.26300.10|x64",
-        "n": 4
-      },
-      {
-        "k": "windows|x64",
-        "n": 3
-      }
-    ],
-    "events": [
-      {
-        "k": "launch|0.8.2",
-        "n": 2
-      },
-      {
-        "k": "launch|1.1.1",
-        "n": 1
-      }
-    ],
-    "runners": [
-      {
-        "k": "larp",
-        "n": 3
-      }
-    ],
-    "onlineHours": [
-      {
-        "d": 20807,
-        "h": 18,
-        "n": 1
-      },
-      {
-        "d": 20807,
-        "h": 19,
-        "n": 1
-      },
-      {
-        "d": 20807,
-        "h": 20,
-        "n": 2
-      }
-    ],
-    "days": 14,
-    "available": true
+    "names": [
+      "Русский",
+      "English",
+      "Deutsch",
+      "Español"
+    ]
   }
 }

@@ -1,6 +1,6 @@
-// Собирает публичную статистику репозитория Pivo для сайта GitHub Pages.
-// Запуск: GITHUB_TOKEN=... node scripts/update-stats.mjs
-import { writeFile, mkdir } from "node:fs/promises";
+// Builds public, verifiable Pivo repository statistics for the GitHub Pages site.
+// Run: GITHUB_TOKEN=... node scripts/update-stats.mjs
+import { writeFile, mkdir, readFile } from "node:fs/promises";
 
 const owner = "sunsetcomp";
 const repo = "Pivo";
@@ -29,113 +29,88 @@ async function fetchAllReleases() {
   return all;
 }
 
-async function fetchText(url) {
+function classifyAsset(name) {
+  const n = String(name || "").toLowerCase();
+  if (/source.*\.zip$/.test(n) || /^pivo[-_]source/.test(n)) return "source";
+  if (/win64.*\.zip$/.test(n) || /launcher.*\.zip$/.test(n) || /installer.*\.zip$/.test(n)) return "installer";
+  if (/\.zip$/.test(n)) return "package";
+  if (/\.(png|jpe?g|webp|gif)$/.test(n)) return "image";
+  if (/sha256|checksum/.test(n)) return "checksum";
+  return "other";
+}
+
+const UI_LANG_NAMES = {
+  ru: "Русский",
+  en: "English",
+  de: "Deutsch",
+  es: "Español",
+  uk: "Українська",
+  pl: "Polski",
+  fr: "Français",
+  it: "Italiano",
+  pt: "Português",
+  tr: "Türkçe",
+  ja: "日本語",
+  ko: "한국어",
+  zh: "中文",
+  ar: "العربية",
+};
+
+async function readUiLanguages() {
+  let codes = [];
   try {
-    const res = await fetch(url, { headers: { "User-Agent": "Pivo-stats-dashboard" } });
-    if (!res.ok) return "";
-    return await res.text();
+    const src = await readFile(new URL("../launcher/src/i18n.ts", import.meta.url), "utf8");
+    const match = src.match(/export\s+type\s+Lang\s*=\s*([^;]+);/);
+    if (match) codes = Array.from(match[1].matchAll(/"([^"]+)"/g), (m) => m[1]);
   } catch {
-    return "";
+    codes = [];
   }
-}
-
-function dayKey(ts) {
-  return String(Math.floor(ts / 86400));
-}
-
-// Публичная телеметрия из textdb.online (те же ключи, что пишет лаунчер): анонимные агрегаты.
-function parseDay(text) {
-  try {
-    const m = JSON.parse((text || "").trim());
-    if (!m || typeof m !== "object") return null;
-    return m;
-  } catch {
-    return null;
-  }
-}
-
-async function fetchTelemetry(days = 14) {
-  const base = Math.floor(Date.now() / 1000);
-  const keys = [];
-  for (let i = days - 1; i >= 0; i--) keys.push(dayKey(base - i * 86400));
-  const docs = await Promise.all(keys.map((k) => fetchText(`https://textdb.online/pivo_telemetry_v1_${k}`).then(parseDay)));
-  const users = new Set();
-  const versions = {};
-  const platforms = {};
-  const events = {};
-  const runners = {};
-  const perDay = [];
-  const installSet = new Set();
-  let opens = 0;
-  const hours = [];
-  docs.forEach((doc, i) => {
-    if (!doc) { perDay.push({ date: "", users: 0, newInstalls: 0 }); return; }
-    const seen = doc.seen && typeof doc.seen === "object" ? doc.seen : {};
-    const ids = Object.keys(seen);
-    ids.forEach((id) => users.add(id));
-    const pv = doc.pv || {};
-    ids.filter((id) => seen[id] && seen[id].i).forEach((id) => installSet.add(id));
-    opens += Number(pv.opens || 0);
-    perDay.push({ date: "", users: ids.length, newInstalls: Number(pv.installs || 0) });
-    for (const [k, v] of Object.entries(pv)) {
-      if (k.startsWith("v|")) versions[k.slice(2)] = (versions[k.slice(2)] || 0) + Number(v || 0);
-      else if (k.startsWith("os|")) platforms[k.slice(3)] = (platforms[k.slice(3)] || 0) + Number(v || 0);
-    }
-    for (const [k, v] of Object.entries(doc.ev || {})) events[k] = (events[k] || 0) + Number(v || 0);
-    for (const [k, v] of Object.entries(doc.rv || {})) {
-      const name = k.split("|")[0];
-      runners[name] = (runners[name] || 0) + Number(v || 0);
-    }
-    for (const [hk, hv] of Object.entries(doc.hours || {})) {
-      const h = Number(String(hk).replace(/^h/, "")) || 0;
-      hours.push({ d: (base - (days - 1 - i) * 86400) / 86400 | 0, h, n: Number((hv && hv.n) || 0) });
-    }
-  });
-  const toList = (obj) => Object.entries(obj).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n);
+  if (!codes.length) codes = ["ru", "en", "de", "es"];
   return {
-    totalUnique: users.size,
-    installs: installSet.size,
-    opens,
-    perDay,
-    versions: toList(versions),
-    platforms: toList(platforms),
-    events: toList(events),
-    runners: toList(runners),
-    onlineHours: hours.sort((a, b) => (a.d - b.d) || (a.h - b.h)).slice(-24),
-    days,
-    available: docs.some(Boolean),
+    count: codes.length,
+    codes,
+    names: codes.map((code) => UI_LANG_NAMES[code] || code.toUpperCase()),
   };
 }
 
-const [repository, releases, languages, contributors, commitActivity] = await Promise.all([
+const [repository, releases, languages, uiLanguages] = await Promise.all([
   fetchJson(`/repos/${owner}/${repo}`),
   fetchAllReleases(),
   fetchJson(`/repos/${owner}/${repo}/languages`),
-  fetchJson(`/repos/${owner}/${repo}/contributors?per_page=100`).catch(() => []),
-  fetchJson(`/repos/${owner}/${repo}/stats/commit_activity`).catch(() => null),
+  readUiLanguages(),
 ]);
-
-const telemetry = await fetchTelemetry(14);
 
 const published = releases
   .filter((r) => !r.draft)
   .sort((a, b) => new Date(b.published_at || b.created_at) - new Date(a.published_at || a.created_at));
 
 const mapped = published.map((r) => {
-  const assets = (r.assets || []).map((a) => ({
-    name: a.name,
-    downloads: a.download_count || 0,
-    sizeMb: Math.round(((a.size || 0) / 1048576) * 10) / 10,
-  }));
+  const assets = (r.assets || []).map((a) => {
+    const kind = classifyAsset(a.name);
+    return {
+      name: a.name,
+      kind,
+      downloads: a.download_count || 0,
+      sizeMb: Math.round(((a.size || 0) / 1048576) * 10) / 10,
+      downloadUrl: a.browser_download_url,
+    };
+  });
+  const packageAssets = assets.filter((a) => ["installer", "source", "package"].includes(a.kind));
+  const installerDownloads = assets.filter((a) => a.kind === "installer").reduce((s, a) => s + a.downloads, 0);
+  const sourceDownloads = assets.filter((a) => a.kind === "source").reduce((s, a) => s + a.downloads, 0);
+  const downloads = packageAssets.reduce((s, a) => s + a.downloads, 0);
   return {
     tag: r.tag_name,
     name: r.name || r.tag_name,
     url: r.html_url,
-    downloads: assets.reduce((s, a) => s + a.downloads, 0),
-    assetsCount: assets.length,
-    assets,
-    publishedAt: r.published_at,
+    publishedAt: r.published_at || r.created_at,
     prerelease: !!r.prerelease,
+    downloads,
+    installerDownloads,
+    sourceDownloads,
+    assetsCount: assets.length,
+    packageAssetsCount: packageAssets.length,
+    assets,
   };
 });
 
@@ -151,11 +126,10 @@ const stats = {
     fullName: repository.full_name,
     description: repository.description || "",
     htmlUrl: repository.html_url,
-    stars: repository.stargazers_count,
-    forks: repository.forks_count,
+    stars: repository.stargazers_count || 0,
+    forks: repository.forks_count || 0,
     watchers: repository.subscribers_count ?? repository.watchers_count ?? 0,
-    openIssues: repository.open_issues_count,
-    sizeKb: repository.size,
+    openIssues: repository.open_issues_count || 0,
     defaultBranch: repository.default_branch,
     license: repository.license?.spdx_id || repository.license?.name || null,
     createdAt: repository.created_at,
@@ -164,17 +138,11 @@ const stats = {
   releaseCount: mapped.length,
   latestRelease: latest,
   totalDownloads: mapped.reduce((s, r) => s + r.downloads, 0),
-  totalAssets: mapped.reduce((s, r) => s + r.assetsCount, 0),
+  installerDownloads: mapped.reduce((s, r) => s + r.installerDownloads, 0),
+  sourceDownloads: mapped.reduce((s, r) => s + r.sourceDownloads, 0),
   releases: mapped.slice(0, 30),
   languages: langList,
-  stableRelease: mapped.find((r) => !r.prerelease) || latest,
-  contributors: (Array.isArray(contributors) ? contributors : [])
-    .map((c) => ({ login: c.login, avatar: c.avatar_url, contributions: c.contributions || 0 }))
-    .slice(0, 12),
-  commitActivity: Array.isArray(commitActivity)
-    ? commitActivity.slice(-12).map((w) => ({ week: w.week, total: w.total }))
-    : [],
-  telemetry,
+  uiLanguages,
 };
 
 const dir = new URL("../site/", import.meta.url);
@@ -190,14 +158,14 @@ const badge = (label, message) => JSON.stringify({
   labelColor: "1a1206",
   style: "for-the-badge",
 }) + "\n";
-const archives = mapped.reduce((sum, r) => sum + r.assets.filter((a) => /\.zip$/i.test(a.name)).reduce((x, a) => x + a.downloads, 0), 0);
 const badgesDir = new URL("badges/", dir);
 await mkdir(badgesDir, { recursive: true });
 await writeFile(new URL("releases.json", badgesDir), badge("releases", stats.releaseCount));
-await writeFile(new URL("downloads.json", badgesDir), badge("downloads", stats.totalDownloads));
-await writeFile(new URL("archives.json", badgesDir), badge("archives", archives));
+await writeFile(new URL("downloads.json", badgesDir), badge("package downloads", stats.totalDownloads));
+await writeFile(new URL("archives.json", badgesDir), badge("launcher downloads", stats.installerDownloads));
 await writeFile(new URL("version.json", badgesDir), badge("latest", stats.latestRelease?.tag || "-"));
-// Vector overview card rendered directly in the GitHub README (no site visit needed).
+
+// Vector overview card rendered directly in the GitHub README.
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => {
   const v = Number(n || 0);
@@ -205,7 +173,12 @@ const fmt = (n) => {
   if (v >= 1e4) return (v / 1e3).toFixed(1).replace(/\.0$/, "") + "k";
   return v.toLocaleString("en-US");
 };
-const tel = stats.telemetry || {};
+let logoData = "";
+try {
+  const logoBytes = await readFile(new URL("logo-64.png", dir));
+  logoData = `data:image/png;base64,${logoBytes.toString("base64")}`;
+} catch { logoData = ""; }
+
 const latestTag = stats.latestRelease?.tag || "-";
 const latestDate = stats.latestRelease?.publishedAt ? new Date(stats.latestRelease.publishedAt).toISOString().slice(0, 10) : "-";
 const topReleases = mapped.slice(0, 4);
@@ -218,6 +191,10 @@ const releaseRows = topReleases.map((r, i) => {
     `<rect x="580" y="${y - 12}" width="${w}" height="11" rx="5.5" fill="url(#bar)"/>` +
     `<text x="888" y="${y}" fill="#fff4dd" font-size="13" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="end">${fmt(r.downloads)}</text>`;
 }).join("");
+const logoMark = logoData
+  ? `<image x="26" y="24" width="40" height="40" href="${logoData}"/>`
+  : `<circle cx="46" cy="44" r="20" fill="url(#gold)"/><text x="46" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#1a1206" font-family="Segoe UI, Arial, sans-serif">P</text>`;
+const uiLangLine = stats.uiLanguages.names.join(" · ");
 const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-label="Pivo live statistics">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151006"/><stop offset="1" stop-color="#0c0913"/></linearGradient>
@@ -230,17 +207,16 @@ const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="43
   <rect x="1" y="1" width="958" height="428" rx="21" fill="none" stroke="#f2b02a" stroke-opacity=".35"/>
   <line x1="40" y1="212" x2="920" y2="212" stroke="#f2b02a" stroke-opacity=".15"/>
   <g fill="#f2b02a" opacity=".45"><circle cx="884" cy="38" r="2.5"/><circle cx="894" cy="46" r="1.8"/><circle cx="904" cy="38" r="2.2"/></g>
-  <circle cx="46" cy="44" r="20" fill="url(#gold)"/>
-  <text x="46" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#1a1206" font-family="Segoe UI, Arial, sans-serif">P</text>
+  ${logoMark}
   <text x="78" y="42" fill="#fff4dd" font-size="22" font-weight="800" font-family="Segoe UI, Arial, sans-serif">Pivo live statistics</text>
-  <text x="78" y="61" fill="#a7926b" font-size="12" font-family="Segoe UI, Arial, sans-serif">Reworked &amp; optimized fork of VODKA · auto-updated ${esc(stats.generatedAt.slice(0, 10))}</text>
+  <text x="78" y="61" fill="#a7926b" font-size="12" font-family="Segoe UI, Arial, sans-serif">Reworked &amp; optimized fork of VODKA · GitHub data · updated ${esc(stats.generatedAt.slice(0, 10))}</text>
   <text x="894" y="44" text-anchor="end" fill="#f2b02a" font-size="14" font-weight="800" font-family="Segoe UI, Arial, sans-serif">${esc(latestTag)}</text>
   <text x="894" y="61" text-anchor="end" fill="#a7926b" font-size="11" font-family="Segoe UI, Arial, sans-serif">latest · ${esc(latestDate)}</text>
   <g font-family="Segoe UI, Arial, sans-serif">
     <rect x="28" y="86" width="190" height="104" rx="14" fill="#f2b02a" fill-opacity=".13" stroke="#f2b02a" stroke-opacity=".4"/>
-    <text x="46" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">DOWNLOADS</text>
+    <text x="46" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">PACKAGE DOWNLOADS</text>
     <text x="46" y="152" fill="#fff4dd" font-size="38" font-weight="800">${fmt(stats.totalDownloads)}</text>
-    <text x="46" y="174" fill="#d9c9a6" font-size="11">all assets · ${fmt(archives)} archives (.zip)</text>
+    <text x="46" y="174" fill="#d9c9a6" font-size="10">${fmt(stats.installerDownloads)} launcher · ${fmt(stats.sourceDownloads)} source</text>
     <rect x="234" y="86" width="150" height="104" rx="14" fill="#1e170d" stroke="#f2b02a" stroke-opacity=".22"/>
     <text x="250" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">RELEASES</text>
     <text x="250" y="152" fill="#fff4dd" font-size="36" font-weight="800">${fmt(stats.releaseCount)}</text>
@@ -250,15 +226,15 @@ const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="43
     <text x="416" y="152" fill="#fff4dd" font-size="36" font-weight="800">${fmt(stats.repo.stars)}</text>
     <text x="416" y="174" fill="#d9c9a6" font-size="11">${fmt(stats.repo.forks)} forks · ${fmt(stats.repo.watchers)} watchers</text>
     <rect x="566" y="86" width="366" height="104" rx="14" fill="#1e170d" stroke="#f2b02a" stroke-opacity=".22"/>
-    <text x="584" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">COMMUNITY TELEMETRY · LAST 14 DAYS</text>
-    <text x="584" y="152" fill="#fff4dd" font-size="30" font-weight="800">${fmt(tel.totalUnique)} <tspan font-size="14" fill="#d9c9a6" font-weight="600">devices</tspan>  ${fmt(tel.installs)} <tspan font-size="14" fill="#d9c9a6" font-weight="600">installs</tspan></text>
-    <text x="584" y="174" fill="#d9c9a6" font-size="11">${fmt(tel.opens)} launcher opens · anonymous, no personal data</text>
+    <text x="584" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">LAUNCHER UI LANGUAGES</text>
+    <text x="584" y="152" fill="#fff4dd" font-size="30" font-weight="800">${fmt(stats.uiLanguages.count)} <tspan font-size="14" fill="#d9c9a6" font-weight="600">languages</tspan></text>
+    <text x="584" y="174" fill="#d9c9a6" font-size="11">${esc(uiLangLine)}</text>
   </g>
-  <text x="492" y="238" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5" font-family="Segoe UI, Arial, sans-serif">DOWNLOADS BY RELEASE</text>
-  <text x="894" y="238" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">all assets</text>
+  <text x="492" y="238" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5" font-family="Segoe UI, Arial, sans-serif">PACKAGE DOWNLOADS BY RELEASE</text>
+  <text x="894" y="238" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">launcher + source zips</text>
   ${releaseRows}
   <text x="894" y="414" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">updated automatically by GitHub Actions · sunsetcomp/Pivo · sunsetcomp.github.io/Pivo</text>
 </svg>
 `;
 await writeFile(new URL("overview.svg", badgesDir), overview);
-console.log(`stats.json + badges + overview.svg updated: ${stats.releaseCount} releases, ${stats.totalDownloads} downloads (${archives} archives), latest ${stats.latestRelease?.tag || "-"}`);
+console.log(`stats.json + badges + overview.svg updated: ${stats.releaseCount} releases, ${stats.totalDownloads} package downloads (${stats.installerDownloads} launcher, ${stats.sourceDownloads} source), ${stats.uiLanguages.count} UI languages, latest ${latestTag}`);
