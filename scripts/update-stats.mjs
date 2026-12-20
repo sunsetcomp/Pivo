@@ -180,4 +180,21 @@ const stats = {
 const dir = new URL("../site/", import.meta.url);
 await mkdir(dir, { recursive: true });
 await writeFile(new URL("stats.json", dir), JSON.stringify(stats, null, 2) + "\n");
-console.log(`stats.json updated: ${stats.releaseCount} releases, ${stats.totalDownloads} downloads, latest ${stats.latestRelease?.tag || "-"}`);
+
+// Auto-updating shields.io endpoint badges (served from GitHub Pages).
+const badge = (label, message) => JSON.stringify({
+  schemaVersion: 1,
+  label,
+  message: String(message),
+  color: "f2b02a",
+  labelColor: "1a1206",
+  style: "for-the-badge",
+}) + "\n";
+const archives = mapped.reduce((sum, r) => sum + r.assets.filter((a) => /\.zip$/i.test(a.name)).reduce((x, a) => x + a.downloads, 0), 0);
+const badgesDir = new URL("badges/", dir);
+await mkdir(badgesDir, { recursive: true });
+await writeFile(new URL("releases.json", badgesDir), badge("releases", stats.releaseCount));
+await writeFile(new URL("downloads.json", badgesDir), badge("downloads", stats.totalDownloads));
+await writeFile(new URL("archives.json", badgesDir), badge("archives", archives));
+await writeFile(new URL("version.json", badgesDir), badge("latest", stats.latestRelease?.tag || "-"));
+console.log(`stats.json + badges updated: ${stats.releaseCount} releases, ${stats.totalDownloads} downloads (${archives} archives), latest ${stats.latestRelease?.tag || "-"}`);
