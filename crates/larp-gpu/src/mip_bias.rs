@@ -1,6 +1,9 @@
-//! `LARP_MIP_BIAS`: an opt-in texture LOD bias added to the samplers the title
-//! makes (`CreateSampler` and `CreateSamplerX`), off by default. Unset or
-//! empty: the title's own bias, the descriptor untouched.
+//! `LARP_MIP_BIAS`: a texture LOD bias added to the samplers the title makes
+//! (`CreateSampler` and `CreateSamplerX`). Pivo 1.1.1 defaults to a mild
+//! `+0.5` LOD bias when the variable is unset, trading a touch of texture
+//! sharpness for lower texture bandwidth and VRAM pressure on 8 GB cards
+//! (where saved Pivo profiling held 90-95% of VRAM). Set `LARP_MIP_BIAS=off`
+//! or `LARP_MIP_BIAS=0` to keep the title's own bias untouched.
 //!
 //! - `auto`: NVIDIA's advice for DLSS (Programming Guide 3.5, `DlssMipLevelBias
 //!   = NativeBias + log2(render width / display width) - 1.0`): the title's
@@ -71,10 +74,24 @@ pub(crate) fn parse(value: &str) -> Mode {
     }
 }
 
+/// Pivo's conservative default LOD bias when `LARP_MIP_BIAS` is unset.
+/// Positive values sample lower-resolution mips, easing texture bandwidth
+/// when VRAM is nearly full.
+pub(crate) const PIVO_DEFAULT_OFFSET: f32 = 0.5;
+
+/// Resolves the mode from an optional environment value; `None` (unset)
+/// selects Pivo's default bias, an explicit value is parsed as before.
+pub(crate) fn mode_from(value: Option<&str>) -> Mode {
+    match value {
+        None => Mode::Offset(PIVO_DEFAULT_OFFSET),
+        Some(v) => parse(v),
+    }
+}
+
 /// The mode configured by `LARP_MIP_BIAS` at startup.
 fn mode() -> Mode {
     static MODE: OnceLock<Mode> = OnceLock::new();
-    *MODE.get_or_init(|| std::env::var(SWITCH).map_or(Mode::Off, |v| parse(&v)))
+    *MODE.get_or_init(|| mode_from(std::env::var(SWITCH).ok().as_deref()))
 }
 
 /// Updates the render-to-display width ratio used by `LARP_MIP_BIAS=auto`
@@ -269,6 +286,15 @@ mod tests {
         assert_eq!(parse("-1.5"), Mode::Offset(-1.5));
         assert_eq!(parse("0.5"), Mode::Offset(0.5));
         assert_eq!(parse("-99"), Mode::Offset(-MAX_OFFSET));
+    }
+
+    #[test]
+    fn pivo_default_bias_is_conservative_and_opt_out_works() {
+        assert_eq!(mode_from(None), Mode::Offset(PIVO_DEFAULT_OFFSET));
+        assert_eq!(mode_from(Some("off")), Mode::Off);
+        assert_eq!(mode_from(Some("0")), Mode::Offset(0.0));
+        assert_eq!(mode_from(Some("auto")), Mode::Auto);
+        assert_eq!(offset(mode_from(None), None), 0.5);
     }
 
     #[test]

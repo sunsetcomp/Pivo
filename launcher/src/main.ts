@@ -15,7 +15,7 @@ import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, runnerPathKey, 
 
 type Any = Record<string, any>;
 
-const VERSION_FALLBACK = "1.1.0";
+const VERSION_FALLBACK = "1.1.1";
 const URL_DLSS5 = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 const URL_Pivo = "https://github.com/sunsetcomp/Pivo";
 const URL_BUILDWATCH = "https://buildwatch.online/";

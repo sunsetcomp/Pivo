@@ -1,5 +1,17 @@
 # Pivo Changelog
 
+## 1.1.1 — 2026-12-20
+
+### Runtime code optimizations (crates/larp-gpu, crates/larp-overlay)
+- **Texture LOD policy (`mip_bias.rs`):** Pivo now defaults to a mild `+0.5` sampler LOD bias when `LARP_MIP_BIAS` is unset. Based on saved profiling (`pivo-profiling-20261216`) where the game held 90–95% of 8 GB VRAM while the GPU was not pegged, this trades a touch of texture sharpness for lower texture bandwidth and working set. Opt out with `LARP_MIP_BIAS=off` or `LARP_MIP_BIAS=0`; explicit values and `auto` / `auto-soft` work as before.
+- **VRAM headroom (`cardmem.rs`):** texture-heap reserve widened from 1/16 to 1/12 of the budget, bounds raised to 320 MB – 1280 MB. On 8 GB cards this keeps more free VRAM for the compositor (dwm/video wallpaper) and reduces thrash under pressure.
+- **Honey by default (`larp-overlay/src/theme.rs`):** the runtime's default overlay palette is now Honey even when launched without `LARP_OVERLAY_THEME`.
+- **PGO build script (`scripts/build-pivo-pgo.ps1`):** profile-guided optimization workflow for the runtime (`-Cprofile-generate` → training run → `llvm-profdata merge` → `-Cprofile-use`) on top of the existing Fat LTO + codegen-units=1 release profile.
+- Runtime verification: `cargo check -p larp-gpu`, `cargo test -p larp-overlay`, unit tests for the new default bias.
+
+### Launcher
+- Pivo Launcher 1.1.1 version bump; UI and features from 1.1.0 unchanged.
+
 ## 1.1.0 — 2026-12-20
 
 ### Added

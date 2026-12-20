@@ -149,10 +149,12 @@ impl Figures {
 
     /// The free space the streamed textures' heaps are held at while the
     /// use is near the target (`crate::mips` `Store::trim`): what the
-    /// textures of the next frames take with no heap made. A sixteenth of
-    /// the budget, between [`RESERVE_LEAST`] and [`RESERVE_MOST`].
+    /// textures of the next frames take with no heap made. A twelfth of
+    /// the budget, between [`RESERVE_LEAST`] and [`RESERVE_MOST`]. Pivo
+    /// widened this from a sixteenth after profiling showed 8 GB cards at
+    /// 90-95% VRAM with the compositor (dwm) sharing the same budget.
     pub(crate) fn reserve(&self) -> u64 {
-        (self.budget / 16).clamp(RESERVE_LEAST, RESERVE_MOST)
+        (self.budget / 12).clamp(RESERVE_LEAST, RESERVE_MOST)
     }
 }
 
@@ -163,8 +165,8 @@ impl Figures {
 /// (LarpCity PR #5691.)
 const MARGIN_LEAST: u64 = 160 << 20;
 /// The bounds of [`Figures::reserve`].
-const RESERVE_LEAST: u64 = 256 << 20;
-const RESERVE_MOST: u64 = 1 << 30;
+const RESERVE_LEAST: u64 = 320 << 20;
+const RESERVE_MOST: u64 = 1280 << 20;
 
 /// How long figures are held when no frame begins (a load).
 const HELD: Duration = Duration::from_millis(50);

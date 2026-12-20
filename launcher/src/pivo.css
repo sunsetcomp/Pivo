@@ -1,4 +1,4 @@
-/* Pivo 1.1.0 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
+/* Pivo 1.1.1 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) {
   --accent: #f2b02a;
   --accent-2: #d59218;
@@ -40,7 +40,7 @@ html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-s
 }
 
 /* ==========================================================================
-   Pivo 1.1.0 — Honey Glass design pass
+   Pivo 1.1.1 — Honey Glass design pass
    Adds depth, warm glows and tactile hover states on top of the vodka8 shell.
    ========================================================================== */
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-app {
@@ -174,7 +174,7 @@ html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-s
   background: #f2b02a !important;
   box-shadow: 0 0 10px rgba(242, 176, 42, .65) !important;
 }
-/* Pivo 1.1.0 — overlay theme picker, auto-optimize and What's New */
+/* Pivo 1.1.1 — overlay theme picker, auto-optimize and What's New */
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-ovthemes {
   display: flex;
   flex-wrap: wrap;
