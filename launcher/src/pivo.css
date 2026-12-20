@@ -1,4 +1,4 @@
-/* Pivo 0.8.2 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
+/* Pivo 1.0.0 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) {
   --accent: #f2b02a;
   --accent-2: #d59218;

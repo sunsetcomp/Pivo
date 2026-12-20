@@ -1,11 +1,11 @@
 # Pivo Changelog
 
-## 0.8.2 — 2026-12-20
+## 1.0.0 — 2026-12-20
 
 First public Pivo release, built on VODKA 0.8.1.
 
 ### Added
-- Pivo Launcher 0.8.2 — rebuilt Tauri 2 desktop front-end with runner auto-detection, hero dashboard, profiles, presets, save import, tweaks with backup/rollback, logs and diagnostics.
+- Pivo Launcher 1.0.0 — rebuilt Tauri 2 desktop front-end with runner auto-detection, hero dashboard, profiles, presets, save import, tweaks with backup/rollback, logs and diagnostics.
 - Honey theme accent layer (`launcher/src/pivo.css`): amber `#f2b02a` accents, gradient play button, cream-ink active tabs.
 - New Pivo identity: Pivo SVG wordmark, avatar, favicon and 1280×640 project banner.
 - `PIVOPROF` profile fallback (`data\PIVOPROF\settings.ini`) for FPS, upscaler, frame generation and quality keys when no runtime `settings.ini` is present.
@@ -16,7 +16,7 @@ First public Pivo release, built on VODKA 0.8.1.
 
 ### Changed
 - Launcher product name, identifier (`app.pivo.next`), data directory prefix (`PIVO_BASE_DIR`) and repository links are Pivo-branded.
-- Version alignment: launcher and runtime package version 0.8.2; upstream runtime remains VODKA 0.8.1.
+- Version alignment: launcher and runtime package version 1.0.0; upstream runtime remains VODKA 0.8.1.
 - Launcher default language set remains 15 locales; stale LarpX strings removed from de/es/uk language packs and the example Lua plugin.
 
 ### Verified
