@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T21:58:30.090Z",
+  "generatedAt": "2026-12-20T22:00:55.003Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -12,19 +12,19 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-20T21:50:06Z"
+    "pushedAt": "2026-12-20T22:00:29Z"
   },
   "releaseCount": 4,
   "latestRelease": {
     "tag": "v1.1.2",
     "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-    "downloads": 25,
+    "downloads": 26,
     "assetsCount": 4,
     "assets": [
       {
         "name": "banner.png",
-        "downloads": 11,
+        "downloads": 12,
         "sizeMb": 0.4
       },
       {
@@ -46,19 +46,19 @@
     "publishedAt": "2026-12-20T20:05:23Z",
     "prerelease": false
   },
-  "totalDownloads": 85,
+  "totalDownloads": 89,
   "totalAssets": 16,
   "releases": [
     {
       "tag": "v1.1.2",
       "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-      "downloads": 25,
+      "downloads": 26,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 11,
+          "downloads": 12,
           "sizeMb": 0.4
         },
         {
@@ -84,12 +84,12 @@
       "tag": "v1.1.0",
       "name": "🍯 Pivo 1.1.0 — Overlay themes, Auto-Optimize & What's New",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.0",
-      "downloads": 16,
+      "downloads": 17,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 8,
+          "downloads": 9,
           "sizeMb": 0.4
         },
         {
@@ -115,12 +115,12 @@
       "tag": "v1.0.1",
       "name": "🍯 Pivo 1.0.1 — Honey in the menus, Honey Glass launcher",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.1",
-      "downloads": 25,
+      "downloads": 26,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 11,
+          "downloads": 12,
           "sizeMb": 0.4
         },
         {
@@ -146,12 +146,12 @@
       "tag": "v1.0.0",
       "name": "🍯 Pivo 1.0.0 — First Public Release",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.0",
-      "downloads": 19,
+      "downloads": 20,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 10,
+          "downloads": 11,
           "sizeMb": 0.4
         },
         {
@@ -245,12 +245,12 @@
     "tag": "v1.1.2",
     "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-    "downloads": 25,
+    "downloads": 26,
     "assetsCount": 4,
     "assets": [
       {
         "name": "banner.png",
-        "downloads": 11,
+        "downloads": 12,
         "sizeMb": 0.4
       },
       {
@@ -331,7 +331,7 @@
     },
     {
       "week": 1797724800,
-      "total": 17
+      "total": 18
     }
   ],
   "telemetry": {
