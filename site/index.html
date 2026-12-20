@@ -80,13 +80,13 @@
       </div>
       <div class="split-grid">
         <article class="panel"><div class="panel-head"><h3>🎮 Direct game launch</h3><span class="panel-tag">pivo.exe</span></div><p class="opt-text">The runtime binary is rebuilt as <b>pivo.exe</b>. Pivo Launcher runs <b>pivo.exe run game_scarlett_master.exe --execute</b> directly — no second vodka-launcher window in the middle.</p></article>
-        <article class="panel"><div class="panel-head"><h3>🧠 VRAM pressure tuning</h3><span class="panel-tag">8 GB cards</span></div><p class="opt-text">Based on Pivo profiling (90–95% VRAM on 8 GB cards): default <b>+0.5 texture LOD bias</b> (<code>LARP_MIP_BIAS</code>) and a wider <b>1/12 texture-heap reserve</b> (320–1280 MB) to cut texture bandwidth and thrash.</p></article>
+        <article class="panel"><div class="panel-head"><h3>🧠 VRAM pressure tuning</h3><span class="panel-tag">8 GB cards</span></div><p class="opt-text">Based on Pivo profiling (90–95% VRAM on 8 GB cards): default <b>+0.5 texture LOD bias</b> and a wider <b>1/12 texture-heap reserve</b> (320–1280 MB) to cut texture bandwidth and thrash.</p></article>
         <article class="panel"><div class="panel-head"><h3>⚡ Performance build</h3><span class="panel-tag">LTO + PGO</span></div><p class="opt-text">Fat LTO + <code>codegen-units = 1</code> plus a ready <b>PGO script</b> (<code>scripts/build-pivo-pgo.ps1</code>) for profile-guided runtime builds.</p></article>
       </div>
       <div class="split-grid three" style="margin-top:14px">
-        <article class="panel"><div class="panel-head"><h3>🍯 Honey in-game menus</h3><span class="panel-tag">F10 / HUD</span></div><p class="opt-text">New <b>honey</b> palette in <code>larp-overlay</code> is the runtime default; seven selectable overlay themes in the launcher.</p></article>
+        <article class="panel"><div class="panel-head"><h3>🍯 Honey in-game menus</h3><span class="panel-tag">F10 / HUD</span></div><p class="opt-text">New <b>honey</b> palette in the Pivo overlay module is the runtime default; seven selectable overlay themes in the launcher.</p></article>
         <article class="panel"><div class="panel-head"><h3>🖥️ Pivo Launcher</h3><span class="panel-tag">Tauri 2</span></div><p class="opt-text">Honey Glass design, runner auto-detect, <b>Auto-Optimize</b> profile by GPU/VRAM, presets, save import, tweaks with rollback, 15 languages.</p></article>
-        <article class="panel"><div class="panel-head"><h3>🧩 Open fork</h3><span class="panel-tag">GPL-3.0</span></div><p class="opt-text">Same license and upstream credit as VODKA. Runtime optimizations live in <code>crates/larp-gpu</code> and <code>crates/larp-overlay</code>; launcher in <code>launcher/</code>.</p></article>
+        <article class="panel"><div class="panel-head"><h3>🧩 Open fork</h3><span class="panel-tag">GPL-3.0</span></div><p class="opt-text">Same license and upstream credit as VODKA. Runtime optimizations live in the GPU and overlay modules; launcher in <code>launcher/</code>.</p></article>
       </div>
     </section>
 
