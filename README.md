@@ -4,6 +4,8 @@
 
 > Fork of VODKA 0.8.1 by **skuza**. Fork and modifications by **sunsetcomp**. Licensed under GPL-3.0-or-later.
 
+**Links:** [Live statistics site](https://sunsetcomp.github.io/Pivo/) · [GitHub Discussions](https://github.com/sunsetcomp/Pivo/discussions) · [Fluxer community](https://fluxer.gg/lwgea7Sl) · [Releases](https://github.com/sunsetcomp/Pivo/releases)
+
 ![Pivo banner](docs/banner.png)
 
 ## What is inside
@@ -40,6 +42,18 @@ The VODKA runtime itself (crates, shaders, `apps/larp`) is intentionally unchang
 4. Pick a runner, configure the profile and press **Play**.
 
 > The launcher is a front-end for the VODKA runtime. A runtime build is not bundled in the source archive; use your own VODKA 0.8.1 installation. Pivo never redistributes game files.
+
+## Live statistics site
+
+The project monitor lives at **https://sunsetcomp.github.io/Pivo/** and shows live data from the GitHub API plus the anonymous Pivo telemetry (unique devices, installs, DAU/WAU/MAU, versions, platforms, runners):
+
+```powershell
+# refresh the snapshot fallback used by the site
+$env:GITHUB_TOKEN = "<token>"
+node scripts/update-stats.mjs
+```
+
+The site source is in `site/` (deployed to the `gh-pages` branch) and works without a backend: it reads GitHub and textdb.online directly in the browser, falling back to `site/stats.json`.
 
 ## Build from source
 

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pivo — live project & community statistics</title>
+  <meta name="description" content="Pivo — a honey-themed fork of VODKA 0.8.1 with a rebuilt desktop launcher for GTA VI recomp setups. Live downloads, releases, community and telemetry statistics.">
+  <meta name="theme-color" content="#0c0913">
+  <meta property="og:title" content="Pivo — live project statistics">
+  <meta property="og:description" content="Downloads, releases, stars, community activity and telemetry for Pivo — a honey-themed fork of VODKA 0.8.1.">
+  <meta property="og:url" content="https://sunsetcomp.github.io/Pivo/">
+  <meta property="og:image" content="https://sunsetcomp.github.io/Pivo/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Pivo home">
+      <img src="./logo.svg" alt="" width="36" height="36">
+      <span class="brand-name">Pivo</span>
+      <span class="brand-version" data-bind="latestTag">v1.1.1</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#statistics">Statistics</a>
+      <a href="#downloads">Downloads</a>
+      <a href="#telemetry">Telemetry</a>
+      <a href="#community">Community</a>
+    </nav>
+    <div class="header-actions">
+      <span class="live-pill" id="liveStatus"><i></i> loading…</span>
+      <a class="gh-pill" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">★ <span data-bind="stars">—</span></a>
+      <a class="btn btn-primary" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">Download</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">HONEY-THEMED FORK OF VODKA 0.8.1</p>
+        <h1>Pivo <span>statistics</span></h1>
+        <p class="lede">Live dashboard for Pivo — the rebuilt honey launcher for GTA VI recomp setups. Stars, releases, downloads, community activity and anonymous telemetry, all in one place.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">⬇ Download <span data-bind="latestTag">latest</span></a>
+          <a class="btn btn-ghost" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub repository</a>
+          <a class="btn btn-fluxer" href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Join Fluxer</a>
+        </div>
+        <div class="meta-line">
+          <span>Latest release <b data-bind="latestTag">—</b></span>
+          <span>Updated <b id="updatedAt">—</b></span>
+          <span>License <b>GPL-3.0-or-later</b></span>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-glow" aria-hidden="true"></div>
+        <img src="./logo.svg" alt="" width="96" height="96">
+        <div class="hero-card-tag">PIVO · LIVE MONITOR</div>
+        <div class="hero-card-number" data-bind="totalDownloads">—</div>
+        <div class="hero-card-label">total release downloads</div>
+        <div class="mini-grid">
+          <div><b data-bind="installs">—</b><span>installs</span></div>
+          <div><b data-bind="uniqueUsers">—</b><span>devices</span></div>
+          <div><b data-bind="releaseCount">—</b><span>releases</span></div>
+          <div><b data-bind="contributors">—</b><span>contributors</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="statistics" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">PROJECT PULSE</p>
+          <h2>Repository &amp; release statistics</h2>
+        </div>
+        <a class="section-link" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">github.com/sunsetcomp/Pivo ↗</a>
+      </div>
+      <div class="stat-grid">
+        <article class="stat-card"><span class="stat-icon">★</span><div class="stat-value" data-bind="stars">—</div><div class="stat-label">GitHub stars</div><small>Live from GitHub API</small></article>
+        <article class="stat-card"><span class="stat-icon">⑂</span><div class="stat-value" data-bind="forks">—</div><div class="stat-label">Forks</div><small>Fork of VODKA 0.8.1</small></article>
+        <article class="stat-card"><span class="stat-icon">👁</span><div class="stat-value" data-bind="watchers">—</div><div class="stat-label">Watchers</div><small>Subscribers</small></article>
+        <article class="stat-card hot"><span class="stat-icon">⬇</span><div class="stat-value" data-bind="totalDownloads">—</div><div class="stat-label">Total downloads</div><small>All releases &amp; assets</small></article>
+        <article class="stat-card"><span class="stat-icon">📦</span><div class="stat-value" data-bind="releaseCount">—</div><div class="stat-label">Releases</div><small>Latest <span data-bind="latestTag">—</span></small></article>
+        <article class="stat-card"><span class="stat-icon">🧩</span><div class="stat-value" data-bind="languagesCount">—</div><div class="stat-label">Languages</div><small>Rust · TypeScript · HLSL</small></article>
+      </div>
+    </section>
+
+    <section id="telemetry" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">ANONYMOUS TELEMETRY</p>
+          <h2>Community &amp; usage monitor</h2>
+        </div>
+        <span class="hint">Collected anonymously by Pivo Launcher · no paths, names or personal data</span>
+      </div>
+      <div class="stat-grid telemetry-grid">
+        <article class="stat-card"><div class="stat-value" data-bind="uniqueUsers">—</div><div class="stat-label">Unique devices</div><small>Last 14 days</small></article>
+        <article class="stat-card hot"><div class="stat-value" data-bind="installs">—</div><div class="stat-label">Installs</div><small>New devices</small></article>
+        <article class="stat-card"><div class="stat-value" data-bind="dau">—</div><div class="stat-label">DAU</div><small>Active today</small></article>
+        <article class="stat-card"><div class="stat-value" data-bind="wau">—</div><div class="stat-label">WAU</div><small>Last 7 days</small></article>
+        <article class="stat-card"><div class="stat-value" data-bind="mau">—</div><div class="stat-label">MAU</div><small>Last 30 days</small></article>
+        <article class="stat-card"><div class="stat-value" data-bind="opens">—</div><div class="stat-label">Launcher opens</div><small>Last 14 days</small></article>
+      </div>
+
+      <div class="chart-grid">
+        <article class="panel">
+          <div class="panel-head"><h3>Active devices by day</h3><span class="panel-tag">14 days</span></div>
+          <div class="bar-chart" id="perDayChart"><div class="empty">Loading chart…</div></div>
+          <div class="legend"><span><i class="dot amber"></i>Active devices</span><span><i class="dot cream"></i>New installs</span></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Online activity by hour</h3><span class="panel-tag">Last 48h</span></div>
+          <div class="spark-wrap" id="onlineChart"><div class="empty">Loading chart…</div></div>
+          <div class="legend"><span><i class="dot amber"></i>Devices online per hour</span></div>
+        </article>
+      </div>
+
+      <div class="split-grid">
+        <article class="panel">
+          <div class="panel-head"><h3>Launcher versions</h3><span class="panel-tag">opens</span></div>
+          <div class="list-bars" id="versionsList"><div class="empty">No telemetry yet</div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Platforms</h3><span class="panel-tag">OS · arch</span></div>
+          <div class="list-bars" id="platformsList"><div class="empty">No telemetry yet</div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Runners used</h3><span class="panel-tag">launches</span></div>
+          <div class="list-bars" id="runnersList"><div class="empty">No telemetry yet</div></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="downloads" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">RELEASES</p>
+          <h2>Downloads by version</h2>
+        </div>
+        <a class="section-link" href="https://github.com/sunsetcomp/Pivo/releases" target="_blank" rel="noopener">All releases ↗</a>
+      </div>
+      <article class="panel">
+        <div class="release-list" id="releasesList"><div class="empty">Loading releases…</div></div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="split-grid two">
+        <article class="panel">
+          <div class="panel-head"><h3>Code composition</h3><span class="panel-tag">bytes</span></div>
+          <div class="list-bars" id="languagesList"><div class="empty">Loading languages…</div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Commit activity</h3><span class="panel-tag">weeks</span></div>
+          <div class="spark-wrap" id="commitChart"><div class="empty">Loading activity…</div></div>
+          <div class="contributors" id="contributorsList"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="community" class="section community">
+      <div class="community-card">
+        <div>
+          <p class="eyebrow">COMMUNITY</p>
+          <h2>Join the honey side</h2>
+          <p>Chat with other players, share screenshots, suggest ideas and follow Pivo releases. Discussions are open on GitHub and the community lives on Fluxer.</p>
+        </div>
+        <div class="community-actions">
+          <a class="btn btn-fluxer" href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Fluxer community</a>
+          <a class="btn btn-primary" href="https://github.com/sunsetcomp/Pivo/discussions" target="_blank" rel="noopener">GitHub Discussions</a>
+          <a class="btn btn-ghost" href="https://github.com/sunsetcomp/Pivo/releases" target="_blank" rel="noopener">Releases</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <b>Pivo</b> — a honey-themed fork of <a href="https://github.com/skuza/vodka" target="_blank" rel="noopener">VODKA 0.8.1</a> by skuza. GPL-3.0-or-later.
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Fluxer</a>
+      <a href="https://github.com/sunsetcomp/Pivo/discussions" target="_blank" rel="noopener">Discussions</a>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

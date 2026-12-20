@@ -1,0 +1,397 @@
+{
+  "generatedAt": "2026-12-20T19:38:06.696Z",
+  "repo": {
+    "fullName": "sunsetcomp/Pivo",
+    "description": "Pivo - a honey-themed fork of VODKA 0.8.1 with a rebuilt desktop launcher (GPL-3.0-or-later)",
+    "htmlUrl": "https://github.com/sunsetcomp/Pivo",
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "openIssues": 0,
+    "sizeKb": 18262,
+    "defaultBranch": "main",
+    "license": "GPL-3.0",
+    "createdAt": "2026-12-20T18:11:58Z",
+    "pushedAt": "2026-12-20T19:15:12Z"
+  },
+  "releaseCount": 4,
+  "latestRelease": {
+    "tag": "v1.1.1",
+    "name": "🍯 Pivo 1.1.1 — Runtime VRAM tuning & PGO for extra FPS",
+    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.1",
+    "downloads": 2,
+    "assetsCount": 4,
+    "assets": [
+      {
+        "name": "banner.png",
+        "downloads": 2,
+        "sizeMb": 0.4
+      },
+      {
+        "name": "Pivo-1.1.1-win64.zip",
+        "downloads": 0,
+        "sizeMb": 5
+      },
+      {
+        "name": "Pivo-Source-1.1.1.zip",
+        "downloads": 0,
+        "sizeMb": 21.3
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "downloads": 0,
+        "sizeMb": 0
+      }
+    ],
+    "publishedAt": "2026-12-20T19:15:13Z",
+    "prerelease": false
+  },
+  "totalDownloads": 30,
+  "totalAssets": 16,
+  "releases": [
+    {
+      "tag": "v1.1.1",
+      "name": "🍯 Pivo 1.1.1 — Runtime VRAM tuning & PGO for extra FPS",
+      "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.1",
+      "downloads": 2,
+      "assetsCount": 4,
+      "assets": [
+        {
+          "name": "banner.png",
+          "downloads": 2,
+          "sizeMb": 0.4
+        },
+        {
+          "name": "Pivo-1.1.1-win64.zip",
+          "downloads": 0,
+          "sizeMb": 5
+        },
+        {
+          "name": "Pivo-Source-1.1.1.zip",
+          "downloads": 0,
+          "sizeMb": 21.3
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "downloads": 0,
+          "sizeMb": 0
+        }
+      ],
+      "publishedAt": "2026-12-20T19:15:13Z",
+      "prerelease": false
+    },
+    {
+      "tag": "v1.1.0",
+      "name": "🍯 Pivo 1.1.0 — Overlay themes, Auto-Optimize & What's New",
+      "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.0",
+      "downloads": 6,
+      "assetsCount": 4,
+      "assets": [
+        {
+          "name": "banner.png",
+          "downloads": 3,
+          "sizeMb": 0.4
+        },
+        {
+          "name": "Pivo-1.1.0-win64.zip",
+          "downloads": 1,
+          "sizeMb": 5
+        },
+        {
+          "name": "Pivo-Source-1.1.0.zip",
+          "downloads": 1,
+          "sizeMb": 21.3
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "downloads": 1,
+          "sizeMb": 0
+        }
+      ],
+      "publishedAt": "2026-12-20T18:53:12Z",
+      "prerelease": false
+    },
+    {
+      "tag": "v1.0.1",
+      "name": "🍯 Pivo 1.0.1 — Honey in the menus, Honey Glass launcher",
+      "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.1",
+      "downloads": 14,
+      "assetsCount": 4,
+      "assets": [
+        {
+          "name": "banner.png",
+          "downloads": 6,
+          "sizeMb": 0.4
+        },
+        {
+          "name": "Pivo-1.0.1-win64.zip",
+          "downloads": 4,
+          "sizeMb": 5
+        },
+        {
+          "name": "Pivo-Source-1.0.1.zip",
+          "downloads": 2,
+          "sizeMb": 21.3
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "downloads": 2,
+          "sizeMb": 0
+        }
+      ],
+      "publishedAt": "2026-12-20T18:45:09Z",
+      "prerelease": false
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "🍯 Pivo 1.0.0 — First Public Release",
+      "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.0",
+      "downloads": 8,
+      "assetsCount": 4,
+      "assets": [
+        {
+          "name": "banner.png",
+          "downloads": 5,
+          "sizeMb": 0.4
+        },
+        {
+          "name": "Pivo-1.0.0-win64.zip",
+          "downloads": 1,
+          "sizeMb": 5
+        },
+        {
+          "name": "Pivo-Source-1.0.0.zip",
+          "downloads": 1,
+          "sizeMb": 21.3
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "downloads": 1,
+          "sizeMb": 0
+        }
+      ],
+      "publishedAt": "2026-12-20T18:27:06Z",
+      "prerelease": false
+    }
+  ],
+  "languages": [
+    {
+      "name": "HLSL",
+      "bytes": 44848465,
+      "pct": 68.1
+    },
+    {
+      "name": "Rust",
+      "bytes": 19119542,
+      "pct": 29
+    },
+    {
+      "name": "C++",
+      "bytes": 563026,
+      "pct": 0.9
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 414420,
+      "pct": 0.6
+    },
+    {
+      "name": "CSS",
+      "bytes": 265347,
+      "pct": 0.4
+    },
+    {
+      "name": "PowerShell",
+      "bytes": 232724,
+      "pct": 0.4
+    },
+    {
+      "name": "Python",
+      "bytes": 231566,
+      "pct": 0.4
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 74421,
+      "pct": 0.1
+    },
+    {
+      "name": "C",
+      "bytes": 43422,
+      "pct": 0.1
+    },
+    {
+      "name": "Shell",
+      "bytes": 37940,
+      "pct": 0.1
+    },
+    {
+      "name": "NSIS",
+      "bytes": 4400,
+      "pct": 0
+    },
+    {
+      "name": "HTML",
+      "bytes": 1260,
+      "pct": 0
+    },
+    {
+      "name": "Lua",
+      "bytes": 352,
+      "pct": 0
+    }
+  ],
+  "stableRelease": {
+    "tag": "v1.1.1",
+    "name": "🍯 Pivo 1.1.1 — Runtime VRAM tuning & PGO for extra FPS",
+    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.1",
+    "downloads": 2,
+    "assetsCount": 4,
+    "assets": [
+      {
+        "name": "banner.png",
+        "downloads": 2,
+        "sizeMb": 0.4
+      },
+      {
+        "name": "Pivo-1.1.1-win64.zip",
+        "downloads": 0,
+        "sizeMb": 5
+      },
+      {
+        "name": "Pivo-Source-1.1.1.zip",
+        "downloads": 0,
+        "sizeMb": 21.3
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "downloads": 0,
+        "sizeMb": 0
+      }
+    ],
+    "publishedAt": "2026-12-20T19:15:13Z",
+    "prerelease": false
+  },
+  "contributors": [
+    {
+      "login": "sunsetcomp",
+      "avatar": "https://avatars.githubusercontent.com/u/151402082?v=4",
+      "contributions": 7
+    }
+  ],
+  "commitActivity": [],
+  "telemetry": {
+    "totalUnique": 1,
+    "installs": 1,
+    "opens": 3,
+    "perDay": [
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 0,
+        "newInstalls": 0
+      },
+      {
+        "date": "",
+        "users": 1,
+        "newInstalls": 1
+      }
+    ],
+    "versions": [
+      {
+        "k": "0.8.2",
+        "n": 3
+      }
+    ],
+    "platforms": [
+      {
+        "k": "windows|x64",
+        "n": 2
+      },
+      {
+        "k": "Windows 11 10.0.26300.10|x64",
+        "n": 1
+      }
+    ],
+    "events": [
+      {
+        "k": "launch|0.8.2",
+        "n": 2
+      }
+    ],
+    "runners": [
+      {
+        "k": "larp",
+        "n": 2
+      }
+    ],
+    "onlineHours": [
+      {
+        "d": 20807,
+        "h": 18,
+        "n": 1
+      }
+    ],
+    "days": 14,
+    "available": true
+  }
+}
