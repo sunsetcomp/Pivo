@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}body{width:1280px;height:640px;overflow:hidden;font-family:Bahnschrift,'Segoe UI',sans-serif;background:#0c0913;color:#fff4dd;position:relative}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 500px at 78% 18%,rgba(242,176,42,.22),transparent 62%),radial-gradient(700px 420px at 12% 100%,rgba(213,146,24,.16),transparent 60%),linear-gradient(135deg,#0c0913 0%,#151006 55%,#0c0913 100%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(242,176,42,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(242,176,42,.055) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(180deg,rgba(0,0,0,.75),transparent 88%)}
+.wrap{position:relative;padding:66px 78px;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;align-items:center;gap:26px}
+.mark{width:132px;height:132px;border-radius:50%;background:linear-gradient(180deg,#fff1c2,#f2b02a 48%,#b8770c);display:grid;place-items:center;box-shadow:0 0 0 7px rgba(242,176,42,.16),0 24px 60px rgba(242,176,42,.28);font-size:88px;font-weight:700;color:#1a1206;line-height:1}
+.word{font-size:138px;font-weight:700;letter-spacing:-1px;line-height:.9;background:linear-gradient(180deg,#fff4dd 5%,#f2b02a 48%,#b8770c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:10px;font-family:'Segoe UI',sans-serif;font-size:23px;color:#d9c9a6;letter-spacing:.4px}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.chip{font-family:'Segoe UI',sans-serif;font-size:17px;padding:10px 18px;border:1px solid rgba(242,176,42,.42);border-radius:999px;background:rgba(242,176,42,.09);color:#ffe2a0}
+.chip.hot{background:#f2b02a;color:#1a1206;border-color:#f2b02a;font-weight:700}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(242,176,42,.2);padding-top:24px}
+.bl{font-family:'Segoe UI',sans-serif;font-size:17px;color:#b9a780}.bl b{color:#f2b02a;font-weight:700}
+.br{font-family:'Segoe UI',sans-serif;font-size:16px;color:#b9a780;text-align:right}
+.hex{position:absolute;right:74px;top:76px;opacity:.9}
+</style></head><body><div class="bg"></div><div class="grid"></div>
+<svg class="hex" width="300" height="300" viewBox="0 0 300 300" fill="none"><path d="M150 14 251 72v116l-101 58L49 188V72Z" stroke="#f2b02a" stroke-opacity=".34" stroke-width="5"/><path d="M150 58 211 93v70l-61 35-61-35V93Z" fill="#f2b02a" fill-opacity=".1" stroke="#f2b02a" stroke-opacity=".4" stroke-width="3"/><path d="M136 95h30c27 0 43 14 43 35s-16 34-43 34h-30Zm28 22v27h5c12 0 19-5 19-14s-7-13-19-13Z" fill="#f2b02a" fill-opacity=".88"/><g fill="#f2b02a"><circle cx="270" cy="40" r="5" opacity=".7"/><circle cx="286" cy="214" r="4" opacity=".5"/><circle cx="242" cy="266" r="6" opacity=".6"/></g></svg>
+<div class="wrap">
+ <div>
+  <div class="top"><div class="mark">P</div><div><div class="word">Pivo</div><div class="sub">A honey-themed fork of VODKA 0.8.1 — polished profile engine, smarter runtimes, zero guesswork.</div></div></div>
+  <div class="chips"><span class="chip hot">Pivo Launcher 0.8.2</span><span class="chip">VODKA 0.8.1 core</span><span class="chip">PIVOPROF profile</span><span class="chip">Honey theme</span><span class="chip">GPL-3.0-or-later</span></div>
+ </div>
+ <div class="bottom"><div class="bl"><b>github.com/sunsetcomp/Pivo</b></div><div class="br">Based on VODKA by skuza · Fork and modifications by sunsetcomp</div></div>
+</div></body></html>

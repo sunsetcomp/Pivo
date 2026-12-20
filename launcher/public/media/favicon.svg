@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" width="420" height="96">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset="0.5" stop-color="#f2b02a"/><stop offset="1" stop-color="#b8770c"/></linearGradient>
+  </defs>
+  <rect width="420" height="96" rx="18" fill="#12100b"/>
+  <text x="30" y="66" font-family="'Bahnschrift','Segoe UI Semibold','Segoe UI',sans-serif" font-size="64" font-weight="700" letter-spacing="1" fill="url(#ink)">Pivo</text>
+  <g transform="translate(286 18)"><path d="M30 0 56 15v30L30 60 4 45V15Z" fill="none" stroke="#f2b02a" stroke-width="6"/><path d="M30 12 44 20v20L30 48 16 40V20Z" fill="#f2b02a"/><path d="M25 23h10c8 0 13 4 13 11s-5 11-13 11h-10Zm8 7v8h2c4 0 6-1.5 6-4s-2-4-6-4Z" fill="#12100b"/></g>
+  <g fill="#f2b02a"><circle cx="380" cy="18" r="3"/><circle cx="396" cy="36" r="2"/><circle cx="374" cy="74" r="2.2"/></g>
+</svg>

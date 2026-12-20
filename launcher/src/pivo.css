@@ -1,0 +1,40 @@
+/* Pivo 0.8.2 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) {
+  --accent: #f2b02a;
+  --accent-2: #d59218;
+  --accent-rgb: 242, 176, 42;
+  --accent2-rgb: 213, 146, 24;
+  --ok: #f2b02a;
+  --accent-ink: #1a1206;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) body {
+  background-color: #0c0913;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-tab.active,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-tab[aria-selected="true"] {
+  background: #f2b02a !important;
+  color: #1a1206 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-tab.active *,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-tab[aria-selected="true"] * {
+  color: #1a1206 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-preset.on,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-preset.is-active {
+  border-color: #f2b02a !important;
+  box-shadow: 0 0 0 1px rgba(242, 176, 42, .55) inset !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-play {
+  background: linear-gradient(180deg, #ffe2a0, #f2b02a) !important;
+  color: #1a1206 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-play * {
+  color: #1a1206 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-rail-item.on {
+  border-color: rgba(242, 176, 42, .7) !important;
+  box-shadow: 0 0 0 1px rgba(242, 176, 42, .35) inset !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) ::selection {
+  background: rgba(242, 176, 42, .45);
+}

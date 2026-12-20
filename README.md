@@ -1,0 +1,114 @@
+# Pivo 0.8.2
+
+**Pivo** is a community fork of [VODKA 0.8.1](https://github.com/skuza/vodka) — the recompilation runtime and launcher for *Grand Theft Auto VI* on Windows. Pivo keeps the proven VODKA runtime core and pairs it with a rebuilt desktop launcher (formerly LarpX Next) in a warm honey palette, plus a few practical additions of its own.
+
+> Fork of VODKA 0.8.1 by **skuza**. Fork and modifications by **sunsetcomp**. Licensed under GPL-3.0-or-later.
+
+![Pivo banner](docs/banner.png)
+
+## What is inside
+
+- **Runtime core — VODKA 0.8.1** (`apps/larp`, `crates/larp-*`, `shaders/`): the GTA VI recomp harness, loader, HLE modules, GPU host, shader replacement pipeline, settings menu and CLI. Kept intact so the upstream tuning, cache format and launch semantics remain compatible.
+- **Pivo Launcher 0.8.2** (`launcher/`): Tauri 2 desktop app with a rewritten UI, 15 interface languages, runner auto-detection (VODKA, Larp / CNF-Larp, direct LarpX runtimes), profiles for VRAM/FPS/upscaler/frame generation, presets, save import, tweaks with backups, diagnostics and logs.
+- **Upstream docs** (`docs/upstream/`, `docs/UPSTREAM-CHANGELOG.md`): the original VODKA architecture, performance, regression and testing notes, kept for developers.
+
+## Pivo differences from VODKA
+
+Pivo is not a byte-for-byte repackage of the upstream launcher. On top of VODKA 0.8.1 it adds:
+
+| Area | VODKA 0.8.1 | Pivo 0.8.2 |
+| --- | --- | --- |
+| Launcher | `larp-launcher` (Rust + TypeScript) | **Pivo Launcher** — rebuilt UI, honey accent layer (`launcher/src/pivo.css`) |
+| Settings profile | upstream launcher owns the profile | **`PIVOPROF`** profile written to `data\PIVOPROF\settings.ini` when no runtime `settings.ini` exists, so FPS / upscaler / frame generation / quality keys are still saved |
+| Runner discovery | upstream scanning | **Pivo-aware priority** in runner list, plus folder heuristics for `pivo*` runtimes |
+| Upstream metadata | — | `pivo_upstream_info` Tauri command reports upstream version, license, profile location and launcher build |
+| Design | default palette | honey amber accent (`#f2b02a`), honey gradient play button and custom Pivo wordmark, avatar and favicon |
+| Settings safety | launcher rewrites configs | edits to `launcher-config.json` keep a one-time `launcher-config.json.pivo-original` backup |
+| Runtime | `vodka.exe` / `vodka-launcher.exe` | still executes the VODKA runtime unchanged — Pivo does not fork the runtime binary |
+
+The VODKA runtime itself (crates, shaders, `apps/larp`) is intentionally unchanged in this release; that is what keeps saves, shader caches and profiles compatible. Pivo-specific work lives in the launcher and packaging.
+
+## Quick start
+
+1. Download the latest release archive (`Pivo-0.8.2-win64.zip`) and unpack it.
+2. Put the Pivo `launcher` binary next to a **VODKA 0.8.1** runtime folder (`vodka.exe` / `vodka-launcher.exe`), or add the runtime and game folder through **Add Port / Build** in the launcher.
+3. Point Pivo at your game directory (`game_scarlett_master.exe`). Pivo scans Desktop, Downloads, `C:\Games` and drives automatically when possible.
+4. Pick a runner, configure the profile and press **Play**.
+
+> The launcher is a front-end for the VODKA runtime. A runtime build is not bundled in the source archive; use your own VODKA 0.8.1 installation. Pivo never redistributes game files.
+
+## Build from source
+
+### Runtime workspace (VODKA 0.8.1 core)
+
+Requirements: Rust 1.88+ (edition 2024), Windows 10/11, MSVC toolchain.
+
+```powershell
+cargo build --release
+# the CLI is apps/larp (larp.exe), the runtime runner is built from the workspace
+```
+
+See `docs/upstream/development/architecture.md` and `scripts/build-release.ps1` for the full upstream build flow.
+
+### Pivo Launcher
+
+Requirements: Node.js 20+, Rust 1.88+, Tauri 2 prerequisites on Windows (WebView2, MSVC build tools).
+
+```powershell
+cd launcher
+npm install
+npm run build
+npm test
+npm run check:i18n
+cd src-tauri
+cargo test
+cargo clippy -- -D warnings
+cargo build --release
+```
+
+Output: `launcher\src-tauri\target\release\pivo-launcher.exe`.
+
+Useful launcher commands:
+
+- `npm run dev` — Vite dev server on `127.0.0.1:1430`
+- `npm run build` — type-check and production frontend bundle
+- `npm test` — unit tests (presets, helpers)
+- `npm run check:i18n` — translation table integrity check
+- `npm run tauri build` — full Tauri release build
+
+## Repository layout
+
+```text
+apps/larp/          GTA VI recomp CLI and runtime harness (VODKA 0.8.1 core)
+crates/             larp-* libraries: loader, HLE, GPU, shaders, formats, game, etc.
+shaders/            replacement shader pipeline assets
+scripts/            upstream release / verification scripts
+docs/upstream/      VODKA 0.8.1 documentation archive
+docs/banner.png     Pivo banner
+launcher/           Pivo Launcher 0.8.2 (Svelte-free TS + Tauri 2)
+  src/              frontend: main.ts, styles, i18n (15 languages)
+  src-tauri/        Rust backend (Tauri commands, launch, tweaks, telemetry)
+  data/             language packs, presets, save bundle, example plugin
+```
+
+## Configuration
+
+Pivo reads and writes the same VODKA runtime files:
+
+- `<runtime>\launcher-config.json` — game folder, cache/data paths, theme, skin, launch options. Pivo also accepts `%APPDATA%\app.skuza.vodka\launcher-config.json`.
+- `<dataDir>\7952987A\settings.ini` — runtime settings menu/upscaler values (when the runtime uses its Data folder).
+- `<runtime>\data\PIVOPROF\settings.ini` — Pivo profile fallback for FPS, upscaler, frame generation, texture detail and extended keys when no runtime settings file exists.
+- `options.ini` in legacy Larp / CNF-Larp folders — synced by the launcher on launch.
+
+Backups: `launcher-config.json.pivo-original` is written once before Pivo changes an existing config.
+
+## License
+
+Pivo is distributed under **GPL-3.0-or-later**, inheriting the VODKA license. See `LICENSE`. Upstream copyright belongs to the VODKA authors (skuza and contributors); Pivo modifications and launcher UI belong to sunsetcomp and contributors.
+
+## Credits
+
+- **skuza** and VODKA contributors — VODKA 0.8.1 runtime, architecture and launcher base. Upstream project: https://github.com/skuza/vodka
+- **sunsetcomp** — Pivo Launcher, honey theme, launcher integration and packaging.
+
+Pivo is an unofficial community fork and is not affiliated with Rockstar Games, Take-Two Interactive, or the VODKA project. No game files are included.
