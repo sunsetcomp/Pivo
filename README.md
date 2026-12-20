@@ -1,6 +1,6 @@
 # Pivo 1.1.2
 
-**Pivo** is a standalone *Grand Theft Auto VI* recompilation runtime and desktop front-end for Windows — a community fork of [VODKA](https://github.com/skuza/vodka) by skuza. Pivo launches the game itself through its runtime (`pivo.exe`), keeps the proven VODKA core, and ships with a rebuilt honey-themed launcher and a few practical additions of its own.
+**Pivo** is a reworked and optimized fork of [VODKA](https://github.com/skuza/vodka) by skuza — a *Grand Theft Auto VI* recompilation runtime and desktop front-end for Windows. It keeps the VODKA base and rebuilds it with Pivo runtime tuning, direct game launch and a honey-themed launcher. Pivo launches the game itself through its runtime (`pivo.exe`), keeps the proven VODKA core, and ships with a rebuilt honey-themed launcher and a few practical additions of its own.
 
 > Independent fork of VODKA by **skuza**. Fork, runtime and launcher modifications by **sunsetcomp**. Licensed under GPL-3.0-or-later.
 

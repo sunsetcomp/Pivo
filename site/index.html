@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pivo — GTA VI recomp runtime · live project statistics</title>
-  <meta name="description" content="Pivo — a standalone GTA VI recomp runtime for Windows, born as a fork of VODKA. Live downloads, releases, community and telemetry statistics.">
+  <title>Pivo — reworked &amp; optimized VODKA fork · live statistics</title>
+  <meta name="description" content="Pivo — a reworked and optimized fork of VODKA: a GTA VI recomp runtime for Windows that launches the game itself. Live downloads, releases, community and telemetry statistics.">
   <meta name="theme-color" content="#0c0913">
   <meta property="og:title" content="Pivo — live project statistics">
-  <meta property="og:description" content="Downloads, releases, stars, community activity and telemetry for Pivo — a standalone GTA VI recomp runtime for Windows.">
+  <meta property="og:description" content="Downloads, releases, stars, community activity and telemetry for Pivo — a reworked, optimized fork of VODKA for Windows.">
   <meta property="og:url" content="https://sunsetcomp.github.io/Pivo/">
   <meta property="og:image" content="https://sunsetcomp.github.io/Pivo/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -25,6 +25,7 @@
       <span class="brand-version" data-bind="latestTag">v1.1.1</span>
     </a>
     <nav class="nav" aria-label="Main navigation">
+      <a href="#optimizations">Optimizations</a>
       <a href="#statistics">Statistics</a>
       <a href="#downloads">Downloads</a>
       <a href="#telemetry">Telemetry</a>
@@ -40,9 +41,9 @@
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">GTA VI RECOMP RUNTIME · WINDOWS</p>
+        <p class="eyebrow">REWORKED &amp; OPTIMIZED FORK OF VODKA</p>
         <h1>Pivo <span>project monitor</span></h1>
-        <p class="lede">Pivo is a standalone GTA VI recomp runtime and desktop front-end — a fork of VODKA that launches the game itself. Watch releases, downloads, community activity and anonymous telemetry in real time.</p>
+        <p class="lede">Pivo is a reworked, optimized fork of VODKA: a GTA VI recomp runtime and desktop front-end that launches the game itself. Same solid base as VODKA, rebuilt with Pivo runtime tuning, a honey launcher and direct game launch. Watch releases, downloads, community activity and telemetry in real time.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">⬇ Download <span data-bind="latestTag">latest</span></a>
           <a class="btn btn-ghost" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub repository</a>
@@ -69,6 +70,26 @@
       </div>
     </section>
 
+    <section id="optimizations" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">REWORKED ON TOP OF VODKA</p>
+          <h2>What Pivo changes in the runtime</h2>
+        </div>
+        <a class="section-link" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">Source on GitHub ↗</a>
+      </div>
+      <div class="split-grid">
+        <article class="panel"><div class="panel-head"><h3>🎮 Direct game launch</h3><span class="panel-tag">pivo.exe</span></div><p class="opt-text">The runtime binary is rebuilt as <b>pivo.exe</b>. Pivo Launcher runs <b>pivo.exe run game_scarlett_master.exe --execute</b> directly — no second vodka-launcher window in the middle.</p></article>
+        <article class="panel"><div class="panel-head"><h3>🧠 VRAM pressure tuning</h3><span class="panel-tag">8 GB cards</span></div><p class="opt-text">Based on Pivo profiling (90–95% VRAM on 8 GB cards): default <b>+0.5 texture LOD bias</b> (<code>LARP_MIP_BIAS</code>) and a wider <b>1/12 texture-heap reserve</b> (320–1280 MB) to cut texture bandwidth and thrash.</p></article>
+        <article class="panel"><div class="panel-head"><h3>⚡ Performance build</h3><span class="panel-tag">LTO + PGO</span></div><p class="opt-text">Fat LTO + <code>codegen-units = 1</code> plus a ready <b>PGO script</b> (<code>scripts/build-pivo-pgo.ps1</code>) for profile-guided runtime builds.</p></article>
+      </div>
+      <div class="split-grid three" style="margin-top:14px">
+        <article class="panel"><div class="panel-head"><h3>🍯 Honey in-game menus</h3><span class="panel-tag">F10 / HUD</span></div><p class="opt-text">New <b>honey</b> palette in <code>larp-overlay</code> is the runtime default; seven selectable overlay themes in the launcher.</p></article>
+        <article class="panel"><div class="panel-head"><h3>🖥️ Pivo Launcher</h3><span class="panel-tag">Tauri 2</span></div><p class="opt-text">Honey Glass design, runner auto-detect, <b>Auto-Optimize</b> profile by GPU/VRAM, presets, save import, tweaks with rollback, 15 languages.</p></article>
+        <article class="panel"><div class="panel-head"><h3>🧩 Open fork</h3><span class="panel-tag">GPL-3.0</span></div><p class="opt-text">Same license and upstream credit as VODKA. Runtime optimizations live in <code>crates/larp-gpu</code> and <code>crates/larp-overlay</code>; launcher in <code>launcher/</code>.</p></article>
+      </div>
+    </section>
+
     <section id="statistics" class="section">
       <div class="section-head">
         <div>
@@ -79,7 +100,7 @@
       </div>
       <div class="stat-grid">
         <article class="stat-card"><span class="stat-icon">★</span><div class="stat-value" data-bind="stars">—</div><div class="stat-label">GitHub stars</div><small>Live from GitHub API</small></article>
-        <article class="stat-card"><span class="stat-icon">⑂</span><div class="stat-value" data-bind="forks">—</div><div class="stat-label">Forks</div><small>Standalone runtime fork</small></article>
+        <article class="stat-card"><span class="stat-icon">⑂</span><div class="stat-value" data-bind="forks">—</div><div class="stat-label">Forks</div><small>Reworked VODKA fork</small></article>
         <article class="stat-card"><span class="stat-icon">👁</span><div class="stat-value" data-bind="watchers">—</div><div class="stat-label">Watchers</div><small>Subscribers</small></article>
         <article class="stat-card hot"><span class="stat-icon">⬇</span><div class="stat-value" data-bind="totalDownloads">—</div><div class="stat-label">Total downloads</div><small>All releases &amp; assets</small></article>
         <article class="stat-card"><span class="stat-icon">📦</span><div class="stat-value" data-bind="releaseCount">—</div><div class="stat-label">Releases</div><small>Latest <span data-bind="latestTag">—</span></small></article>
@@ -165,7 +186,7 @@
         <div>
           <p class="eyebrow">COMMUNITY</p>
           <h2>Join the honey side</h2>
-          <p>Chat with other players, share screenshots, suggest ideas and follow Pivo releases. Pivo runs the game itself, and the community lives on Fluxer and GitHub Discussions.</p>
+          <p>Chat with other players, share screenshots, suggest ideas and follow Pivo releases. Pivo is a reworked, optimized fork of VODKA that runs the game itself — and the community lives on Fluxer and GitHub Discussions.</p>
         </div>
         <div class="community-actions">
           <a class="btn btn-fluxer" href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Fluxer community</a>
@@ -178,7 +199,7 @@
 
   <footer class="footer">
     <div>
-      <b>Pivo</b> — standalone GTA VI recomp runtime for Windows, built on the open-source <a href="https://github.com/skuza/vodka" target="_blank" rel="noopener">VODKA project</a> by skuza. GPL-3.0-or-later.
+      <b>Pivo</b> — a reworked and optimized fork of the open-source <a href="https://github.com/skuza/vodka" target="_blank" rel="noopener">VODKA project</a> by skuza. GTA VI recomp runtime for Windows. GPL-3.0-or-later.
     </div>
     <div class="footer-links">
       <a href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub</a>
