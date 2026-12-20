@@ -1,8 +1,8 @@
-# Pivo 1.1.1
+# Pivo 1.1.2
 
-**Pivo** is a community fork of [VODKA 0.8.1](https://github.com/skuza/vodka) — the recompilation runtime and launcher for *Grand Theft Auto VI* on Windows. Pivo keeps the proven VODKA runtime core and pairs it with a rebuilt desktop launcher (formerly LarpX Next) in a warm honey palette, plus a few practical additions of its own.
+**Pivo** is a standalone *Grand Theft Auto VI* recompilation runtime and desktop front-end for Windows — a community fork of [VODKA](https://github.com/skuza/vodka) by skuza. Pivo launches the game itself through its runtime (`pivo.exe`), keeps the proven VODKA core, and ships with a rebuilt honey-themed launcher and a few practical additions of its own.
 
-> Fork of VODKA 0.8.1 by **skuza**. Fork and modifications by **sunsetcomp**. Licensed under GPL-3.0-or-later.
+> Independent fork of VODKA by **skuza**. Fork, runtime and launcher modifications by **sunsetcomp**. Licensed under GPL-3.0-or-later.
 
 **Links:** [Live statistics site](https://sunsetcomp.github.io/Pivo/) · [GitHub Discussions](https://github.com/sunsetcomp/Pivo/discussions) · [Fluxer community](https://fluxer.gg/lwgea7Sl) · [Releases](https://github.com/sunsetcomp/Pivo/releases)
 
@@ -11,7 +11,7 @@
 ## What is inside
 
 - **Runtime core — VODKA 0.8.1** (`apps/larp`, `crates/larp-*`, `shaders/`): the GTA VI recomp harness, loader, HLE modules, GPU host, shader replacement pipeline, settings menu and CLI. Kept intact so the upstream tuning, cache format and launch semantics remain compatible.
-- **Pivo Launcher 1.1.1** (`launcher/`): Tauri 2 desktop app with a rewritten UI, 15 interface languages, runner auto-detection (VODKA, Larp / CNF-Larp, direct LarpX runtimes), profiles for VRAM/FPS/upscaler/frame generation, presets, save import, tweaks with backups, diagnostics and logs.
+- **Pivo Launcher 1.1.2** (`launcher/`): Tauri 2 desktop app with a rewritten UI, 15 interface languages, runner auto-detection (VODKA, Larp / CNF-Larp, direct LarpX runtimes), profiles for VRAM/FPS/upscaler/frame generation, presets, save import, tweaks with backups, diagnostics and logs.
 - **Upstream docs** (`docs/upstream/`, `docs/UPSTREAM-CHANGELOG.md`): the original VODKA architecture, performance, regression and testing notes, kept for developers.
 - **Honey in-game overlay** (`crates/larp-overlay`): Pivo's own `honey` theme recolours the F10 settings menu, performance HUD and notices, and is passed to the runtime by the launcher via `LARP_OVERLAY_THEME`.
 
@@ -19,7 +19,7 @@
 
 Pivo is not a byte-for-byte repackage of the upstream launcher. On top of VODKA 0.8.1 it adds:
 
-| Area | VODKA 0.8.1 | Pivo 1.1.1 |
+| Area | VODKA 0.8.1 | Pivo 1.1.2 |
 | --- | --- | --- |
 | Launcher | `larp-launcher` (Rust + TypeScript) | **Pivo Launcher** — rebuilt UI, honey accent layer (`launcher/src/pivo.css`) |
 | Settings profile | upstream launcher owns the profile | **`PIVOPROF`** profile written to `data\PIVOPROF\settings.ini` when no runtime `settings.ini` exists, so FPS / upscaler / frame generation / quality keys are still saved |
@@ -28,7 +28,7 @@ Pivo is not a byte-for-byte repackage of the upstream launcher. On top of VODKA 
 | Design | default palette | **Honey Glass** launcher design — warm glows, glass header, rounded amber cards, tactile hover states; honey amber accent (`#f2b02a`), custom Pivo wordmark, avatar, favicon and exe icon |
 | In-game overlay | `ember` default palette | **`honey` theme by default** for the F10 menu, perf HUD and notices; **7 selectable overlay themes** in the launcher; `LARP_OVERLAY_THEME` injected with full token fallback |
 | Tuning | manual presets | **Auto-Optimize** profile chosen from detected GPU / VRAM; **What's New** screen after updates |
-| Runtime code | stock VODKA 0.8.1 paths | **Pivo 1.1.1 runtime tuning:** default +0.5 texture LOD bias under VRAM pressure, wider texture reserve (1/12, 320–1280 MB), Honey overlay default, PGO build script on top of Fat LTO |
+| Runtime code | stock VODKA 0.8.1 paths | **Pivo 1.1.2 runtime tuning:** default +0.5 texture LOD bias under VRAM pressure, wider texture reserve (1/12, 320–1280 MB), Honey overlay default, PGO build script on top of Fat LTO |
 | Settings safety | launcher rewrites configs | edits to `launcher-config.json` keep a one-time `launcher-config.json.pivo-original` backup |
 | Runtime | `vodka.exe` / `vodka-launcher.exe` | still executes the VODKA runtime unchanged — Pivo does not fork the runtime binary |
 
@@ -36,7 +36,7 @@ The VODKA runtime itself (crates, shaders, `apps/larp`) is intentionally unchang
 
 ## Quick start
 
-1. Download the latest release archive (`Pivo-1.1.1-win64.zip`) and unpack it.
+1. Download the latest release archive (`Pivo-1.1.2-win64.zip`) and unpack it.
 2. Put the Pivo `launcher` binary next to a **VODKA 0.8.1** runtime folder (`vodka.exe` / `vodka-launcher.exe`), or add the runtime and game folder through **Add Port / Build** in the launcher.
 3. Point Pivo at your game directory (`game_scarlett_master.exe`). Pivo scans Desktop, Downloads, `C:\Games` and drives automatically when possible.
 4. Pick a runner, configure the profile and press **Play**.
@@ -57,13 +57,13 @@ The site source is in `site/` (deployed to the `gh-pages` branch) and works with
 
 ## Build from source
 
-### Runtime workspace (VODKA 0.8.1 core + Pivo runtime tuning)
+### Runtime workspace (Pivo runtime, VODKA-based)
 
 Optional profile-guided optimization build (additional CPU-bound gain):
 
 ```powershell
 rustup component add llvm-tools-preview
-.\scripts\build-pivo-pgo.ps1 -TrainCommand ".\target\pgo-instr\release\larp.exe run D:\Games\GTA6\game_scarlett_master.exe --execute"
+.\scripts\build-pivo-pgo.ps1 -TrainCommand ".\target\pgo-instr\release\pivo.exe run D:\Games\GTA6\game_scarlett_master.exe --execute"
 ```
 
 Runtime tuning switches: `LARP_MIP_BIAS` (Pivo default `+0.5`; set `off`/`0` to disable), `LARP_STREAM_BUDGET`/`--stream-budget`, `LARP_ASYNC_COMPUTE`.
@@ -72,7 +72,7 @@ Requirements: Rust 1.88+ (edition 2024), Windows 10/11, MSVC toolchain.
 
 ```powershell
 cargo build --release
-# the CLI is apps/larp (larp.exe), the runtime runner is built from the workspace
+# the CLI is apps/larp (pivo.exe), the runtime runner is built from the workspace
 ```
 
 See `docs/upstream/development/architecture.md` and `scripts/build-release.ps1` for the full upstream build flow.
@@ -87,10 +87,10 @@ npm install
 npm run build
 npm test
 npm run check:i18n
+npm run tauri build
 cd src-tauri
 cargo test
 cargo clippy -- -D warnings
-cargo build --release
 ```
 
 Output: `launcher\src-tauri\target\release\pivo-launcher.exe`.
@@ -112,7 +112,7 @@ shaders/            replacement shader pipeline assets
 scripts/            upstream release / verification scripts
 docs/upstream/      VODKA 0.8.1 documentation archive
 docs/banner.png     Pivo banner
-launcher/           Pivo Launcher 1.1.1 (Svelte-free TS + Tauri 2)
+launcher/           Pivo Launcher 1.1.2 (Svelte-free TS + Tauri 2)
   src/              frontend: main.ts, styles, i18n (15 languages)
   src-tauri/        Rust backend (Tauri commands, launch, tweaks, telemetry)
   data/             language packs, presets, save bundle, example plugin

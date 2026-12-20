@@ -358,7 +358,7 @@ pub async fn turbo_cmd(state: tauri::State<'_, AppState>, game_dir: String, clos
         let _ = fs::write(&bk, serde_json::to_string_pretty(&Value::Object(saved)).unwrap_or_default());
         actions.push(format!("tweaks:{}/{}", applied, 10));
 
-        if crate::launch::kind_of(&rt) == "vodka" {
+        if matches!(crate::launch::kind_of(&rt), "vodka" | "pivo") {
             let cfgp = crate::launch::vodka_config_path(&rt);
             if let Ok(t) = fs::read_to_string(&cfgp) {
                 if let Ok(j) = serde_json::from_str::<Value>(&t) {

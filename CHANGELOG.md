@@ -1,5 +1,21 @@
 # Pivo Changelog
 
+## 1.1.2 — 2026-12-20
+
+### Fixed
+- **Pivo Launcher did not open (hidden window).** The previous release binary was built with plain `cargo build --release`, so Tauri compiled without the embedded frontend (`custom-protocol`) and WebView2 tried to load `http://127.0.0.1:1430`, where no Vite server was running. The main window therefore stayed hidden behind `visible: false` forever.
+- Launcher is now built with `npm run tauri build` (Tauri CLI, embedded assets + custom protocol) — verified: window opens with title **Pivo**, `Responding=True`, `data/game-dir.txt` and `ui.json` are created on a clean folder.
+- README build instructions updated to `npm run tauri build` so future builds cannot repeat the mistake.
+
+### Added
+- **Pivo is now a standalone runtime:** `apps/larp` builds `pivo.exe` (renamed from `vodka.exe`). Pivo Launcher detects Pivo runtime folders, `pivo.exe` and `vodka.exe`, and launches the game directly with `pivo.exe run <game_scarlett_master.exe> --execute --console series-s|series-x --stream-budget N -- -skipToIIS` — no second VODKA launcher window needed.
+- Runtime kind `pivo` in the launcher (labels, scanning, priority, maintenance, warm-up, logs); legacy `vodka-launcher.exe`-only folders still work as fallback.
+- Site rewrite: Pivo is presented as a standalone GTA VI recomp runtime, version comes from the latest Pivo release, legacy `0.x`/`larp` telemetry rows are hidden, copy and spacing polished.
+
+### Changed
+- Version bumped to 1.1.2; launcher and runtime changes from 1.1.1 are included.
+- README, banner and site copy present Pivo as a standalone runtime (VODKA is the upstream base, not Pivo's version).
+
 ## 1.1.1 — 2026-12-20
 
 ### Runtime code optimizations (crates/larp-gpu, crates/larp-overlay)

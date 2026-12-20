@@ -253,9 +253,11 @@ function renderTelemetry(t) {
     }
   }
 
-  renderList("#versionsList", t.versions, "No version telemetry yet");
+  const pivoVersions = (t.versions || []).filter((x) => !/^0\./.test(String(x.k || "")));
+  const pivoRuntimes = (t.runners || []).filter((x) => String(x.k || "").toLowerCase() !== "larp");
+  renderList("#versionsList", pivoVersions, "No Pivo version telemetry yet");
   renderList("#platformsList", t.platforms, "No platform telemetry yet");
-  renderList("#runnersList", t.runners, "No runner telemetry yet");
+  renderList("#runnersList", pivoRuntimes, "No runtime telemetry yet");
 }
 
 function renderList(selector, items, emptyText) {

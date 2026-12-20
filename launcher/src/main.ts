@@ -15,7 +15,7 @@ import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, runnerPathKey, 
 
 type Any = Record<string, any>;
 
-const VERSION_FALLBACK = "1.1.1";
+const VERSION_FALLBACK = "1.1.2";
 const URL_DLSS5 = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 const URL_Pivo = "https://github.com/sunsetcomp/Pivo";
 const URL_BUILDWATCH = "https://buildwatch.online/";
@@ -137,8 +137,9 @@ function groupName(g: string): string {
   return row ? row[LANG_I[getLang()]] : g;
 }
 function kindText(kind: string): string {
+  if (kind === "pivo") return "pivo.exe · запуск игры";
+  if (kind === "vodka") return "vodka.exe · запуск игры";
   if (kind === "larp") return "launch.ps1 · series-s/x";
-  if (kind === "vodka") return "vodka-launcher.exe";
   if (kind === "direct") return "bin\\larp.exe";
   return "—";
 }
@@ -363,7 +364,7 @@ function updateStateUI() {
     txt.textContent = t(key);
   }
   const top = $("#btnLaunchTop");
-  if (top) top.textContent = running ? t("stop") : (runtimeKind === "vodka" ? t("open_vodka") : t("btn.start_game"));
+  if (top) top.textContent = running ? t("stop") : ((runtimeKind === "vodka" || runtimeKind === "pivo") ? t("btn.start_game") : t("btn.start_game"));
   const big = $("#btnLaunchBig");
   if (big) big.textContent = running ? t("stop") : t("btn.start_game");
   const vkp = $("#vkPlay .vk-play-txt");

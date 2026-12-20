@@ -112,7 +112,8 @@ pub async fn shaders_import(state: tauri::State<'_, AppState>, which: String, ds
 
 pub fn kind_label(kind: &str) -> String {
     match kind {
-        "vodka" => "Pivo · vodka-launcher.exe".into(),
+        "pivo" => "Pivo runtime · pivo.exe".into(),
+        "vodka" => "VODKA runtime · vodka.exe".into(),
         "larp" => "launch.ps1 · series-s/x".into(),
         "direct" => "bin\\larp.exe".into(),
         _ => "unknown".into(),

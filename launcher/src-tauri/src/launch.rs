@@ -55,13 +55,23 @@ fn hint_rank(name: &str) -> u8 {
 
 pub fn is_launcher_folder(p: &Path) -> bool {
     let l = leaf(p).to_lowercase();
-    l.starts_with("pivo") || l == "larpstarter" || p.join("Pivo.ps1").exists()
+    let runtime_here = p.join("pivo.exe").exists() || p.join("vodka.exe").exists();
+    if runtime_here {
+        return false;
+    }
+    p.join("Pivo Launcher.exe").exists()
+        || p.join("pivo-launcher.exe").exists()
+        || p.join("Pivo.ps1").exists()
+        || l == "larpstarter"
 }
 
 pub fn kind_of(path: &str) -> &'static str {
     let p = Path::new(path);
     if !p.is_dir() || is_launcher_folder(p) {
         return "none";
+    }
+    if p.join("pivo.exe").exists() {
+        return "pivo";
     }
     if p.join("vodka-launcher.exe").exists() || p.join("vodka.exe").exists() {
         return "vodka";
@@ -229,7 +239,7 @@ pub fn scan_runners(base: &Path, deep: bool) -> Vec<(String, String, String)> {
     res.sort_by_key(|(p, _, k)| {
         let pl = p.to_lowercase();
         let kl = leaf(Path::new(p)).to_lowercase();
-        if pl.contains("pivo") { -1 } else if kl == "larp" || pl.ends_with("\\larp") { 0 } else if pl.contains("cnf") { 1 } else if *k == "vodka" { 2 } else { 3 }
+        if *k == "pivo" { -2 } else if pl.contains("pivo") { -1 } else if kl == "larp" || pl.ends_with("\\larp") { 0 } else if pl.contains("cnf") { 1 } else if *k == "vodka" { 2 } else { 3 }
     });
     res
 }
@@ -474,7 +484,7 @@ fn write_settings_block(si: &Path, v: &Value, fps: &str) {
 }
 
 pub fn settings_ini(runtime: &str) -> Option<PathBuf> {
-    if kind_of(runtime) == "vodka" {
+    if matches!(kind_of(runtime), "vodka" | "pivo") {
         if let Some(p) = vodka_settings_ini(runtime) {
             return Some(p);
         }
@@ -617,7 +627,7 @@ pub fn read_profile_value(state: &AppState, runtime: &str) -> Value {
             }
         }
     }
-    if kind_of(runtime) == "vodka" {
+    if matches!(kind_of(runtime), "vodka" | "pivo") {
         let cfgp = vodka_config_path(runtime);
         if let Ok(t) = fs::read_to_string(&cfgp) {
             if let Ok(j) = serde_json::from_str::<Value>(&t) {
@@ -750,7 +760,7 @@ pub fn write_profile_impl(state: &AppState, runtime: &str, v: &Value) -> Value {
         write_settings_block(&si, v, fps);
         settings_path = Some(si.to_string_lossy().to_string());
     }
-    let vodka_cfg = if kind_of(runtime) == "vodka" {
+    let vodka_cfg = if matches!(kind_of(runtime), "vodka" | "pivo") {
         apply_vodka_launch_config(runtime, v)
     } else {
         false
@@ -771,7 +781,7 @@ pub fn pivo_upstream_info() -> Value {
         "upstream": "VODKA 0.8.1",
         "license": "GPL-3.0-or-later",
         "profile_ini": "data\\PIVOPROF\\settings.ini",
-        "launcher": "Pivo Launcher 1.1.1"
+        "launcher": "Pivo Launcher 1.1.2"
     })
 }
 
@@ -887,7 +897,7 @@ fn apply_runtime_env(cmd: &mut Command, runtime: &str, fps: &str, overlay_theme:
     cmd.env("LARP_DATA_DIR", rt.join("data"));
     cmd.env("LARP_FRAME_RATE", fps);
     cmd.env("LARP_OVERLAY_THEME", pivo_overlay_theme(overlay_theme));
-    if rt.join("vodka.exe").exists() {
+    if rt.join("vodka.exe").exists() || rt.join("pivo.exe").exists() {
         cmd.env("LARP_DLSS_PATH", rt.join("dlss"));
         cmd.env("LARP_FSR_PATH", rt.join("fsr"));
         if rt.join("streamline").exists() {
@@ -1008,10 +1018,28 @@ pub fn spawn_priority_watcher() {
             if boost_targets(&["game_scarlett_master.exe"]) > 0 {
                 break;
             }
-            let _ = boost_targets(&["larp.exe", "vodka.exe", "vodka-launcher.exe"]);
+            let _ = boost_targets(&["pivo.exe", "larp.exe", "vodka.exe", "vodka-launcher.exe"]);
             std::thread::sleep(std::time::Duration::from_millis(1200));
         }
     });
+}
+
+/// Arguments that make pivo.exe (or a stock vodka.exe) run the game itself.
+pub fn pivo_run_args(title: &Path, series_s: bool, budget: i64) -> Vec<String> {
+    let mut args = vec![
+        "run".to_string(),
+        title.to_string_lossy().to_string(),
+        "--execute".to_string(),
+        "--console".to_string(),
+        if series_s { "series-s".to_string() } else { "series-x".to_string() },
+    ];
+    if budget > 0 {
+        args.push("--stream-budget".to_string());
+        args.push(budget.to_string());
+    }
+    args.push("--".to_string());
+    args.push("-skipToIIS".to_string());
+    args
 }
 
 fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> Result<Value, String> {
@@ -1053,21 +1081,61 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
         let trimmed = crate::sys::trim_safe_processes();
         state.add_log(&format!("auto trim before launch: {} processes", trimmed));
     }
-    if kind == "vodka" {
-        let exe = if rt.join("vodka-launcher.exe").exists() {
-            rt.join("vodka-launcher.exe")
-        } else {
-            rt.join("vodka.exe")
-        };
+    if kind == "pivo" || kind == "vodka" {
+        if gd.is_empty() {
+            return Ok(json!({ "ok": false, "error": "no_game" }));
+        }
         sync_vodka_config(runtime, &gd);
         write_profile_impl(state, runtime, &prof);
-        let child = Command::new(&exe)
-            .current_dir(rt)
-            .env("LARP_OVERLAY_THEME", pivo_overlay_theme(&overlay_theme))
-            .creation_flags(util::CREATE_NO_WINDOW)
-            .stdin(Stdio::null())
-            .spawn()
-            .map_err(|e| format!("spawn: {}", e))?;
+        let direct_exe = if rt.join("pivo.exe").exists() {
+            Some(rt.join("pivo.exe"))
+        } else if rt.join("vodka.exe").exists() {
+            Some(rt.join("vodka.exe"))
+        } else {
+            None
+        };
+        let child = if let Some(exe) = direct_exe {
+            // Pivo runs the game itself: pivo.exe (or vodka.exe) is the recomp runtime CLI.
+            let title = Path::new(&gd).join("game_scarlett_master.exe");
+            let logs = rt.join("logs");
+            let _ = fs::create_dir_all(&logs);
+            let mut cmd = Command::new(&exe);
+            apply_runtime_env(&mut cmd, runtime, &fps, &overlay_theme);
+            cmd.env("LARP_GAME_DIR", &gd);
+            let sr = rt.join("shader-replace");
+            if sr.is_dir() {
+                cmd.env("LARP_SHADER_REPLACE", &sr);
+            }
+            if let Some(rt_mode) = prof["extra"]["rt"].as_str() {
+                if rt_mode == "off" || rt_mode == "hardware" {
+                    cmd.env("LARP_RT", rt_mode);
+                }
+            }
+            cmd.current_dir(rt)
+                .creation_flags(util::CREATE_NO_WINDOW)
+                .stdin(Stdio::null());
+            cmd.args(pivo_run_args(&title, series_s, budget));
+            if let Ok(f) = fs::File::create(logs.join("play.log")) {
+                cmd.stdout(Stdio::from(f));
+            }
+            if let Ok(f) = fs::File::create(logs.join("play.log.err")) {
+                cmd.stderr(Stdio::from(f));
+            }
+            cmd.spawn().map_err(|e| format!("spawn: {}", e))?
+        } else {
+            // Legacy folder with only the upstream desktop launcher.
+            let exe = rt.join("vodka-launcher.exe");
+            if !exe.exists() {
+                return Ok(json!({ "ok": false, "error": "no_exe" }));
+            }
+            Command::new(&exe)
+                .current_dir(rt)
+                .env("LARP_OVERLAY_THEME", pivo_overlay_theme(&overlay_theme))
+                .creation_flags(util::CREATE_NO_WINDOW)
+                .stdin(Stdio::null())
+                .spawn()
+                .map_err(|e| format!("spawn: {}", e))?
+        };
         let pid = child.id();
         *state.child.lock().map_err(|e| e.to_string())? = Some(child);
         if let Ok(mut c) = state.cfg.lock() {
@@ -1075,11 +1143,11 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
             c.sessions += 1;
         }
         state.save_cfg();
-        state.add_log(&format!("launch vodka pid={}", pid));
+        state.add_log(&format!("launch {} pid={}", kind, pid));
         if turbo {
             spawn_priority_watcher();
         }
-        return Ok(json!({ "ok": true, "kind": "vodka", "pid": pid }));
+        return Ok(json!({ "ok": true, "kind": kind, "pid": pid }));
     }
     if gd.is_empty() {
         return Ok(json!({ "ok": false, "error": "no_game" }));
@@ -1231,7 +1299,13 @@ fn warm_impl(state: &AppState, runtime: &str, game_dir: &str) -> Value {
             *ch = None;
         }
     }
-    let exe = if rt.join("vodka.exe").exists() { rt.join("vodka.exe") } else { rt.join("bin").join("larp.exe") };
+    let exe = if rt.join("pivo.exe").exists() {
+        rt.join("pivo.exe")
+    } else if rt.join("vodka.exe").exists() {
+        rt.join("vodka.exe")
+    } else {
+        rt.join("bin").join("larp.exe")
+    };
     if !exe.exists() {
         return json!({ "ok": false, "error": "no_exe" });
     }
@@ -1476,6 +1550,37 @@ mod tests {
         assert_eq!(pivo_overlay_theme("vice"), "vice");
         assert_eq!(pivo_overlay_theme("ocean"), "ocean");
         assert_eq!(pivo_overlay_theme("unknown"), honey);
+    }
+
+    #[test]
+    fn pivo_folder_is_a_runner_and_launcher_folder_is_not() {
+        let dir = std::env::temp_dir().join(format!("pivo-kind-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("pivo.exe"), b"").unwrap();
+        fs::write(dir.join("Pivo Launcher.exe"), b"").unwrap();
+        assert_eq!(kind_of(&dir.to_string_lossy()), "pivo");
+        let _ = fs::remove_dir_all(&dir);
+
+        let dir = std::env::temp_dir().join(format!("pivo-launcher-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("Pivo Launcher.exe"), b"").unwrap();
+        assert_eq!(kind_of(&dir.to_string_lossy()), "none");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn pivo_run_args_launch_the_game_directly() {
+        let title = Path::new(r"C:\Games\GTA6\game_scarlett_master.exe");
+        let args = pivo_run_args(title, false, 3200);
+        assert_eq!(args[0], "run");
+        assert_eq!(args[1], r"C:\Games\GTA6\game_scarlett_master.exe");
+        assert_eq!(&args[2..6], &["--execute", "--console", "series-x", "--stream-budget"]);
+        assert_eq!(&args[6..], &["3200", "--", "-skipToIIS"]);
+        let s = pivo_run_args(title, true, 0);
+        assert_eq!(s[4], "series-s");
+        assert!(!s.contains(&"--stream-budget".to_string()));
     }
 
     #[test]

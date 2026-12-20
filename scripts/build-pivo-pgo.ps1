@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-    Build a PGO-optimized Pivo runtime (larp.exe / vodka runtime) for extra CPU FPS.
+    Build a PGO-optimized Pivo runtime (pivo.exe / vodka runtime) for extra CPU FPS.
 
 .DESCRIPTION
     Profile-guided optimization lets LLVM lay out the hottest recompiler and D3D12
@@ -14,13 +14,13 @@
 .PARAMETER TrainCommand
     Command line that starts the instrumented build and plays a representative scene,
     for example:
-        .\scripts\build-pivo-pgo.ps1 -TrainCommand ".\target\pgo-instr\release\larp.exe run C:\Games\GTA6\game_scarlett_master.exe --execute"
+        .\scripts\build-pivo-pgo.ps1 -TrainCommand ".\target\pgo-instr\release\pivo.exe run C:\Games\GTA6\game_scarlett_master.exe --execute"
 
 .PARAMETER ProfDir
     Directory for .profraw files (default: target\pgo-data).
 
 .EXAMPLE
-    .\scripts\build-pivo-pgo.ps1 -TrainCommand ".\target\pgo-instr\release\larp.exe run D:\Games\GTA6\game_scarlett_master.exe --execute"
+    .\scripts\build-pivo-pgo.ps1 -TrainCommand ".\target\pgo-instr\release\pivo.exe run D:\Games\GTA6\game_scarlett_master.exe --execute"
 #>
 param(
     [Parameter(Mandatory = $true)][string]$TrainCommand,
@@ -68,4 +68,4 @@ $env:RUSTFLAGS = "-Cprofile-use=$profUse -Cllvm-args=-pgo-warn-missing-function"
 & cargo build --release -p larp
 if ($LASTEXITCODE -ne 0) { throw "PGO release build failed" }
 $env:RUSTFLAGS = ""
-Write-Host "Done. Optimized runtime: $root\target\release\larp.exe"
+Write-Host "Done. Optimized runtime: $root\target\release\pivo.exe"

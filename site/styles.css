@@ -174,9 +174,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 28px 72px; }
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr);
-  gap: 42px;
+  gap: 34px;
   align-items: center;
-  padding: 68px 0 54px;
+  padding: 48px 0 40px;
 }
 .eyebrow {
   margin: 0 0 12px;
@@ -188,7 +188,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 28px 72px; }
 .hero h1 {
   margin: 0 0 18px;
   font-family: "Bahnschrift", "Segoe UI", sans-serif;
-  font-size: clamp(46px, 7vw, 86px);
+  font-size: clamp(44px, 6.4vw, 76px);
   line-height: .92;
   letter-spacing: -1.5px;
   background: linear-gradient(180deg, #fff7e4 8%, #f2b02a 58%, #b8770c 100%);

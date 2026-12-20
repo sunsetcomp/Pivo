@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pivo — live project & community statistics</title>
-  <meta name="description" content="Pivo — a honey-themed fork of VODKA 0.8.1 with a rebuilt desktop launcher for GTA VI recomp setups. Live downloads, releases, community and telemetry statistics.">
+  <title>Pivo — GTA VI recomp runtime · live project statistics</title>
+  <meta name="description" content="Pivo — a standalone GTA VI recomp runtime for Windows, born as a fork of VODKA. Live downloads, releases, community and telemetry statistics.">
   <meta name="theme-color" content="#0c0913">
   <meta property="og:title" content="Pivo — live project statistics">
-  <meta property="og:description" content="Downloads, releases, stars, community activity and telemetry for Pivo — a honey-themed fork of VODKA 0.8.1.">
+  <meta property="og:description" content="Downloads, releases, stars, community activity and telemetry for Pivo — a standalone GTA VI recomp runtime for Windows.">
   <meta property="og:url" content="https://sunsetcomp.github.io/Pivo/">
   <meta property="og:image" content="https://sunsetcomp.github.io/Pivo/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -40,16 +40,16 @@
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">HONEY-THEMED FORK OF VODKA 0.8.1</p>
-        <h1>Pivo <span>statistics</span></h1>
-        <p class="lede">Live dashboard for Pivo — the rebuilt honey launcher for GTA VI recomp setups. Stars, releases, downloads, community activity and anonymous telemetry, all in one place.</p>
+        <p class="eyebrow">GTA VI RECOMP RUNTIME · WINDOWS</p>
+        <h1>Pivo <span>project monitor</span></h1>
+        <p class="lede">Pivo is a standalone GTA VI recomp runtime and desktop front-end — a fork of VODKA that launches the game itself. Watch releases, downloads, community activity and anonymous telemetry in real time.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/sunsetcomp/Pivo/releases/latest" target="_blank" rel="noopener">⬇ Download <span data-bind="latestTag">latest</span></a>
           <a class="btn btn-ghost" href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub repository</a>
           <a class="btn btn-fluxer" href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Join Fluxer</a>
         </div>
         <div class="meta-line">
-          <span>Latest release <b data-bind="latestTag">—</b></span>
+          <span>Pivo release <b data-bind="latestTag">—</b></span>
           <span>Updated <b id="updatedAt">—</b></span>
           <span>License <b>GPL-3.0-or-later</b></span>
         </div>
@@ -79,7 +79,7 @@
       </div>
       <div class="stat-grid">
         <article class="stat-card"><span class="stat-icon">★</span><div class="stat-value" data-bind="stars">—</div><div class="stat-label">GitHub stars</div><small>Live from GitHub API</small></article>
-        <article class="stat-card"><span class="stat-icon">⑂</span><div class="stat-value" data-bind="forks">—</div><div class="stat-label">Forks</div><small>Fork of VODKA 0.8.1</small></article>
+        <article class="stat-card"><span class="stat-icon">⑂</span><div class="stat-value" data-bind="forks">—</div><div class="stat-label">Forks</div><small>Standalone runtime fork</small></article>
         <article class="stat-card"><span class="stat-icon">👁</span><div class="stat-value" data-bind="watchers">—</div><div class="stat-label">Watchers</div><small>Subscribers</small></article>
         <article class="stat-card hot"><span class="stat-icon">⬇</span><div class="stat-value" data-bind="totalDownloads">—</div><div class="stat-label">Total downloads</div><small>All releases &amp; assets</small></article>
         <article class="stat-card"><span class="stat-icon">📦</span><div class="stat-value" data-bind="releaseCount">—</div><div class="stat-label">Releases</div><small>Latest <span data-bind="latestTag">—</span></small></article>
@@ -91,9 +91,9 @@
       <div class="section-head">
         <div>
           <p class="eyebrow">ANONYMOUS TELEMETRY</p>
-          <h2>Community &amp; usage monitor</h2>
+          <h2>Runtime &amp; community monitor</h2>
         </div>
-        <span class="hint">Collected anonymously by Pivo Launcher · no paths, names or personal data</span>
+        <span class="hint">Collected anonymously by Pivo · no paths, names or personal data</span>
       </div>
       <div class="stat-grid telemetry-grid">
         <article class="stat-card"><div class="stat-value" data-bind="uniqueUsers">—</div><div class="stat-label">Unique devices</div><small>Last 14 days</small></article>
@@ -119,7 +119,7 @@
 
       <div class="split-grid">
         <article class="panel">
-          <div class="panel-head"><h3>Launcher versions</h3><span class="panel-tag">opens</span></div>
+          <div class="panel-head"><h3>Pivo versions</h3><span class="panel-tag">opens</span></div>
           <div class="list-bars" id="versionsList"><div class="empty">No telemetry yet</div></div>
         </article>
         <article class="panel">
@@ -127,7 +127,7 @@
           <div class="list-bars" id="platformsList"><div class="empty">No telemetry yet</div></div>
         </article>
         <article class="panel">
-          <div class="panel-head"><h3>Runners used</h3><span class="panel-tag">launches</span></div>
+          <div class="panel-head"><h3>Runtimes used</h3><span class="panel-tag">launches</span></div>
           <div class="list-bars" id="runnersList"><div class="empty">No telemetry yet</div></div>
         </article>
       </div>
@@ -165,7 +165,7 @@
         <div>
           <p class="eyebrow">COMMUNITY</p>
           <h2>Join the honey side</h2>
-          <p>Chat with other players, share screenshots, suggest ideas and follow Pivo releases. Discussions are open on GitHub and the community lives on Fluxer.</p>
+          <p>Chat with other players, share screenshots, suggest ideas and follow Pivo releases. Pivo runs the game itself, and the community lives on Fluxer and GitHub Discussions.</p>
         </div>
         <div class="community-actions">
           <a class="btn btn-fluxer" href="https://fluxer.gg/lwgea7Sl" target="_blank" rel="noopener">Fluxer community</a>
@@ -178,7 +178,7 @@
 
   <footer class="footer">
     <div>
-      <b>Pivo</b> — a honey-themed fork of <a href="https://github.com/skuza/vodka" target="_blank" rel="noopener">VODKA 0.8.1</a> by skuza. GPL-3.0-or-later.
+      <b>Pivo</b> — standalone GTA VI recomp runtime for Windows, built on the open-source <a href="https://github.com/skuza/vodka" target="_blank" rel="noopener">VODKA project</a> by skuza. GPL-3.0-or-later.
     </div>
     <div class="footer-links">
       <a href="https://github.com/sunsetcomp/Pivo" target="_blank" rel="noopener">GitHub</a>
