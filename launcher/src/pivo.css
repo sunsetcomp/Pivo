@@ -1,4 +1,4 @@
-/* Pivo 1.0.0 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
+/* Pivo 1.0.1 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) {
   --accent: #f2b02a;
   --accent-2: #d59218;
@@ -37,4 +37,140 @@ html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-s
 }
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) ::selection {
   background: rgba(242, 176, 42, .45);
+}
+
+/* ==========================================================================
+   Pivo 1.0.1 — Honey Glass design pass
+   Adds depth, warm glows and tactile hover states on top of the vodka8 shell.
+   ========================================================================== */
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-app {
+  background:
+    radial-gradient(1100px 520px at 84% -12%, rgba(242, 176, 42, .17), transparent 62%),
+    radial-gradient(820px 480px at -8% 108%, rgba(213, 146, 24, .11), transparent 64%),
+    linear-gradient(180deg, #0c0913 0%, #0d0a0f 100%) !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-head {
+  background: linear-gradient(180deg, rgba(22, 16, 8, .96), rgba(13, 10, 15, .92)) !important;
+  border-bottom: 1px solid rgba(242, 176, 42, .2) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .28) !important;
+  backdrop-filter: blur(16px);
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-brand {
+  gap: 10px;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-brand img {
+  filter: drop-shadow(0 0 14px rgba(242, 176, 42, .42));
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-mainnav {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 244, 221, .035);
+  border: 1px solid rgba(242, 176, 42, .12);
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-tab {
+  border-radius: 10px !important;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-tab:hover {
+  background: rgba(242, 176, 42, .12) !important;
+  color: #ffe2a0 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-tab.active,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-tab[aria-selected="true"] {
+  background: linear-gradient(180deg, #ffe2a0, #f2b02a) !important;
+  box-shadow: 0 6px 18px rgba(242, 176, 42, .22), 0 0 0 1px rgba(255, 242, 194, .45) inset !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-home-head {
+  position: relative;
+  padding: 6px 4px 10px;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-h1 {
+  background: linear-gradient(180deg, #fff7e4 15%, #f2b02a 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  letter-spacing: -.3px;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-lede {
+  color: #d9c9a6 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-sec,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-runner-block,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-vram-card,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-info-card,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-quick-card {
+  background: linear-gradient(180deg, rgba(28, 21, 12, .86), rgba(15, 11, 17, .82)) !important;
+  border: 1px solid rgba(242, 176, 42, .16) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .28), 0 1px 0 rgba(255, 244, 221, .04) inset !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-sec-title {
+  color: #ffd88a !important;
+  letter-spacing: .08em;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-quick-btn,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-pill-btn,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-btn-dark {
+  border-radius: 10px !important;
+  border-color: rgba(242, 176, 42, .28) !important;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-quick-btn:hover,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-pill-btn:hover,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-btn-dark:hover {
+  transform: translateY(-1px);
+  border-color: #f2b02a !important;
+  box-shadow: 0 8px 22px rgba(242, 176, 42, .16);
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-runner-list > * {
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-runner-list > *:hover {
+  transform: translateY(-1px);
+  border-color: rgba(242, 176, 42, .52) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-vram-bar {
+  border-radius: 999px !important;
+  overflow: hidden;
+  background: rgba(242, 176, 42, .1) !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-vram-bar > i,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-vram-bar > div {
+  background: linear-gradient(90deg, #b8770c, #f2b02a 55%, #ffe2a0) !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-range {
+  accent-color: #f2b02a !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-seg {
+  border-radius: 12px !important;
+  background: rgba(242, 176, 42, .06) !important;
+  border: 1px solid rgba(242, 176, 42, .14) !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-footer {
+  background: linear-gradient(180deg, rgba(21, 16, 8, .92), rgba(12, 9, 19, .97)) !important;
+  border-top: 1px solid rgba(242, 176, 42, .18) !important;
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, .22);
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-console-row,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-console-label {
+  color: #d9c9a6 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f2b02a, #8f5b05) !important;
+  border-radius: 999px !important;
+  border: 2px solid #0c0913 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) ::-webkit-scrollbar-track {
+  background: #0f0b12 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) :focus-visible {
+  outline: 2px solid #f2b02a !important;
+  outline-offset: 2px !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-dot.on,
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-dot.active {
+  background: #f2b02a !important;
+  box-shadow: 0 0 10px rgba(242, 176, 42, .65) !important;
 }

@@ -771,7 +771,7 @@ pub fn pivo_upstream_info() -> Value {
         "upstream": "VODKA 0.8.1",
         "license": "GPL-3.0-or-later",
         "profile_ini": "data\\PIVOPROF\\settings.ini",
-        "launcher": "Pivo Launcher 1.0.0"
+        "launcher": "Pivo Launcher 1.0.1"
     })
 }
 
@@ -866,11 +866,17 @@ fn sync_vodka_config(runtime: &str, game_dir: &str) -> bool {
     false
 }
 
+/// Pivo honey palette for the in-game overlay (F10 settings, perf HUD, notices).
+/// Starts with the named preset for Pivo runtimes and repeats every token so older
+/// VODKA 0.8.1 runtimes still get the same colours through the override parser.
+pub const PIVO_OVERLAY_THEME: &str = "honey;bg=#0c0913;bg-elevated=#151006;surface=#1e170d;surface-hover=#2b2113;border=#3a2c18;border-strong=#6b4e1e;fg=#fff4dd;fg-muted=#e0d1b2;fg-subtle=#a7926b;accent=#f2b02a;accent-fg=#1a1206;ok=#b8e986;warn=#ffd27a;danger=#ff7a7a";
+
 fn apply_runtime_env(cmd: &mut Command, runtime: &str, fps: &str) {
     let rt = Path::new(runtime);
     cmd.env("LARP_CACHE_DIR", rt.join("cache"));
     cmd.env("LARP_DATA_DIR", rt.join("data"));
     cmd.env("LARP_FRAME_RATE", fps);
+    cmd.env("LARP_OVERLAY_THEME", PIVO_OVERLAY_THEME);
     if rt.join("vodka.exe").exists() {
         cmd.env("LARP_DLSS_PATH", rt.join("dlss"));
         cmd.env("LARP_FSR_PATH", rt.join("fsr"));
@@ -1046,6 +1052,7 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
         write_profile_impl(state, runtime, &prof);
         let child = Command::new(&exe)
             .current_dir(rt)
+            .env("LARP_OVERLAY_THEME", PIVO_OVERLAY_THEME)
             .creation_flags(util::CREATE_NO_WINDOW)
             .stdin(Stdio::null())
             .spawn()

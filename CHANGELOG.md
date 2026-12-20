@@ -1,5 +1,21 @@
 # Pivo Changelog
 
+## 1.0.1 — 2026-12-20
+
+### Added
+- **Honey in-game overlay theme:** new `honey` preset in `larp-overlay` — the F10 settings menu, performance HUD and notifications now open in Pivo's warm honey palette.
+- Pivo Launcher passes `LARP_OVERLAY_THEME` on every launch (VODKA launcher, direct runtimes and legacy branches) with a full token fallback so even an unmodified VODKA 0.8.1 runtime picks up the colours.
+- **Honey Glass launcher design pass:** warm radial glow background, glass header, gradient active tabs, gradient heading, rounded cards with amber borders, tactile hover states, honey scrollbar and focus rings.
+- `launcher/src/theme.css` design tokens with the `honey` palette, matched by the overlay CSS-parity test.
+
+### Changed
+- Pivo version line bumped to 1.0.1 (launcher, Rust backend, Tauri config, Cargo manifests, README, banner, release notes).
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` (25 launcher tests), `cargo clippy -- -D warnings`, `cargo test -p larp-overlay` (theme parity + contrast tests including `honey`).
+- `pivo-launcher.exe` rebuilt with the honey `P` icon; runtime crates built in debug check.
+
 ## 1.0.0 — 2026-12-20
 
 First public Pivo release, built on VODKA 0.8.1.

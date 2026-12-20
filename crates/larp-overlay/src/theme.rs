@@ -233,6 +233,24 @@ impl Theme {
         danger: Rgb::hex(0x8c3838),
     };
 
+    const HONEY: Self = Self {
+        bg: Rgb::hex(0x0c0913),
+        panel: Rgb::hex(0x151006),
+        surface: Rgb::hex(0x1e170d),
+        hover: Rgb::hex(0x2b2113),
+        line: Rgb::hex(0x3a2c18),
+        line_strong: Rgb::hex(0x6b4e1e),
+        fg: Rgb::hex(0xfff4dd),
+        muted: Rgb::hex(0xe0d1b2),
+        subtle: Rgb::hex(0xa7926b),
+        accent: Rgb::hex(0xf2b02a),
+        on_accent: Rgb::hex(0x1a1206),
+        ok: Rgb::hex(0xb8e986),
+        warn: Rgb::hex(0xffd27a),
+        on_warn: Rgb::hex(0x1a1200),
+        danger: Rgb::hex(0xff7a7a),
+    };
+
     const INK: Self = Self {
         bg: Rgb::hex(0x000000),
         panel: Rgb::hex(0x080808),
@@ -269,6 +287,7 @@ impl Theme {
                     "leonida" => Self::LEONIDA,
                     "zinc" => Self::ZINC,
                     "chalk" => Self::CHALK,
+                    "honey" | "pivo" => Self::HONEY,
                     "ink" => Self::INK,
                     _ => continue,
                 };
@@ -302,8 +321,8 @@ impl Theme {
 mod tests {
     use super::*;
 
-    const PRESETS: [&str; 9] = [
-        "ember", "obsidian", "paper", "vice", "ocean", "leonida", "zinc", "chalk", "ink",
+    const PRESETS: [&str; 10] = [
+        "ember", "obsidian", "paper", "vice", "ocean", "leonida", "zinc", "chalk", "honey", "ink",
     ];
 
     #[test]
