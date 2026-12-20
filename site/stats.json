@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-20T19:38:06.696Z",
+  "generatedAt": "2026-12-20T20:05:47.453Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
-    "description": "Pivo - a honey-themed fork of VODKA 0.8.1 with a rebuilt desktop launcher (GPL-3.0-or-later)",
+    "description": "Pivo — standalone GTA VI recomp runtime and desktop front-end for Windows, a honey-themed fork of VODKA (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
     "htmlUrl": "https://github.com/sunsetcomp/Pivo",
     "stars": 0,
     "forks": 0,
@@ -12,30 +12,30 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-20T19:15:12Z"
+    "pushedAt": "2026-12-20T20:05:22Z"
   },
   "releaseCount": 4,
   "latestRelease": {
-    "tag": "v1.1.1",
-    "name": "🍯 Pivo 1.1.1 — Runtime VRAM tuning & PGO for extra FPS",
-    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.1",
-    "downloads": 2,
+    "tag": "v1.1.2",
+    "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
+    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
+    "downloads": 0,
     "assetsCount": 4,
     "assets": [
       {
         "name": "banner.png",
-        "downloads": 2,
+        "downloads": 0,
         "sizeMb": 0.4
       },
       {
-        "name": "Pivo-1.1.1-win64.zip",
+        "name": "Pivo-1.1.2-win64.zip",
         "downloads": 0,
-        "sizeMb": 5
+        "sizeMb": 5.2
       },
       {
-        "name": "Pivo-Source-1.1.1.zip",
+        "name": "Pivo-Source-1.1.2.zip",
         "downloads": 0,
-        "sizeMb": 21.3
+        "sizeMb": 22.2
       },
       {
         "name": "SHA256SUMS.txt",
@@ -43,33 +43,33 @@
         "sizeMb": 0
       }
     ],
-    "publishedAt": "2026-12-20T19:15:13Z",
+    "publishedAt": "2026-12-20T20:05:23Z",
     "prerelease": false
   },
-  "totalDownloads": 30,
+  "totalDownloads": 31,
   "totalAssets": 16,
   "releases": [
     {
-      "tag": "v1.1.1",
-      "name": "🍯 Pivo 1.1.1 — Runtime VRAM tuning & PGO for extra FPS",
-      "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.1",
-      "downloads": 2,
+      "tag": "v1.1.2",
+      "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
+      "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
+      "downloads": 0,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 2,
+          "downloads": 0,
           "sizeMb": 0.4
         },
         {
-          "name": "Pivo-1.1.1-win64.zip",
+          "name": "Pivo-1.1.2-win64.zip",
           "downloads": 0,
-          "sizeMb": 5
+          "sizeMb": 5.2
         },
         {
-          "name": "Pivo-Source-1.1.1.zip",
+          "name": "Pivo-Source-1.1.2.zip",
           "downloads": 0,
-          "sizeMb": 21.3
+          "sizeMb": 22.2
         },
         {
           "name": "SHA256SUMS.txt",
@@ -77,19 +77,19 @@
           "sizeMb": 0
         }
       ],
-      "publishedAt": "2026-12-20T19:15:13Z",
+      "publishedAt": "2026-12-20T20:05:23Z",
       "prerelease": false
     },
     {
       "tag": "v1.1.0",
       "name": "🍯 Pivo 1.1.0 — Overlay themes, Auto-Optimize & What's New",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.0",
-      "downloads": 6,
+      "downloads": 7,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 3,
+          "downloads": 4,
           "sizeMb": 0.4
         },
         {
@@ -115,12 +115,12 @@
       "tag": "v1.0.1",
       "name": "🍯 Pivo 1.0.1 — Honey in the menus, Honey Glass launcher",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.1",
-      "downloads": 14,
+      "downloads": 15,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 6,
+          "downloads": 7,
           "sizeMb": 0.4
         },
         {
@@ -146,12 +146,12 @@
       "tag": "v1.0.0",
       "name": "🍯 Pivo 1.0.0 — First Public Release",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.0",
-      "downloads": 8,
+      "downloads": 9,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 5,
+          "downloads": 6,
           "sizeMb": 0.4
         },
         {
@@ -242,26 +242,26 @@
     }
   ],
   "stableRelease": {
-    "tag": "v1.1.1",
-    "name": "🍯 Pivo 1.1.1 — Runtime VRAM tuning & PGO for extra FPS",
-    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.1",
-    "downloads": 2,
+    "tag": "v1.1.2",
+    "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
+    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
+    "downloads": 0,
     "assetsCount": 4,
     "assets": [
       {
         "name": "banner.png",
-        "downloads": 2,
+        "downloads": 0,
         "sizeMb": 0.4
       },
       {
-        "name": "Pivo-1.1.1-win64.zip",
+        "name": "Pivo-1.1.2-win64.zip",
         "downloads": 0,
-        "sizeMb": 5
+        "sizeMb": 5.2
       },
       {
-        "name": "Pivo-Source-1.1.1.zip",
+        "name": "Pivo-Source-1.1.2.zip",
         "downloads": 0,
-        "sizeMb": 21.3
+        "sizeMb": 22.2
       },
       {
         "name": "SHA256SUMS.txt",
@@ -269,7 +269,7 @@
         "sizeMb": 0
       }
     ],
-    "publishedAt": "2026-12-20T19:15:13Z",
+    "publishedAt": "2026-12-20T20:05:23Z",
     "prerelease": false
   },
   "contributors": [
@@ -283,7 +283,7 @@
   "telemetry": {
     "totalUnique": 1,
     "installs": 1,
-    "opens": 3,
+    "opens": 6,
     "perDay": [
       {
         "date": "",
@@ -360,34 +360,56 @@
       {
         "k": "0.8.2",
         "n": 3
+      },
+      {
+        "k": "1.1.1",
+        "n": 2
+      },
+      {
+        "k": "1.1.2",
+        "n": 1
       }
     ],
     "platforms": [
       {
-        "k": "windows|x64",
-        "n": 2
+        "k": "Windows 11 10.0.26300.10|x64",
+        "n": 3
       },
       {
-        "k": "Windows 11 10.0.26300.10|x64",
-        "n": 1
+        "k": "windows|x64",
+        "n": 3
       }
     ],
     "events": [
       {
         "k": "launch|0.8.2",
         "n": 2
+      },
+      {
+        "k": "launch|1.1.1",
+        "n": 1
       }
     ],
     "runners": [
       {
         "k": "larp",
-        "n": 2
+        "n": 3
       }
     ],
     "onlineHours": [
       {
         "d": 20807,
         "h": 18,
+        "n": 1
+      },
+      {
+        "d": 20807,
+        "h": 19,
+        "n": 1
+      },
+      {
+        "d": 20807,
+        "h": 20,
         "n": 1
       }
     ],
