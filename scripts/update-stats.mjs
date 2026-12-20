@@ -197,4 +197,64 @@ await writeFile(new URL("releases.json", badgesDir), badge("releases", stats.rel
 await writeFile(new URL("downloads.json", badgesDir), badge("downloads", stats.totalDownloads));
 await writeFile(new URL("archives.json", badgesDir), badge("archives", archives));
 await writeFile(new URL("version.json", badgesDir), badge("latest", stats.latestRelease?.tag || "-"));
-console.log(`stats.json + badges updated: ${stats.releaseCount} releases, ${stats.totalDownloads} downloads (${archives} archives), latest ${stats.latestRelease?.tag || "-"}`);
+// Vector overview card rendered directly in the GitHub README (no site visit needed).
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => {
+  const v = Number(n || 0);
+  if (v >= 1e6) return (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+  if (v >= 1e4) return (v / 1e3).toFixed(1).replace(/\.0$/, "") + "k";
+  return v.toLocaleString("en-US");
+};
+const tel = stats.telemetry || {};
+const latestTag = stats.latestRelease?.tag || "-";
+const latestDate = stats.latestRelease?.publishedAt ? new Date(stats.latestRelease.publishedAt).toISOString().slice(0, 10) : "-";
+const topReleases = mapped.slice(0, 4);
+const maxDl = Math.max(1, ...topReleases.map((r) => r.downloads || 0));
+const releaseRows = topReleases.map((r, i) => {
+  const y = 186 + i * 26;
+  const w = Math.max(6, Math.round(((r.downloads || 0) / maxDl) * 190));
+  return `<text x="492" y="${y}" fill="#e0d1b2" font-size="12" font-family="Segoe UI, Arial, sans-serif" font-weight="700">${esc(r.tag)}</text>` +
+    `<rect x="568" y="${y - 11}" width="190" height="10" rx="5" fill="#2b2113"/>` +
+    `<rect x="568" y="${y - 11}" width="${w}" height="10" rx="5" fill="#f2b02a"/>` +
+    `<text x="858" y="${y}" fill="#fff4dd" font-size="12" font-family="Segoe UI, Arial, sans-serif" text-anchor="end">${fmt(r.downloads)}</text>`;
+}).join("");
+const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" aria-label="Pivo live statistics">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151006"/><stop offset="1" stop-color="#0c0913"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dd"/><stop offset="1" stop-color="#f2b02a"/></linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.08" r="0.6"><stop offset="0" stop-color="#f2b02a" stop-opacity=".22"/><stop offset="1" stop-color="#f2b02a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="960" height="330" rx="22" fill="url(#bg)"/>
+  <rect width="960" height="330" rx="22" fill="url(#glow)"/>
+  <rect x="1" y="1" width="958" height="328" rx="21" fill="none" stroke="#f2b02a" stroke-opacity=".35"/>
+  <circle cx="46" cy="44" r="20" fill="url(#gold)"/>
+  <text x="46" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#1a1206" font-family="Segoe UI, Arial, sans-serif">P</text>
+  <text x="78" y="42" fill="#fff4dd" font-size="22" font-weight="800" font-family="Segoe UI, Arial, sans-serif">Pivo live statistics</text>
+  <text x="78" y="61" fill="#a7926b" font-size="12" font-family="Segoe UI, Arial, sans-serif">Reworked &amp; optimized fork of VODKA · auto-updated ${esc(stats.generatedAt.slice(0, 10))}</text>
+  <text x="894" y="44" text-anchor="end" fill="#f2b02a" font-size="14" font-weight="800" font-family="Segoe UI, Arial, sans-serif">${esc(latestTag)}</text>
+  <text x="894" y="61" text-anchor="end" fill="#a7926b" font-size="11" font-family="Segoe UI, Arial, sans-serif">latest · ${esc(latestDate)}</text>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="28" y="86" width="190" height="104" rx="14" fill="#f2b02a" fill-opacity=".13" stroke="#f2b02a" stroke-opacity=".4"/>
+    <text x="46" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">DOWNLOADS</text>
+    <text x="46" y="152" fill="#fff4dd" font-size="38" font-weight="800">${fmt(stats.totalDownloads)}</text>
+    <text x="46" y="174" fill="#d9c9a6" font-size="11">all assets · ${fmt(archives)} archives (.zip)</text>
+    <rect x="234" y="86" width="150" height="104" rx="14" fill="#1e170d" stroke="#f2b02a" stroke-opacity=".22"/>
+    <text x="250" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">RELEASES</text>
+    <text x="250" y="152" fill="#fff4dd" font-size="36" font-weight="800">${fmt(stats.releaseCount)}</text>
+    <text x="250" y="174" fill="#d9c9a6" font-size="11">published</text>
+    <rect x="400" y="86" width="150" height="104" rx="14" fill="#1e170d" stroke="#f2b02a" stroke-opacity=".22"/>
+    <text x="416" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">STARS</text>
+    <text x="416" y="152" fill="#fff4dd" font-size="36" font-weight="800">${fmt(stats.repo.stars)}</text>
+    <text x="416" y="174" fill="#d9c9a6" font-size="11">${fmt(stats.repo.forks)} forks · ${fmt(stats.repo.watchers)} watchers</text>
+    <rect x="566" y="86" width="366" height="104" rx="14" fill="#1e170d" stroke="#f2b02a" stroke-opacity=".22"/>
+    <text x="584" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">COMMUNITY TELEMETRY · LAST 14 DAYS</text>
+    <text x="584" y="152" fill="#fff4dd" font-size="30" font-weight="800">${fmt(tel.totalUnique)} <tspan font-size="14" fill="#d9c9a6" font-weight="600">devices</tspan>  ${fmt(tel.installs)} <tspan font-size="14" fill="#d9c9a6" font-weight="600">installs</tspan></text>
+    <text x="584" y="174" fill="#d9c9a6" font-size="11">${fmt(tel.opens)} launcher opens · anonymous, no personal data</text>
+  </g>
+  <text x="492" y="218" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5" font-family="Segoe UI, Arial, sans-serif">DOWNLOADS BY RELEASE</text>
+  ${releaseRows}
+  <text x="894" y="312" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">updated automatically by GitHub Actions · sunsetcomp/Pivo</text>
+</svg>
+`;
+await writeFile(new URL("overview.svg", badgesDir), overview);
+console.log(`stats.json + badges + overview.svg updated: ${stats.releaseCount} releases, ${stats.totalDownloads} downloads (${archives} archives), latest ${stats.latestRelease?.tag || "-"}`);

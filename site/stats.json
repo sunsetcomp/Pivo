@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T21:36:28.767Z",
+  "generatedAt": "2026-12-20T21:49:14.183Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -12,24 +12,24 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-20T21:35:45Z"
+    "pushedAt": "2026-12-20T21:36:30Z"
   },
   "releaseCount": 4,
   "latestRelease": {
     "tag": "v1.1.2",
     "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-    "downloads": 22,
+    "downloads": 25,
     "assetsCount": 4,
     "assets": [
       {
         "name": "banner.png",
-        "downloads": 10,
+        "downloads": 11,
         "sizeMb": 0.4
       },
       {
         "name": "Pivo-1.1.2-win64.zip",
-        "downloads": 5,
+        "downloads": 7,
         "sizeMb": 5.2
       },
       {
@@ -46,24 +46,24 @@
     "publishedAt": "2026-12-20T20:05:23Z",
     "prerelease": false
   },
-  "totalDownloads": 82,
+  "totalDownloads": 85,
   "totalAssets": 16,
   "releases": [
     {
       "tag": "v1.1.2",
       "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-      "downloads": 22,
+      "downloads": 25,
       "assetsCount": 4,
       "assets": [
         {
           "name": "banner.png",
-          "downloads": 10,
+          "downloads": 11,
           "sizeMb": 0.4
         },
         {
           "name": "Pivo-1.1.2-win64.zip",
-          "downloads": 5,
+          "downloads": 7,
           "sizeMb": 5.2
         },
         {
@@ -245,17 +245,17 @@
     "tag": "v1.1.2",
     "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-    "downloads": 22,
+    "downloads": 25,
     "assetsCount": 4,
     "assets": [
       {
         "name": "banner.png",
-        "downloads": 10,
+        "downloads": 11,
         "sizeMb": 0.4
       },
       {
         "name": "Pivo-1.1.2-win64.zip",
-        "downloads": 5,
+        "downloads": 7,
         "sizeMb": 5.2
       },
       {
@@ -276,10 +276,64 @@
     {
       "login": "sunsetcomp",
       "avatar": "https://avatars.githubusercontent.com/u/151402082?v=4",
-      "contributions": 12
+      "contributions": 14
+    },
+    {
+      "login": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "contributions": 1
     }
   ],
-  "commitActivity": [],
+  "commitActivity": [
+    {
+      "week": 1791068400,
+      "total": 0
+    },
+    {
+      "week": 1791673200,
+      "total": 0
+    },
+    {
+      "week": 1792278000,
+      "total": 0
+    },
+    {
+      "week": 1792882800,
+      "total": 0
+    },
+    {
+      "week": 1793487600,
+      "total": 0
+    },
+    {
+      "week": 1794096000,
+      "total": 0
+    },
+    {
+      "week": 1794700800,
+      "total": 0
+    },
+    {
+      "week": 1795305600,
+      "total": 0
+    },
+    {
+      "week": 1795910400,
+      "total": 0
+    },
+    {
+      "week": 1796515200,
+      "total": 0
+    },
+    {
+      "week": 1797120000,
+      "total": 0
+    },
+    {
+      "week": 1797724800,
+      "total": 15
+    }
+  ],
   "telemetry": {
     "totalUnique": 1,
     "installs": 1,
