@@ -53,7 +53,9 @@ function renderReleases(releases) {
     const parts = [];
     if (Number(r.installerDownloads || 0) > 0) parts.push(`${fmt(r.installerDownloads)} launcher`);
     if (Number(r.sourceDownloads || 0) > 0) parts.push(`${fmt(r.sourceDownloads)} source`);
-    const split = parts.length ? parts.join(" · ") : "no package downloads";
+    const other = Math.max(0, Number(r.downloads || 0) - Number(r.installerDownloads || 0) - Number(r.sourceDownloads || 0));
+    if (other > 0) parts.push(`${fmt(other)} other assets`);
+    const split = parts.length ? parts.join(" · ") : "no downloads yet";
     const latest = r.tag === latestTag ? `<span class="release-latest">latest</span>` : "";
     return `<a class="release-card" href="${esc(href)}" target="_blank" rel="noopener">
       <div class="release-main">
@@ -61,7 +63,7 @@ function renderReleases(releases) {
         <h3 class="release-name">${esc(r.name || r.tag)}</h3>
         <div class="release-meta"><span>${esc(dateStr(r.publishedAt))}</span><span>${esc(split)}</span></div>
       </div>
-      <div class="release-count"><b>${fmt(r.downloads || 0)}</b><span>package downloads</span></div>
+      <div class="release-count"><b>${fmt(r.downloads || 0)}</b><span>downloads</span></div>
       <span class="release-arrow" aria-hidden="true">↗</span>
     </a>`;
   }).join("");
@@ -112,8 +114,9 @@ function render(data) {
   setBind("latestTag", latest.tag || "—");
   setBind("latestName", latest.name || latest.tag || "—");
   setBind("latestDate", dateStr(latest.publishedAt));
-  setBind("latestDownloads", `${fmt(latest.downloads || 0)} package downloads`);
+  setBind("latestDownloads", `${fmt(latest.downloads || 0)} downloads · ${fmt(latest.packageDownloads || 0)} package zips`);
   setBind("totalDownloads", fmt(data.totalDownloads || 0));
+  setBind("packageDownloads", fmt(data.packageDownloads || 0));
   setBind("installerDownloads", fmt(data.installerDownloads || 0));
   setBind("sourceDownloads", fmt(data.sourceDownloads || 0));
   setBind("releaseCount", fmt(data.releaseCount || 0));

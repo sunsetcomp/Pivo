@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T22:32:53.190Z",
+  "generatedAt": "2026-12-20T22:40:34.255Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-20T22:32:29Z"
+    "pushedAt": "2026-12-20T22:32:55Z"
   },
   "releaseCount": 4,
   "latestRelease": {
@@ -20,7 +20,8 @@
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
     "publishedAt": "2026-12-20T20:05:23Z",
     "prerelease": false,
-    "downloads": 10,
+    "downloads": 27,
+    "packageDownloads": 10,
     "installerDownloads": 7,
     "sourceDownloads": 3,
     "assetsCount": 4,
@@ -56,7 +57,8 @@
       }
     ]
   },
-  "totalDownloads": 32,
+  "totalDownloads": 93,
+  "packageDownloads": 32,
   "installerDownloads": 16,
   "sourceDownloads": 16,
   "releases": [
@@ -66,7 +68,8 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
       "publishedAt": "2026-12-20T20:05:23Z",
       "prerelease": false,
-      "downloads": 10,
+      "downloads": 27,
+      "packageDownloads": 10,
       "installerDownloads": 7,
       "sourceDownloads": 3,
       "assetsCount": 4,
@@ -108,7 +111,8 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.0",
       "publishedAt": "2026-12-20T18:53:12Z",
       "prerelease": false,
-      "downloads": 6,
+      "downloads": 18,
+      "packageDownloads": 6,
       "installerDownloads": 2,
       "sourceDownloads": 4,
       "assetsCount": 4,
@@ -150,7 +154,8 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.1",
       "publishedAt": "2026-12-20T18:45:09Z",
       "prerelease": false,
-      "downloads": 10,
+      "downloads": 27,
+      "packageDownloads": 10,
       "installerDownloads": 5,
       "sourceDownloads": 5,
       "assetsCount": 4,
@@ -192,7 +197,8 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.0.0",
       "publishedAt": "2026-12-20T18:27:06Z",
       "prerelease": false,
-      "downloads": 6,
+      "downloads": 21,
+      "packageDownloads": 6,
       "installerDownloads": 2,
       "sourceDownloads": 4,
       "assetsCount": 4,
@@ -237,7 +243,7 @@
     },
     {
       "name": "Rust",
-      "bytes": 19123962,
+      "bytes": 19124017,
       "pct": 29
     },
     {
@@ -252,7 +258,7 @@
     },
     {
       "name": "CSS",
-      "bytes": 280983,
+      "bytes": 285369,
       "pct": 0.4
     },
     {
@@ -267,7 +273,7 @@
     },
     {
       "name": "JavaScript",
-      "bytes": 98137,
+      "bytes": 93268,
       "pct": 0.1
     },
     {
@@ -282,7 +288,7 @@
     },
     {
       "name": "HTML",
-      "bytes": 15220,
+      "bytes": 13668,
       "pct": 0
     },
     {

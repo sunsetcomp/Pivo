@@ -82,14 +82,14 @@
       </div>
       <div class="stats-grid">
         <article class="stat-card featured">
-          <span class="stat-label">Package downloads</span>
-          <strong class="stat-value" data-bind="totalDownloads">32</strong>
-          <span class="stat-sub"><b data-bind="installerDownloads">16</b> launcher zips · <b data-bind="sourceDownloads">16</b> source zips</span>
+          <span class="stat-label">Downloads</span>
+          <strong class="stat-value" data-bind="totalDownloads">93</strong>
+          <span class="stat-sub">all release assets · GitHub counter</span>
         </article>
         <article class="stat-card">
-          <span class="stat-label">Launcher downloads</span>
-          <strong class="stat-value" data-bind="installerDownloads">16</strong>
-          <span class="stat-sub">win64 launcher archives</span>
+          <span class="stat-label">Package zips</span>
+          <strong class="stat-value" data-bind="packageDownloads">32</strong>
+          <span class="stat-sub"><b data-bind="installerDownloads">16</b> launcher · <b data-bind="sourceDownloads">16</b> source</span>
         </article>
         <article class="stat-card">
           <span class="stat-label">Releases</span>
@@ -102,7 +102,7 @@
           <span class="stat-sub"><b data-bind="forks">0</b> forks · <b data-bind="watchers">0</b> watchers</span>
         </article>
       </div>
-      <p class="stats-note">Only public GitHub data: release package downloads, repository stars/forks and language bytes. Banner images and checksum files are not counted as downloads.</p>
+      <p class="stats-note">Downloads is the sum of all GitHub release asset download counts — the same total as GitHub's downloads counter. Package zips counts only launcher and source <code>.zip</code> archives; banners and checksum files are excluded from that second number.</p>
     </section>
 
     <section id="features" class="wrap section">
@@ -158,7 +158,7 @@
       <div class="release-list" id="releasesList">
         <div class="loading">Loading releases from stats.json…</div>
       </div>
-      <p class="section-note">Counts cover launcher <code>.zip</code> and source <code>.zip</code> assets only. Banners and checksum files are excluded.</p>
+      <p class="section-note">Release totals match GitHub asset download counts; the launcher/source split covers <code>.zip</code> packages only, other assets are banners and checksums.</p>
     </section>
 
     <section id="languages" class="wrap section">

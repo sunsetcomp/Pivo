@@ -98,14 +98,16 @@ const mapped = published.map((r) => {
   const packageAssets = assets.filter((a) => ["installer", "source", "package"].includes(a.kind));
   const installerDownloads = assets.filter((a) => a.kind === "installer").reduce((s, a) => s + a.downloads, 0);
   const sourceDownloads = assets.filter((a) => a.kind === "source").reduce((s, a) => s + a.downloads, 0);
-  const downloads = packageAssets.reduce((s, a) => s + a.downloads, 0);
+  const packageDownloads = packageAssets.reduce((s, a) => s + a.downloads, 0);
+  const assetDownloads = assets.reduce((s, a) => s + a.downloads, 0);
   return {
     tag: r.tag_name,
     name: r.name || r.tag_name,
     url: r.html_url,
     publishedAt: r.published_at || r.created_at,
     prerelease: !!r.prerelease,
-    downloads,
+    downloads: assetDownloads,
+    packageDownloads,
     installerDownloads,
     sourceDownloads,
     assetsCount: assets.length,
@@ -138,6 +140,7 @@ const stats = {
   releaseCount: mapped.length,
   latestRelease: latest,
   totalDownloads: mapped.reduce((s, r) => s + r.downloads, 0),
+  packageDownloads: mapped.reduce((s, r) => s + r.packageDownloads, 0),
   installerDownloads: mapped.reduce((s, r) => s + r.installerDownloads, 0),
   sourceDownloads: mapped.reduce((s, r) => s + r.sourceDownloads, 0),
   releases: mapped.slice(0, 30),
@@ -161,7 +164,8 @@ const badge = (label, message) => JSON.stringify({
 const badgesDir = new URL("badges/", dir);
 await mkdir(badgesDir, { recursive: true });
 await writeFile(new URL("releases.json", badgesDir), badge("releases", stats.releaseCount));
-await writeFile(new URL("downloads.json", badgesDir), badge("package downloads", stats.totalDownloads));
+await writeFile(new URL("downloads.json", badgesDir), badge("downloads", stats.totalDownloads));
+await writeFile(new URL("packages.json", badgesDir), badge("package downloads", stats.packageDownloads));
 await writeFile(new URL("archives.json", badgesDir), badge("launcher downloads", stats.installerDownloads));
 await writeFile(new URL("version.json", badgesDir), badge("latest", stats.latestRelease?.tag || "-"));
 
@@ -214,9 +218,9 @@ const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="43
   <text x="894" y="61" text-anchor="end" fill="#a7926b" font-size="11" font-family="Segoe UI, Arial, sans-serif">latest · ${esc(latestDate)}</text>
   <g font-family="Segoe UI, Arial, sans-serif">
     <rect x="28" y="86" width="190" height="104" rx="14" fill="#f2b02a" fill-opacity=".13" stroke="#f2b02a" stroke-opacity=".4"/>
-    <text x="46" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">PACKAGE DOWNLOADS</text>
+    <text x="46" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">DOWNLOADS</text>
     <text x="46" y="152" fill="#fff4dd" font-size="38" font-weight="800">${fmt(stats.totalDownloads)}</text>
-    <text x="46" y="174" fill="#d9c9a6" font-size="10">${fmt(stats.installerDownloads)} launcher · ${fmt(stats.sourceDownloads)} source</text>
+    <text x="46" y="174" fill="#d9c9a6" font-size="10">${fmt(stats.packageDownloads)} package zips · ${fmt(stats.installerDownloads)} launcher</text>
     <rect x="234" y="86" width="150" height="104" rx="14" fill="#1e170d" stroke="#f2b02a" stroke-opacity=".22"/>
     <text x="250" y="112" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5">RELEASES</text>
     <text x="250" y="152" fill="#fff4dd" font-size="36" font-weight="800">${fmt(stats.releaseCount)}</text>
@@ -230,11 +234,11 @@ const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="43
     <text x="584" y="152" fill="#fff4dd" font-size="30" font-weight="800">${fmt(stats.uiLanguages.count)} <tspan font-size="14" fill="#d9c9a6" font-weight="600">languages</tspan></text>
     <text x="584" y="174" fill="#d9c9a6" font-size="11">${esc(uiLangLine)}</text>
   </g>
-  <text x="492" y="238" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5" font-family="Segoe UI, Arial, sans-serif">PACKAGE DOWNLOADS BY RELEASE</text>
-  <text x="894" y="238" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">launcher + source zips</text>
+  <text x="492" y="238" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5" font-family="Segoe UI, Arial, sans-serif">DOWNLOADS BY RELEASE</text>
+  <text x="894" y="238" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">all release assets</text>
   ${releaseRows}
   <text x="894" y="414" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">updated automatically by GitHub Actions · sunsetcomp/Pivo · sunsetcomp.github.io/Pivo</text>
 </svg>
 `;
 await writeFile(new URL("overview.svg", badgesDir), overview);
-console.log(`stats.json + badges + overview.svg updated: ${stats.releaseCount} releases, ${stats.totalDownloads} package downloads (${stats.installerDownloads} launcher, ${stats.sourceDownloads} source), ${stats.uiLanguages.count} UI languages, latest ${latestTag}`);
+console.log(`stats.json + badges + overview.svg updated: ${stats.releaseCount} releases, ${stats.totalDownloads} downloads (${stats.packageDownloads} package zips: ${stats.installerDownloads} launcher, ${stats.sourceDownloads} source), ${stats.uiLanguages.count} UI languages, latest ${latestTag}`);
