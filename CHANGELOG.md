@@ -7,7 +7,7 @@ First public Pivo release, built on VODKA 0.8.1.
 ### Added
 - Pivo Launcher 1.0.0 — rebuilt Tauri 2 desktop front-end with runner auto-detection, hero dashboard, profiles, presets, save import, tweaks with backup/rollback, logs and diagnostics.
 - Honey theme accent layer (`launcher/src/pivo.css`): amber `#f2b02a` accents, gradient play button, cream-ink active tabs.
-- New Pivo identity: Pivo SVG wordmark, avatar, favicon and 1280×640 project banner.
+- New Pivo identity: Pivo SVG wordmark, avatar, favicon, 1280×640 project banner and a honey `P` application icon embedded in `pivo-launcher.exe`.
 - `PIVOPROF` profile fallback (`data\PIVOPROF\settings.ini`) for FPS, upscaler, frame generation and quality keys when no runtime `settings.ini` is present.
 - Runner list now prioritises Pivo folders.
 - `pivo_upstream_info` command reporting upstream version, license and launcher build.

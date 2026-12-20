@@ -27,7 +27,7 @@ Pivo keeps the proven VODKA 0.8.1 runtime core untouched for full compatibility 
 - **New launcher UX:** Pivo Launcher replaces the stock launcher front-end with a focused dashboard and a full English-first interface.
 - **Pivo-first runner sorting:** Pivo runtime folders are prioritised in the runner list.
 - **Upstream transparency:** the launcher reports upstream version, license and profile location via `pivo_upstream_info`.
-- **Original branding:** custom Pivo wordmark, avatar, favicon, banner and honey accent layer.
+- **Original branding:** custom Pivo wordmark, avatar, favicon, banner, honey accent layer and a honey `P` application icon embedded in the exe.
 
 ---
 
