@@ -15,7 +15,7 @@ import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, runnerPathKey, 
 
 type Any = Record<string, any>;
 
-const VERSION_FALLBACK = "1.0.1";
+const VERSION_FALLBACK = "1.1.0";
 const URL_DLSS5 = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 const URL_Pivo = "https://github.com/sunsetcomp/Pivo";
 const URL_BUILDWATCH = "https://buildwatch.online/";
@@ -30,7 +30,7 @@ function L(ru: string, en: string, de: string, es: string): string {
 }
 
 const FLUXER_URL = "https://fluxer.gg/lwgea7Sl";
-let cfg: Any = { lang: "en", theme: "vice", skin: "pivo", sound: true, video: true, notify: true, overlay: false, overlay_autostart: true, launch_priority: false, auto_trim: false, ai_provider: "auto", runtime: "", launches: 0, sessions: 0, profile: "s", fluxer: FLUXER_URL, telemetry: true };
+let cfg: Any = { lang: "en", theme: "vice", skin: "pivo", overlay_theme: "honey", sound: true, video: true, notify: true, overlay: false, overlay_autostart: true, launch_priority: false, auto_trim: false, ai_provider: "auto", runtime: "", launches: 0, sessions: 0, profile: "s", fluxer: FLUXER_URL, telemetry: true };
 function isVodkaSkin(): boolean { return cfg && cfg.skin === "vodka"; }
 function isAmericasSkin(): boolean { return cfg && cfg.skin === "americas"; }
 function currentSkin(): string { return cfg && ["vodka", "americas"].includes(cfg.skin) ? cfg.skin : "pivo"; }
@@ -1572,6 +1572,8 @@ function renderHomeVodka8(): string {
   const fgOpts: [string, string][] = [["off", L("Выкл", "Off", "Aus", "Apagado")], ["2x", "2×"], ["3x", "3×"], ["4x", "4×"]];
   const refOpts: [string, string][] = [["off", L("Выкл", "Off", "Aus", "Apagado")], ["on", L("Вкл", "On", "Ein", "Activado")], ["boost", "Boost"]];
   const fpsOpts: [string, string][] = [["30", "30"], ["40", "40"], ["60", "60"]];
+  const ovThemes: [string, string][] = [["honey", "Honey"], ["ember", "Ember"], ["vice", "Vice"], ["ocean", "Ocean"], ["leonida", "Leonida"], ["obsidian", "Obsidian"], ["zinc", "Zinc"]];
+  const curOvTheme = String(cfg.overlay_theme || "honey");
   const resBase: [string, string][] = [["default", L("По умолчанию", "Default", "Standard", "Predeterminado")], ["1280x720", "1280×720"], ["1920x1080", "1920×1080"], ["2560x1440", "2560×1440"], ["3840x2160", "3840×2160"]];
   const curRes = String(pr.res || "default");
   const resOpts: [string, string][] = resBase.some(([v]) => v === curRes) ? resBase : [...resBase, [curRes, curRes.replace("x", "×")]];
@@ -1619,6 +1621,7 @@ function renderHomeVodka8(): string {
     <div class="v8-presets" role="tablist" aria-label="${esc(L("Профили", "Presets", "Profile", "Perfiles"))}">
       ${PRESET_ORDER.map((key) => `<button type="button" class="v8-preset${curPreset === key ? " on" : ""}" data-v8-preset="${key}"><span>${esc(presetDisplayLabel(key))}</span></button>`).join("")}
       <button type="button" class="v8-preset${curPreset === "custom" ? " on" : ""}" data-v8-preset="custom"><span>${esc(presetDisplayLabel("custom"))}</span></button>
+      <button type="button" class="v8-preset v8-auto" id="v8AutoOpt" title="${esc(L("Подобрать профиль по видеокарте и объёму VRAM", "Pick a profile from your GPU and VRAM", "Profil anhand GPU und VRAM wählen", "Elegir perfil según GPU y VRAM"))}"><span>✨ ${esc(L("Авто-оптимизация", "Auto-optimize", "Auto-optimieren", "Auto-optimizar"))}</span></button>
     </div>
 
     <div class="v8-grid">
@@ -1647,6 +1650,11 @@ function renderHomeVodka8(): string {
           ${row(L("Разрешение", "Resolution", "Auflösung", "Resolución"), stepper("res", resOpts), { dot: String(pr.res || "default") !== V8_DEFAULTS.res })}
         </div>
 
+        <div class="v8-sec" id="v8SecOverlay">
+          <div class="v8-sec-title">${esc(L("Меню в игре", "In-game menus", "Menüs im Spiel", "Menús del juego"))}</div>
+          ${row(L("Тема оверлея", "Overlay theme", "Overlay-Design", "Tema del overlay"), `<div class="v8-seg v8-ovthemes" role="group" aria-label="${esc(L("Тема оверлея", "Overlay theme", "Overlay-Design", "Tema del overlay"))}">${ovThemes.map(([v, l]) => `<button type="button" class="${curOvTheme === v ? "on" : ""}" data-v8-ovtheme="${v}">${esc(l)}</button>`).join("")}</div>`, { desc: L("F10-меню, HUD производительности и уведомления. Применяется при следующем запуске игры.", "F10 menu, performance HUD and notices. Applies on the next game launch.", "F10-Menü, Leistungs-HUD und Hinweise. Gilt beim nächsten Spielstart.", "Menú F10, HUD de rendimiento y avisos. Se aplica en el próximo inicio del juego.") })}
+        </div>
+
         <div class="v8-sec" id="v8SecLaunch">
           <div class="v8-sec-title">${esc(L("Запуск", "Launch", "Start", "Inicio"))}</div>
           ${row(L("Папка игры", "Game folder", "Spielordner", "Carpeta del juego"), `<button type="button" class="v8-pill-btn" id="btnGameFolder">${esc(t("btn.game_folder"))}</button>`, { desc: gameDir || L("Папка игры не найдена", "Game folder not found", "Spielordner nicht gefunden", "Carpeta del juego no encontrada") })}
@@ -1673,6 +1681,7 @@ function renderHomeVodka8(): string {
           </div>
         </section>
         <div class="v8-side-actions">
+          <button type="button" class="v8-btn-dark" id="btnWhatsNew">${esc(L("Что нового в " + version, "What's new in " + version, "Was ist neu in " + version, "Novedades de " + version))}</button>
           <button type="button" class="v8-btn-dark" id="v8Changes">${esc(L(`Показать изменения (${changeCount})`, `Show changes (${changeCount})`, `Änderungen anzeigen (${changeCount})`, `Mostrar cambios (${changeCount})`))}</button>
           <button type="button" class="v8-btn-text" id="v8Reset">${esc(L("Сбросить настройки", "Reset settings", "Einstellungen zurücksetzen", "Restablecer ajustes"))}</button>
           <div class="v8-changes-note" id="v8ChangesNote" hidden>${esc(changeText)}</div>
@@ -1695,6 +1704,54 @@ function renderHomeVodka8(): string {
       </aside>
     </div>
   </section>`;
+}
+
+function pickPivoAutoPreset(): PresetKey {
+  const gb = sysVramGb > 0 ? sysVramGb : 8;
+  const gpu = String(sysGpuName || "").toLowerCase();
+  if (gb >= 15 || /rtx\s*40(80|90)|rtx\s*50|rx\s*79/.test(gpu)) return "quality";
+  if (gb >= 10) return "balance";
+  return "speed";
+}
+
+function showWhatsNew() {
+  const modal = $("#modal") as HTMLElement | null;
+  const box = $("#modalBox") as HTMLElement | null;
+  if (!modal || !box) return;
+  const items = [
+    L("Выбор темы игрового меню: Honey, Ember, Vice, Ocean, Leonida, Obsidian, Zinc — прямо в лаунчере.", "Pick your in-game menu theme: Honey, Ember, Vice, Ocean, Leonida, Obsidian or Zinc right in the launcher.", "Menü-Design im Spiel wählen: Honey, Ember, Vice, Ocean, Leonida, Obsidian oder Zinc direkt im Launcher.", "Elige el tema del menú del juego: Honey, Ember, Vice, Ocean, Leonida, Obsidian o Zinc desde el launcher."),
+    L("Авто-оптимизация: Pivo подбирает профиль по вашей видеокарте и объёму VRAM, отключает RT и VSync для стабильного FPS.", "Auto-optimize: Pivo picks a profile from your GPU and VRAM, turns RT and VSync off for steadier FPS.", "Auto-Optimierung: Pivo wählt ein Profil anhand GPU und VRAM und deaktiviert RT sowie VSync.", "Auto-optimización: Pivo elige un perfil según tu GPU y VRAM y desactiva RT y VSync."),
+    L("Экран «Что нового» после каждого обновления и кнопка в боковой панели.", "A What's new screen after each update and a button in the side panel.", "Ein Was-ist-neu-Fenster nach jedem Update und eine Schaltfläche in der Seitenleiste.", "Una pantalla de novedades tras cada actualización y un botón en el panel lateral."),
+  ];
+  box.innerHTML = `<div class="st-modal st-modal-update pivo-whatsnew">
+    <div class="st-modal-glow warm" aria-hidden="true"></div>
+    <button class="st-modal-x" id="wnClose" aria-label="${esc(L("Закрыть", "Close", "Schließen", "Cerrar"))}">${tbIcon("close")}</button>
+    <div class="st-modal-hero">
+      <div class="st-modal-icon update">${tbIcon("arrowUp")}</div>
+      <div>
+        <div class="st-modal-kicker">PIVO · ${esc(L("ЧТО НОВОГО", "WHAT'S NEW", "WAS IST NEU", "NOVEDADES"))}</div>
+        <div class="st-modal-brand">v${esc(version)}</div>
+      </div>
+    </div>
+    <h2 class="st-modal-title">${esc(L(`Pivo ${version} уже здесь`, `Pivo ${version} is here`, `Pivo ${version} ist da`, `Pivo ${version} ya está aquí`))}</h2>
+    <ul class="st-upd-list pivo-wn-list">${items.map((x) => `<li><span class="st-dot"></span><span>${esc(x)}</span></li>`).join("")}</ul>
+    <div class="st-modal-actions">
+      <button class="btn ghost" id="wnGithub">${tbIcon("external")} GitHub</button>
+      <button class="btn primary" id="wnOk">${esc(L("Начать", "Let's go", "Los geht's", "Empezar"))}</button>
+    </div>
+  </div>`;
+  modal.classList.add("open");
+  const seenKey = "pivo.seenVersion";
+  const close = () => {
+    modal.classList.remove("open");
+    try { localStorage.setItem(seenKey, version); } catch { /* ignore */ }
+    document.removeEventListener("keydown", onKey);
+  };
+  const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  $("#wnClose")?.addEventListener("click", close);
+  $("#wnOk")?.addEventListener("click", close);
+  $("#wnGithub")?.addEventListener("click", () => { void openUrl(`https://github.com/sunsetcomp/Pivo/releases/tag/v${version}`); });
 }
 
 function bindVodka8Home() {
@@ -1764,6 +1821,29 @@ function bindVodka8Home() {
       await saveProfileFlow(true);
       toast(L("Настройки сброшены к стандартным", "Settings reset to defaults", "Einstellungen zurückgesetzt", "Ajustes restablecidos"), "ok");
       paint(false);
+      return;
+    }
+    const ovBtn = tgt.closest("[data-v8-ovtheme]") as HTMLElement | null;
+    if (ovBtn) {
+      const theme = ovBtn.dataset.v8Ovtheme || "honey";
+      await persist({ overlay_theme: theme });
+      playCue("ok");
+      toast(L(`Тема меню в игре: ${theme}`, `In-game menu theme: ${theme}`, `Menü-Design im Spiel: ${theme}`, `Tema del menú en el juego: ${theme}`), "ok");
+      paint(false);
+      return;
+    }
+    if (tgt.closest("#v8AutoOpt")) {
+      const key = pickPivoAutoPreset();
+      Object.assign(profile, presetProfile(key));
+      profile.extra = { ...(profile.extra || {}), rt: "off", vsync: "off" };
+      playCue("ok");
+      await saveProfileFlow(true);
+      toast(L(`Авто-профиль: ${presetDisplayLabel(key)} (${sysVramGb > 0 ? sysVramGb.toFixed(1) + " ГБ VRAM" : "VRAM неизвестен"})`, `Auto profile: ${presetDisplayLabel(key)} (${sysVramGb > 0 ? sysVramGb.toFixed(1) + " GB VRAM" : "VRAM unknown"})`, `Auto-Profil: ${presetDisplayLabel(key)}`, `Perfil automático: ${presetDisplayLabel(key)}`), "ok");
+      paint(false);
+      return;
+    }
+    if (tgt.closest("#btnWhatsNew")) {
+      showWhatsNew();
       return;
     }
     if (tgt.closest("#v8Changes")) {
@@ -4629,6 +4709,9 @@ async function boot() {
   const wait = Math.max(0, 1900 - (Date.now() - t0));
   if (wait > 0) await sleep(wait);
   hideSplash();
+  try {
+    if (localStorage.getItem("pivo.seenVersion") !== version) setTimeout(() => { if (!($("#modal")?.classList.contains("open"))) showWhatsNew(); }, 500);
+  } catch { /* ignore */ }
   if (overlayVisible) { try { await invite("overlay_toggle", { show: true }); } catch { /* ignore */ } }
   $("#btnOverlayTop")?.classList.toggle("on", overlayVisible);
   pollSystem();

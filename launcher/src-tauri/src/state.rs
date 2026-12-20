@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::process::Child;
 use std::sync::{Arc, Mutex};
 
-pub const APP_VERSION: &str = "1.0.1";
+pub const APP_VERSION: &str = "1.1.0";
 pub const REPO: &str = "sunsetcomp/Pivo";
 pub const FLUXER_DEFAULT: &str = "https://fluxer.gg/lwgea7Sl";
 pub const DLSS5_URL: &str = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
@@ -12,6 +12,7 @@ pub const DLSS5_URL: &str = "https://www.nvidia.com/en-us/geforce/technologies/d
 pub const VALID_LANGS: &[&str] = &["ru", "en", "de", "es"];
 pub const VALID_THEMES: &[&str] = &["vice", "ember", "violet", "ice", "custom"];
 pub const VALID_SKINS: &[&str] = &["pivo", "vodka", "americas"];
+pub const VALID_OVERLAY_THEMES: &[&str] = &["honey", "ember", "obsidian", "vice", "ocean", "leonida", "zinc"];
 pub const VALID_PROFILES: &[&str] = &["s", "x"];
 pub const VALID_AI_PROVIDERS: &[&str] = &[
     "auto",
@@ -52,6 +53,7 @@ pub struct UiConfig {
     pub ai_provider: String,
     pub telemetry: bool,
     pub skin: String,
+    pub overlay_theme: String,
 }
 impl Default for UiConfig {
     fn default() -> Self {
@@ -75,6 +77,7 @@ impl Default for UiConfig {
             ai_provider: "auto".into(),
             telemetry: true,
             skin: "pivo".into(),
+            overlay_theme: "honey".into(),
         }
     }
 }
@@ -124,6 +127,9 @@ impl AppState {
         }
         if !is_valid_option(&cfg.skin, VALID_SKINS) {
             cfg.skin = "pivo".into();
+        }
+        if !is_valid_option(&cfg.overlay_theme, VALID_OVERLAY_THEMES) {
+            cfg.overlay_theme = "honey".into();
         }
         if !is_valid_option(&cfg.ai_provider, VALID_AI_PROVIDERS) {
             cfg.ai_provider = "auto".into();

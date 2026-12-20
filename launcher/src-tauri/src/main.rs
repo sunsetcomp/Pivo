@@ -16,8 +16,8 @@ mod users;
 mod util;
 
 use crate::state::{
-    AppState, APP_VERSION, DLSS5_URL, VALID_AI_PROVIDERS, VALID_LANGS, VALID_PROFILES, VALID_SKINS,
-    VALID_THEMES,
+    AppState, APP_VERSION, DLSS5_URL, VALID_AI_PROVIDERS, VALID_LANGS, VALID_OVERLAY_THEMES, VALID_PROFILES,
+    VALID_SKINS, VALID_THEMES,
 };
 use serde_json::{json, Value};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -327,6 +327,9 @@ fn save_settings(state: tauri::State<'_, AppState>, patch: Value) -> Value {
         if let Some(v) = patch["telemetry"].as_bool() { c.telemetry = v; }
         if let Some(v) = patch["skin"].as_str() {
             if VALID_SKINS.contains(&v) { c.skin = v.to_string(); }
+        }
+        if let Some(v) = patch["overlay_theme"].as_str() {
+            if VALID_OVERLAY_THEMES.contains(&v) { c.overlay_theme = v.to_string(); }
         }
         if let Some(v) = patch["ai_provider"].as_str() {
             if VALID_AI_PROVIDERS.contains(&v) { c.ai_provider = v.to_string(); }

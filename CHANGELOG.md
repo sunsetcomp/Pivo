@@ -1,5 +1,21 @@
 # Pivo Changelog
 
+## 1.1.0 — 2026-12-20
+
+### Added
+- **In-game overlay theme picker:** choose Honey, Ember, Vice, Ocean, Leonida, Obsidian or Zinc in the launcher; the choice is stored in `ui.json` as `overlay_theme` and passed to the runtime via `LARP_OVERLAY_THEME` on launch (and on shader warm-up).
+- **Pivo Auto-Optimize:** one click picks a profile from the detected GPU and VRAM (Quality for 15+ GB / high-end cards, Balance for 10+ GB, Speed for 8 GB and below) and turns RT and VSync off for steadier frame times.
+- **What's New screen:** appears once after each version change and can be reopened from the side panel; lists the release highlights and links to the GitHub release.
+
+### Changed
+- Pivo version line bumped to 1.1.0 (launcher, Rust backend, Tauri config, Cargo manifests, README, banner, release notes).
+- Overlay theme fallback keeps full honey tokens so stock VODKA 0.8.1 runtimes show the same palette as Pivo runtimes.
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` (launcher, including new overlay theme spec test), `cargo clippy -- -D warnings`.
+- `cargo test -p larp-overlay` (46 tests), `cargo check -p larp-gpu`.
+
 ## 1.0.1 — 2026-12-20
 
 ### Added

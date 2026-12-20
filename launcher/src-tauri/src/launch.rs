@@ -771,7 +771,7 @@ pub fn pivo_upstream_info() -> Value {
         "upstream": "VODKA 0.8.1",
         "license": "GPL-3.0-or-later",
         "profile_ini": "data\\PIVOPROF\\settings.ini",
-        "launcher": "Pivo Launcher 1.0.1"
+        "launcher": "Pivo Launcher 1.1.0"
     })
 }
 
@@ -866,17 +866,27 @@ fn sync_vodka_config(runtime: &str, game_dir: &str) -> bool {
     false
 }
 
-/// Pivo honey palette for the in-game overlay (F10 settings, perf HUD, notices).
-/// Starts with the named preset for Pivo runtimes and repeats every token so older
-/// VODKA 0.8.1 runtimes still get the same colours through the override parser.
-pub const PIVO_OVERLAY_THEME: &str = "honey;bg=#0c0913;bg-elevated=#151006;surface=#1e170d;surface-hover=#2b2113;border=#3a2c18;border-strong=#6b4e1e;fg=#fff4dd;fg-muted=#e0d1b2;fg-subtle=#a7926b;accent=#f2b02a;accent-fg=#1a1206;ok=#b8e986;warn=#ffd27a;danger=#ff7a7a";
+/// Returns the LARP_OVERLAY_THEME spec for the selected Pivo overlay palette.
+/// Honey repeats every token so even older VODKA 0.8.1 runtimes pick it up.
+pub fn pivo_overlay_theme(theme: &str) -> String {
+    match theme.trim().to_ascii_lowercase().as_str() {
+        "honey" | "" => "honey;bg=#0c0913;bg-elevated=#151006;surface=#1e170d;surface-hover=#2b2113;border=#3a2c18;border-strong=#6b4e1e;fg=#fff4dd;fg-muted=#e0d1b2;fg-subtle=#a7926b;accent=#f2b02a;accent-fg=#1a1206;ok=#b8e986;warn=#ffd27a;danger=#ff7a7a".to_string(),
+        "ember" => "ember".to_string(),
+        "obsidian" => "obsidian".to_string(),
+        "vice" => "vice".to_string(),
+        "ocean" => "ocean".to_string(),
+        "leonida" => "leonida".to_string(),
+        "zinc" => "zinc".to_string(),
+        _ => "honey;bg=#0c0913;bg-elevated=#151006;surface=#1e170d;surface-hover=#2b2113;border=#3a2c18;border-strong=#6b4e1e;fg=#fff4dd;fg-muted=#e0d1b2;fg-subtle=#a7926b;accent=#f2b02a;accent-fg=#1a1206;ok=#b8e986;warn=#ffd27a;danger=#ff7a7a".to_string(),
+    }
+}
 
-fn apply_runtime_env(cmd: &mut Command, runtime: &str, fps: &str) {
+fn apply_runtime_env(cmd: &mut Command, runtime: &str, fps: &str, overlay_theme: &str) {
     let rt = Path::new(runtime);
     cmd.env("LARP_CACHE_DIR", rt.join("cache"));
     cmd.env("LARP_DATA_DIR", rt.join("data"));
     cmd.env("LARP_FRAME_RATE", fps);
-    cmd.env("LARP_OVERLAY_THEME", PIVO_OVERLAY_THEME);
+    cmd.env("LARP_OVERLAY_THEME", pivo_overlay_theme(overlay_theme));
     if rt.join("vodka.exe").exists() {
         cmd.env("LARP_DLSS_PATH", rt.join("dlss"));
         cmd.env("LARP_FSR_PATH", rt.join("fsr"));
@@ -1027,6 +1037,7 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
     let fps = prof["fps"].as_str().unwrap_or("60").to_string();
     let budget = prof["budget"].as_i64().unwrap_or(4200);
     let series_s = prof["profile"].as_str().unwrap_or("s") == "s";
+    let overlay_theme = state.cfg.lock().map(|c| c.overlay_theme.clone()).unwrap_or_else(|_| "honey".into());
     let rt = Path::new(runtime);
     let mut gd = game_dir.trim().to_string();
     if gd.is_empty() {
@@ -1052,7 +1063,7 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
         write_profile_impl(state, runtime, &prof);
         let child = Command::new(&exe)
             .current_dir(rt)
-            .env("LARP_OVERLAY_THEME", PIVO_OVERLAY_THEME)
+            .env("LARP_OVERLAY_THEME", pivo_overlay_theme(&overlay_theme))
             .creation_flags(util::CREATE_NO_WINDOW)
             .stdin(Stdio::null())
             .spawn()
@@ -1119,7 +1130,7 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
     let out_f = fs::File::create(logs.join("play.log")).ok();
     let err_f = fs::File::create(logs.join("play.log.err")).ok();
     let mut cmd = Command::new(&exe);
-    apply_runtime_env(&mut cmd, runtime, &fps);
+    apply_runtime_env(&mut cmd, runtime, &fps, &overlay_theme);
     cmd.current_dir(rt).creation_flags(util::CREATE_NO_WINDOW);
     cmd.arg("run").arg(&title).arg("--execute");
     if series_s {
@@ -1228,10 +1239,11 @@ fn warm_impl(state: &AppState, runtime: &str, game_dir: &str) -> Value {
     let fps = prof["fps"].as_str().unwrap_or("60").to_string();
     let budget = prof["budget"].as_i64().unwrap_or(4200);
     let series_s = prof["profile"].as_str().unwrap_or("s") == "s";
+    let overlay_theme = state.cfg.lock().map(|c| c.overlay_theme.clone()).unwrap_or_else(|_| "honey".into());
     let logs = rt.join("logs");
     let _ = fs::create_dir_all(&logs);
     let mut cmd = Command::new(&exe);
-    apply_runtime_env(&mut cmd, runtime, &fps);
+    apply_runtime_env(&mut cmd, runtime, &fps, &overlay_theme);
     cmd.env("LARP_PRELOAD", "1");
     cmd.current_dir(rt).creation_flags(util::CREATE_NO_WINDOW).stdin(Stdio::null());
     cmd.arg("run").arg(&title).arg("--execute");
@@ -1451,6 +1463,19 @@ mod tests {
         assert_eq!(loaded["fps"], "60");
         assert_eq!(loaded["extra"], json!({}));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn overlay_theme_specs_cover_honey_and_named_presets() {
+        let honey = pivo_overlay_theme("honey");
+        assert!(honey.starts_with("honey;"));
+        assert!(honey.contains("accent=#f2b02a"));
+        assert!(honey.contains("accent-fg=#1a1206"));
+        assert_eq!(pivo_overlay_theme("honey"), pivo_overlay_theme(""));
+        assert_eq!(pivo_overlay_theme("ember"), "ember");
+        assert_eq!(pivo_overlay_theme("vice"), "vice");
+        assert_eq!(pivo_overlay_theme("ocean"), "ocean");
+        assert_eq!(pivo_overlay_theme("unknown"), honey);
     }
 
     #[test]

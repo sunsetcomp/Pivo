@@ -1,4 +1,4 @@
-/* Pivo 1.0.1 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
+/* Pivo 1.1.0 — honey accent layer over the vodka8 shell. Keeps the layout untouched, adds the signature amber palette. */
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) {
   --accent: #f2b02a;
   --accent-2: #d59218;
@@ -40,7 +40,7 @@ html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-s
 }
 
 /* ==========================================================================
-   Pivo 1.0.1 — Honey Glass design pass
+   Pivo 1.1.0 — Honey Glass design pass
    Adds depth, warm glows and tactile hover states on top of the vodka8 shell.
    ========================================================================== */
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-app {
@@ -173,4 +173,57 @@ html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-s
 html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-dot.active {
   background: #f2b02a !important;
   box-shadow: 0 0 10px rgba(242, 176, 42, .65) !important;
+}
+/* Pivo 1.1.0 — overlay theme picker, auto-optimize and What's New */
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-ovthemes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(242, 176, 42, .06);
+  border: 1px solid rgba(242, 176, 42, .16);
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-ovthemes button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e0d1b2;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-ovthemes button:hover {
+  color: #fff4dd;
+  background: rgba(242, 176, 42, .12);
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-ovthemes button.on {
+  color: #1a1206;
+  background: linear-gradient(180deg, #ffe2a0, #f2b02a);
+  border-color: rgba(255, 242, 194, .5);
+  box-shadow: 0 4px 12px rgba(242, 176, 42, .28);
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-auto {
+  border-color: rgba(242, 176, 42, .55) !important;
+  background: linear-gradient(180deg, rgba(242, 176, 42, .2), rgba(242, 176, 42, .07)) !important;
+  color: #ffe2a0 !important;
+}
+html:is([data-design="pivo"], [data-design="vodka"], [data-skin="pivo"], [data-skin="vodka"]) .v8-auto:hover {
+  background: linear-gradient(180deg, #ffe2a0, #f2b02a) !important;
+  color: #1a1206 !important;
+}
+.pivo-whatsnew .pivo-wn-list {
+  margin: 12px 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #e8dcc2;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pivo-whatsnew .pivo-wn-list .st-dot {
+  background: #f2b02a;
+  box-shadow: 0 0 8px rgba(242, 176, 42, .55);
 }
