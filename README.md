@@ -36,17 +36,31 @@
 
 </div>
 
+---
+
+## 📦 Download
+
+| ⬇️ Pivo Launcher | 🧱 Source code | ✅ Checksums |
+| :---: | :---: | :---: |
+| [![Download Pivo 1.1.2](https://img.shields.io/badge/⬇_Pivo--1.1.2-win64-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![Source 1.1.2](https://img.shields.io/badge/⬇_Source--1.1.2-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![SHA256SUMS](https://img.shields.io/badge/SHA256SUMS-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) |
+
+> No game files or prebuilt runtime binaries are bundled. GPL-3.0-or-later.
+
+---
+
 ## ✨ Why Pivo
 
 | Area | VODKA upstream | Pivo |
 | --- | --- | --- |
-| **Runtime binary** | `vodka.exe` + `vodka-launcher.exe` | **`pivo.exe`**; Pivo Launcher runs the game itself: `pivo.exe run game_scarlett_master.exe --execute --console series-s\|series-x --stream-budget N -- -skipToIIS` |
-| **VRAM tuning** | stock paths | **+0.5 texture LOD bias** by default when `LARP_MIP_BIAS` is unset, wider **1/12 texture-heap reserve** (320–1280 MB) for 8 GB cards under compositor pressure |
-| **Performance build** | release profile | Fat LTO + `codegen-units = 1` + ready **PGO script** (`scripts/build-pivo-pgo.ps1`) |
-| **In-game menus** | ember default | **Honey** palette by default for F10 menu, perf HUD and notices; 7 selectable overlay themes in the launcher |
-| **Launcher** | upstream UI | **Pivo Launcher** — Honey Glass design, runner auto-detect, **Auto-Optimize** by GPU/VRAM, presets, save import, tweaks with rollback, 15 languages, What's New |
-| **Game launching** | external launcher window | Pivo Launcher detects `pivo.exe` / `vodka.exe` folders and launches the game directly; legacy `vodka-launcher.exe` folders still work as fallback |
-| **Settings safety** | — | `PIVOPROF` fallback (`data\PIVOPROF\settings.ini`) + one-time `launcher-config.json.pivo-original` backup |
+| ⚙️ **Runtime binary** | `vodka.exe` + `vodka-launcher.exe` | **`pivo.exe`**; Pivo Launcher runs the game itself: `pivo.exe run game_scarlett_master.exe --execute --console series-s\|series-x --stream-budget N -- -skipToIIS` |
+| 🧠 **VRAM tuning** | stock paths | **+0.5 texture LOD bias** by default when `LARP_MIP_BIAS` is unset, wider **1/12 texture-heap reserve** (320–1280 MB) for 8 GB cards under compositor pressure |
+| ⚡ **Performance build** | release profile | Fat LTO + `codegen-units = 1` + ready **PGO script** (`scripts/build-pivo-pgo.ps1`) |
+| 🍯 **In-game menus** | ember default | **Honey** palette by default for F10 menu, perf HUD and notices; 7 selectable overlay themes in the launcher |
+| 🖥️ **Launcher** | upstream UI | **Pivo Launcher** — Honey Glass design, runner auto-detect, **Auto-Optimize** by GPU/VRAM, presets, save import, tweaks with rollback, 15 languages, What's New |
+| 🎮 **Game launching** | external launcher window | Pivo Launcher detects `pivo.exe` / `vodka.exe` folders and launches the game directly; legacy `vodka-launcher.exe` folders still work as fallback |
+| 🛡️ **Settings safety** | — | `PIVOPROF` fallback (`data\PIVOPROF\settings.ini`) + one-time `launcher-config.json.pivo-original` backup |
+
+---
 
 ## 📊 Live project statistics
 
@@ -62,6 +76,8 @@ $env:GITHUB_TOKEN = "<token>"
 node scripts/update-stats.mjs
 ```
 
+---
+
 ## 🚀 Quick start
 
 1. Download **`Pivo-1.1.2-win64.zip`** from [Releases](https://github.com/sunsetcomp/Pivo/releases/latest) and unpack it.
@@ -70,6 +86,8 @@ node scripts/update-stats.mjs
 4. Pick a profile or press **✨ Auto-optimize**, choose an in-game menu theme, and press **Play**.
 
 > Pivo never redistributes game files. No prebuilt runtime binaries or game files are included in the launcher archive.
+
+---
 
 ## 🧱 Repository layout
 
@@ -82,6 +100,8 @@ site/               live statistics dashboard (GitHub Pages)
 docs/               banner, release notes, upstream VODKA docs archive
 scripts/            update-stats.mjs, build-pivo-pgo.ps1, upstream release tools
 ```
+
+---
 
 ## 🛠️ Build from source
 
@@ -118,6 +138,8 @@ cargo clippy -- -D warnings
 
 Output: `launcher\src-tauri\target\release\pivo-launcher.exe`.
 
+---
+
 ## ⚙️ Configuration
 
 Pivo reads the usual VODKA-compatible runtime files:
@@ -131,9 +153,19 @@ Pivo reads the usual VODKA-compatible runtime files:
 
 Backups: `launcher-config.json.pivo-original` is written once before Pivo edits an existing config.
 
+---
+
 ## 💛 Credits & License
 
 - **skuza** and VODKA contributors — the upstream runtime architecture and base: https://github.com/skuza/vodka
 - **sunsetcomp** — Pivo runtime tuning, direct launch, Honey overlay, Pivo Launcher and live statistics site
 
 Licensed under **GPL-3.0-or-later** (see `LICENSE`). Pivo is an unofficial community fork and is not affiliated with Rockstar Games, Take-Two Interactive, or the VODKA project.
+
+<div align="center">
+
+**[🌐 Live statistics](https://sunsetcomp.github.io/Pivo/) · [⬇ Releases](https://github.com/sunsetcomp/Pivo/releases) · [💬 Discussions](https://github.com/sunsetcomp/Pivo/discussions) · [💜 Fluxer](https://fluxer.gg/lwgea7Sl)**
+
+<sub>Made with 🍯 by sunsetcomp · GPL-3.0-or-later</sub>
+
+</div>

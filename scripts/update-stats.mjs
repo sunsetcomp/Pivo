@@ -211,22 +211,25 @@ const latestDate = stats.latestRelease?.publishedAt ? new Date(stats.latestRelea
 const topReleases = mapped.slice(0, 4);
 const maxDl = Math.max(1, ...topReleases.map((r) => r.downloads || 0));
 const releaseRows = topReleases.map((r, i) => {
-  const y = 186 + i * 26;
-  const w = Math.max(6, Math.round(((r.downloads || 0) / maxDl) * 190));
-  return `<text x="492" y="${y}" fill="#e0d1b2" font-size="12" font-family="Segoe UI, Arial, sans-serif" font-weight="700">${esc(r.tag)}</text>` +
-    `<rect x="568" y="${y - 11}" width="190" height="10" rx="5" fill="#2b2113"/>` +
-    `<rect x="568" y="${y - 11}" width="${w}" height="10" rx="5" fill="#f2b02a"/>` +
-    `<text x="858" y="${y}" fill="#fff4dd" font-size="12" font-family="Segoe UI, Arial, sans-serif" text-anchor="end">${fmt(r.downloads)}</text>`;
+  const y = 278 + i * 30;
+  const w = Math.max(8, Math.round(((r.downloads || 0) / maxDl) * 220));
+  return `<text x="492" y="${y}" fill="#e0d1b2" font-size="13" font-family="Segoe UI, Arial, sans-serif" font-weight="700">${esc(r.tag)}</text>` +
+    `<rect x="580" y="${y - 12}" width="220" height="11" rx="5.5" fill="#2b2113"/>` +
+    `<rect x="580" y="${y - 12}" width="${w}" height="11" rx="5.5" fill="url(#bar)"/>` +
+    `<text x="888" y="${y}" fill="#fff4dd" font-size="13" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="end">${fmt(r.downloads)}</text>`;
 }).join("");
-const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" aria-label="Pivo live statistics">
+const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-label="Pivo live statistics">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151006"/><stop offset="1" stop-color="#0c0913"/></linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dd"/><stop offset="1" stop-color="#f2b02a"/></linearGradient>
     <radialGradient id="glow" cx="0.82" cy="0.08" r="0.6"><stop offset="0" stop-color="#f2b02a" stop-opacity=".22"/><stop offset="1" stop-color="#f2b02a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8770c"/><stop offset=".6" stop-color="#f2b02a"/><stop offset="1" stop-color="#ffe2a0"/></linearGradient>
   </defs>
-  <rect width="960" height="330" rx="22" fill="url(#bg)"/>
-  <rect width="960" height="330" rx="22" fill="url(#glow)"/>
-  <rect x="1" y="1" width="958" height="328" rx="21" fill="none" stroke="#f2b02a" stroke-opacity=".35"/>
+  <rect width="960" height="430" rx="22" fill="url(#bg)"/>
+  <rect width="960" height="430" rx="22" fill="url(#glow)"/>
+  <rect x="1" y="1" width="958" height="428" rx="21" fill="none" stroke="#f2b02a" stroke-opacity=".35"/>
+  <line x1="40" y1="212" x2="920" y2="212" stroke="#f2b02a" stroke-opacity=".15"/>
+  <g fill="#f2b02a" opacity=".45"><circle cx="884" cy="38" r="2.5"/><circle cx="894" cy="46" r="1.8"/><circle cx="904" cy="38" r="2.2"/></g>
   <circle cx="46" cy="44" r="20" fill="url(#gold)"/>
   <text x="46" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#1a1206" font-family="Segoe UI, Arial, sans-serif">P</text>
   <text x="78" y="42" fill="#fff4dd" font-size="22" font-weight="800" font-family="Segoe UI, Arial, sans-serif">Pivo live statistics</text>
@@ -251,9 +254,10 @@ const overview = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="33
     <text x="584" y="152" fill="#fff4dd" font-size="30" font-weight="800">${fmt(tel.totalUnique)} <tspan font-size="14" fill="#d9c9a6" font-weight="600">devices</tspan>  ${fmt(tel.installs)} <tspan font-size="14" fill="#d9c9a6" font-weight="600">installs</tspan></text>
     <text x="584" y="174" fill="#d9c9a6" font-size="11">${fmt(tel.opens)} launcher opens · anonymous, no personal data</text>
   </g>
-  <text x="492" y="218" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5" font-family="Segoe UI, Arial, sans-serif">DOWNLOADS BY RELEASE</text>
+  <text x="492" y="238" fill="#f2b02a" font-size="10" font-weight="800" letter-spacing="1.5" font-family="Segoe UI, Arial, sans-serif">DOWNLOADS BY RELEASE</text>
+  <text x="894" y="238" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">all assets</text>
   ${releaseRows}
-  <text x="894" y="312" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">updated automatically by GitHub Actions · sunsetcomp/Pivo</text>
+  <text x="894" y="414" text-anchor="end" fill="#a7926b" font-size="10" font-family="Segoe UI, Arial, sans-serif">updated automatically by GitHub Actions · sunsetcomp/Pivo · sunsetcomp.github.io/Pivo</text>
 </svg>
 `;
 await writeFile(new URL("overview.svg", badgesDir), overview);
