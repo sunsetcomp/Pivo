@@ -9,9 +9,25 @@ fn enabled(var: &str) -> bool {
     std::env::var(var).is_ok_and(|v| matches!(v.trim(), "1" | "on" | "true"))
 }
 
+/// Default-on switch for the release pass: unset, empty or an unknown value
+/// keeps the optimization on; 0/off/false/no disables it for A/B testing.
+fn release_held_default(value: Option<&str>) -> bool {
+    !matches!(
+        value.map(str::trim).map(str::to_ascii_lowercase).as_deref(),
+        Some("0" | "off" | "false" | "no")
+    )
+}
+
 pub(crate) fn release_held() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
-    *ENABLED.get_or_init(|| enabled("LARP_OPT_RELEASE_HELD"))
+    *ENABLED.get_or_init(|| {
+        let on = release_held_default(std::env::var("LARP_OPT_RELEASE_HELD").ok().as_deref());
+        tracing::info!(
+            on,
+            "perf: release_held does not wait for another drain pass (LARP_OPT_RELEASE_HELD default on; set 0/off to disable)"
+        );
+        on
+    })
 }
 
 // Streaming bursts can touch several thousand descriptors in one drain.
@@ -328,4 +344,19 @@ pub(crate) fn reap(items: Vec<Reaped>) {
         WAKE.notify_one();
     }
     drop(overflow);
+}
+
+#[cfg(test)]
+mod release_held_tests {
+    use super::release_held_default;
+
+    #[test]
+    fn release_held_is_on_by_default_with_an_explicit_kill_switch() {
+        for value in [None, Some(""), Some("1"), Some("on"), Some("true"), Some("yes"), Some("unexpected")] {
+            assert!(release_held_default(value), "{value:?}");
+        }
+        for value in [Some("0"), Some(" off "), Some("FALSE"), Some("no")] {
+            assert!(!release_held_default(value), "{value:?}");
+        }
+    }
 }

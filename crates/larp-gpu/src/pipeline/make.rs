@@ -1788,25 +1788,57 @@ fn cut_limit<'a>(
     }
 }
 
-// Keep the two experiments independent and opt-in. The old drawn-only,
-// off and explicit broad modes retain their existing semantics.
-#[derive(Clone, Copy, Default)]
+// Keep the two predictions independent. The exact observed cut pairs are
+// on by default on native Windows (Auto preload mode) and can be disabled
+// with LARP_CUT_PSO_PRELOAD=0; the broader sibling prediction remains
+// opt-in via LARP_WARM_SIBLINGS=1. The old drawn-only, off and explicit
+// broad modes retain their existing semantics.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 struct Predictions {
     cuts: bool,
     siblings: bool,
 }
 
+/// Default-on switch (unset/empty/unknown = on; 0/off/false/no = off).
+fn prediction_cut_default(value: Option<&str>) -> bool {
+    !matches!(
+        value.map(str::trim).map(str::to_ascii_lowercase).as_deref(),
+        Some("0" | "off" | "false" | "no")
+    )
+}
+
+/// Opt-in switch (1/on/true/yes = on; anything else = off).
+fn prediction_opt_in(value: Option<&str>) -> bool {
+    matches!(
+        value.map(str::trim).map(str::to_ascii_lowercase).as_deref(),
+        Some("1" | "on" | "true" | "yes")
+    )
+}
+
+fn prediction_plan(cuts: Option<&str>, siblings: Option<&str>, mode: PreloadNoDepthMode) -> Predictions {
+    if mode != PreloadNoDepthMode::Auto {
+        return Predictions::default();
+    }
+    Predictions {
+        cuts: prediction_cut_default(cuts),
+        siblings: prediction_opt_in(siblings),
+    }
+}
+
 fn predictions() -> Predictions {
     static PLAN: OnceLock<Predictions> = OnceLock::new();
     *PLAN.get_or_init(|| {
-        let enabled = |name| std::env::var_os(name).is_some_and(|v| v == "1");
-        let cuts = enabled("LARP_CUT_PSO_PRELOAD");
-        let siblings = enabled("LARP_WARM_SIBLINGS");
-        if (cuts || siblings) && preload_no_depth_mode() == PreloadNoDepthMode::Auto {
-            Predictions { cuts, siblings }
-        } else {
-            Predictions::default()
-        }
+        let cuts = std::env::var("LARP_CUT_PSO_PRELOAD").ok();
+        let siblings = std::env::var("LARP_WARM_SIBLINGS").ok();
+        let mode = preload_no_depth_mode();
+        let plan = prediction_plan(cuts.as_deref(), siblings.as_deref(), mode);
+        tracing::info!(
+            cuts = plan.cuts,
+            siblings = plan.siblings,
+            ?mode,
+            "pipelines: PSO prediction plan (LARP_CUT_PSO_PRELOAD default on, LARP_WARM_SIBLINGS opt-in)"
+        );
+        plan
     })
 }
 
@@ -5575,5 +5607,34 @@ mod tests {
         assert!(!headroom_allows_preload(Some((3 * GIB, 8 * GIB)), PRELOAD_UNSEEN_FLOOR_BYTES));
         assert!(!headroom_allows_preload(Some((8 * GIB, 3 * GIB)), PRELOAD_UNSEEN_FLOOR_BYTES));
         assert!(headroom_allows_preload(None, PRELOAD_UNSEEN_FLOOR_BYTES));
+    }
+
+    #[test]
+    fn cut_predictions_default_on_and_siblings_stay_opt_in() {
+        assert_eq!(
+            prediction_plan(None, None, PreloadNoDepthMode::Auto),
+            Predictions { cuts: true, siblings: false }
+        );
+        for off in ["0", "off", "OFF", " false ", "no"] {
+            assert_eq!(
+                prediction_plan(Some(off), None, PreloadNoDepthMode::Auto),
+                Predictions { cuts: false, siblings: false }
+            );
+        }
+        for on in ["", "1", "on", "true", "yes", "anything"] {
+            assert!(prediction_plan(Some(on), None, PreloadNoDepthMode::Auto).cuts);
+        }
+        for on in ["1", "on", "true", "yes", " YES "] {
+            assert!(prediction_plan(None, Some(on), PreloadNoDepthMode::Auto).siblings);
+            let plan = prediction_plan(Some("0"), Some(on), PreloadNoDepthMode::Auto);
+            assert!(!plan.cuts);
+            assert!(plan.siblings);
+        }
+        for off in ["", "0", "off", "false", "no", "anything"] {
+            assert!(!prediction_plan(None, Some(off), PreloadNoDepthMode::Auto).siblings);
+        }
+        for mode in [PreloadNoDepthMode::Drawn, PreloadNoDepthMode::Off, PreloadNoDepthMode::All, PreloadNoDepthMode::Force] {
+            assert_eq!(prediction_plan(None, Some("1"), mode), Predictions::default());
+        }
     }
 }

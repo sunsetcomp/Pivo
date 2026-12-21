@@ -118,7 +118,7 @@ rustup component add llvm-tools-preview
 .\scripts\build-pivo-pgo.ps1 -TrainCommand ".\target\pgo-instr\release\pivo.exe run D:\Games\GTA6\game_scarlett_master.exe --execute"
 ```
 
-Runtime tuning switches: `LARP_MIP_BIAS` (Pivo default `+0.5`; set `off`/`0` to disable), `--stream-budget N`, `LARP_ASYNC_COMPUTE`.
+Runtime tuning switches: `LARP_MIP_BIAS` (Pivo default `+0.5`; set `off`/`0` to disable), `--stream-budget N`, `LARP_ASYNC_COMPUTE`, `LARP_CUT_PSO_PRELOAD` (exact cutscene PSO prediction; default on on native Windows, set `0` to disable), `LARP_OPT_RELEASE_HELD` (non-blocking release of held submissions; default on, set `0` to disable), `LARP_SUBMIT_AHEAD` (opt-in asynchronous queue submission).
 
 ### Pivo Launcher
 
