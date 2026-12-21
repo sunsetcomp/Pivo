@@ -1,5 +1,19 @@
 # Pivo Changelog
 
+## 1.2.0 — 2026-12-21
+
+### Changed
+- **New Pivo identity:** introduced the beer-mug logo across the project — site, README/banner, launcher header, splash, overlay, port icons, favicon, avatars and the embedded `Pivo Launcher.exe` icon.
+- **Rebuilt website:** new responsive design with a clear hero, latest-release card, release history and separate Launcher UI languages vs GitHub Linguist code composition panels.
+- **Verified statistics:** the site and README now show only public GitHub data. Removed device/install telemetry, contributors/commit charts and stale claims; downloads are split into total release downloads (all assets) and package zips (launcher + source archives), with auto-updated badges and overview card.
+- **Launcher icon tracking:** `launcher/src-tauri/build.rs` now tracks `icons/icon.ico`, so rebuilding always embeds the current application icon.
+- **Version reporting:** `pivo_upstream_info` now takes the launcher version from `APP_VERSION` instead of a hardcoded string.
+- Updated README, banner, site fallbacks and release metadata for 1.2.0.
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` and `cargo clippy -- -D warnings` in `launcher/src-tauri`; `npm run tauri build` rebuilt `pivo-launcher.exe` 1.2.0 with the new icon.
+
 ## 1.1.2 — 2026-12-20
 
 ### Fixed

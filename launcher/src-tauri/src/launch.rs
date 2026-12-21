@@ -781,7 +781,7 @@ pub fn pivo_upstream_info() -> Value {
         "upstream": "VODKA 0.8.1",
         "license": "GPL-3.0-or-later",
         "profile_ini": "data\\PIVOPROF\\settings.ini",
-        "launcher": "Pivo Launcher 1.1.2"
+        "launcher": format!("Pivo Launcher {}", crate::state::APP_VERSION)
     })
 }
 
