@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T07:47:02.032Z",
+  "generatedAt": "2026-12-21T07:47:23.713Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-21T07:45:19Z"
+    "pushedAt": "2026-12-21T07:47:04Z"
   },
   "releaseCount": 6,
   "latestRelease": {
