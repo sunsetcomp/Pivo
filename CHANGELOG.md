@@ -1,5 +1,17 @@
 # Pivo Changelog
 
+## 1.6.0 — 2026-12-21
+
+### Fixed
+- **DLSS NR model paths with 8.3 short names:** `dlss/nr/runtime.rs` now expands short path components before comparing the input folder with the handle-resolved path. Folders such as `C:\Users\VASIL_~1\...` are local paths, not reparse redirects, so the runtime no longer rejects them with "Use absolute local NGX model folders without redirects" or reports `BAD_HASH` for a valid local model.
+- **Runtime test build after the `pivo` rename:** `apps/larp/tests/shader_output.rs` now uses `CARGO_BIN_EXE_pivo` instead of the removed `CARGO_BIN_EXE_vodka`, so `cargo test -p larp` compiles and runs its shader output tests again.
+
+### Verified
+- `cargo test --locked -p larp-gpu --lib`: 1852 passed, 0 failed.
+- `cargo test --locked -p larp`: 203 unit tests + 3 `shader_output` + 1 `untranslated_replacements` passed.
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys), launcher `cargo test` (28 tests).
+- Version **1.6.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
+
 ## 1.5.0 — 2026-12-21
 
 ### Changed

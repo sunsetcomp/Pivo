@@ -8,7 +8,7 @@ use crate::dlss::{CreateFeature, DestroyParams, EvaluateFeature, Ngx, ReleaseFea
 use crate::vendor::Vendor;
 use std::ffi::c_void;
 use std::fs::{File, OpenOptions};
-use std::os::windows::ffi::OsStringExt;
+use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
 use std::os::windows::io::{AsRawHandle, RawHandle};
 use std::path::{Component, Path, PathBuf, Prefix};
@@ -263,12 +263,33 @@ fn file_id(file: &File) -> Result<[u64; 3], &'static str> {
     (ok != 0).then_some(id).ok_or(UNVERIFIED)
 }
 
+/// Expands 8.3 short components (for example `VASIL_~1`) to the long names
+/// Windows returns for an open handle. A short name is an alias of the same
+/// local path, not a reparse redirect, so rejecting it would break users whose
+/// TEMP or model folder lives under a short path.
+fn long_path(path: &Path) -> PathBuf {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetLongPathNameW(short: *const u16, long: *mut u16, len: u32) -> u32;
+    }
+    let wide: Vec<u16> = path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+    let mut out = vec![0u16; 32768];
+    // SAFETY: terminated UTF-16 input and a writable buffer of the given length.
+    let n = unsafe { GetLongPathNameW(wide.as_ptr(), out.as_mut_ptr(), out.len() as u32) } as usize;
+    if n == 0 || n >= out.len() {
+        return path.to_path_buf();
+    }
+    std::ffi::OsString::from_wide(&out[..n]).into()
+}
+
 fn same_location(path: &Path, resolved: &Path) -> bool {
     // The handle uses a verbatim drive prefix even for an ordinary DOS
-    // path. Compare the drive and each component, preserving non-UTF8 names.
+    // path, and Win32 may have shortened some components to 8.3 names.
+    // Compare the long-form drive and each component, preserving non-UTF8 names.
+    let path = long_path(path);
     let name = |c: Component<'_>| c.as_os_str().to_ascii_lowercase();
     local(resolved)
-        && drive_letter(resolved) == drive_letter(path)
+        && drive_letter(resolved) == drive_letter(&path)
         && resolved
             .components()
             .skip(2)
