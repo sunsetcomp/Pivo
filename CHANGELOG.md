@@ -1,11 +1,10 @@
 # Pivo Changelog
 
-## Unreleased
+## 1.6.0 — 2026-12-21
 
 ### Added
 - **Launcher star reminder:** after the second successful game launch, Pivo asks once (in all four launcher languages) to star the GitHub repository. "Later" stores a timestamp in `ui.json` and waits 7 days before asking again; "Star on GitHub" marks it done. Respects the launcher notification setting.
-
-## 1.6.0 — 2026-12-21
+- README: a visible request to star the repository near the top and a star link in the footer.
 
 ### Fixed
 - **DLSS NR model paths with 8.3 short names:** `dlss/nr/runtime.rs` now expands short path components before comparing the input folder with the handle-resolved path. Folders such as `C:\Users\USER~1\...` are local paths, not reparse redirects, so the runtime no longer rejects them with "Use absolute local NGX model folders without redirects" or reports `BAD_HASH` for a valid local model.

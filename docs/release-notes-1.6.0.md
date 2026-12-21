@@ -9,6 +9,10 @@
 ### Runtime
 - **DLSS NR model folders with 8.3 short names now work.** `crates/larp-gpu/src/dlss/nr/runtime.rs` expands 8.3 short components (`USER~1` and similar) before comparing a folder with the path resolved from its open handle. A short name is an alias, not a reparse redirect, so Pivo no longer rejects valid local NGX model folders with "Use absolute local NGX model folders without redirects" or returns `BAD_HASH` on the first startup.
 
+### Launcher
+- **Star reminder:** after the second successful game launch, Pivo Launcher asks once (in Russian, English, German and Spanish) to star the GitHub repository. "Later" is stored in `ui.json` and waits 7 days before asking again; "Star on GitHub" opens the stargazers page and marks the prompt done. Respects the launcher notification setting.
+- README now asks visitors to star Pivo near the top and links to the stargazers page in the footer.
+
 ### Tests
 - **`cargo test -p larp` builds again after the `pivo` binary rename:** `apps/larp/tests/shader_output.rs` now uses `CARGO_BIN_EXE_pivo` instead of the removed `CARGO_BIN_EXE_vodka`.
 
@@ -19,7 +23,7 @@
 ### Verified
 - `cargo test --locked -p larp-gpu --lib`: 1852 passed, 0 failed.
 - `cargo test --locked -p larp`: 203 unit tests + 3 `shader_output` + 1 `untranslated_replacements` passed.
-- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys), launcher `cargo test` (28 tests).
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys), launcher `cargo test` (29 tests).
 - `npm run tauri build` produced `pivo-launcher.exe` 1.6.0.
 
 ## Downloads
