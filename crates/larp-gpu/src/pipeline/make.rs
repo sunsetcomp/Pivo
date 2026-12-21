@@ -1675,19 +1675,39 @@ static SHARED: Mutex<Option<HashMap<String, Arc<Pending>>>> = Mutex::new(None);
 /// The one pipeline with `p`'s key.
 pub(crate) fn shared(mut p: Pending) -> Arc<Pending> {
     let mut shared = SHARED.lock().unwrap_or_else(|e| e.into_inner());
-    shared.get_or_insert_with(HashMap::new).entry(p.key.clone()).or_insert_with(|| {
-        p.drawn = super::Published::new(super::hot_flags_cache());
-        Arc::new(p)
-    }).clone()
+    let shared = shared.get_or_insert_with(HashMap::new);
+    // Look up by the borrowed key first: the common case (a pipeline the
+    // title creates again) returns the entry already queued or made without
+    // allocating a copy of the key for the map.
+    if let Some(existing) = shared.get(p.key.as_str()) {
+        return existing.clone();
+    }
+    p.drawn = super::Published::new(super::hot_flags_cache());
+    let entry = Arc::new(p);
+    shared.insert(entry.key.clone(), entry.clone());
+    entry
 }
 
 /// A weak entry pins the allocation identity without retaining any PSO.
 /// Only retained pipelines enter the index, before made becomes visible.
 static PIPELINE_NAMES: Mutex<Option<HashMap<u64, std::sync::Weak<str>>>> = Mutex::new(None);
 
+/// How often an insertion sweeps the dead entries out of [`PIPELINE_NAMES`].
+const NAME_SWEEP_EVERY: u64 = 256;
+
 fn index_pipeline_name(name: &Arc<str>) {
+    static INDEXED: AtomicU64 = AtomicU64::new(0);
     let mut names = PIPELINE_NAMES.lock().unwrap_or_else(|e| e.into_inner());
-    names.get_or_insert_with(HashMap::new).insert(super::pipeline_id(name), Arc::downgrade(name));
+    let names = names.get_or_insert_with(HashMap::new);
+    // An address reused by a later name replaces the old entry. Released
+    // pipelines leave dead entries behind, so they are swept on an address
+    // reuse and every `NAME_SWEEP_EVERY` insertions: the index stays bounded
+    // by what is retained now rather than growing for the whole session.
+    let reused = names.insert(super::pipeline_id(name), Arc::downgrade(name)).is_some();
+    let indexed = INDEXED.fetch_add(1, Ordering::Relaxed) + 1;
+    if reused || indexed % NAME_SWEEP_EVERY == 0 {
+        names.retain(|_, weak| weak.strong_count() > 0);
+    }
 }
 
 /// Diagnostic lookup only. Never block a crash report behind a compiler.
@@ -4707,6 +4727,35 @@ mod tests {
         drop(base);
         assert!(pipeline_name(id).is_none());
         assert!(pipeline_name(0).is_none());
+    }
+
+    #[test]
+    fn pipeline_name_index_sweeps_entries_of_released_pipelines() {
+        use crate::pipeline::{pipeline_id, pipeline_name};
+        let gone: Arc<str> = Arc::from("[vertex released-before-sweep]");
+        let id = pipeline_id(&gone);
+        index_pipeline_name(&gone);
+        assert!(pipeline_name(id).is_some());
+        drop(gone);
+        assert!(pipeline_name(id).is_none());
+        // Keep the sweep's names alive so only `gone` is dead when it runs.
+        let live: Vec<Arc<str>> = (0..NAME_SWEEP_EVERY)
+            .map(|i| Arc::<str>::from(format!("[vertex sweep {i}]").as_str()))
+            .collect();
+        for name in &live {
+            index_pipeline_name(name);
+        }
+        // The allocator may reuse the released name's address for one of the
+        // live names; either way no dead entry may remain in the index.
+        {
+            let names = PIPELINE_NAMES.lock().unwrap_or_else(|e| e.into_inner());
+            let names = names.as_ref().unwrap();
+            assert!(names.values().all(|weak| weak.strong_count() > 0), "sweep kept a dead entry");
+            assert!(names.len() <= live.len(), "dead entries of released pipelines survived the sweep");
+        }
+        for name in &live {
+            assert!(pipeline_name(pipeline_id(name)).is_some());
+        }
     }
 
     #[test]

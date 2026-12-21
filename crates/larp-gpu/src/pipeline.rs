@@ -529,13 +529,25 @@ impl Shader {
         if self.container.is_empty() {
             return self.translated();
         }
-        static UNPROMOTED: std::sync::LazyLock<
-            Mutex<HashMap<(String, &'static str, bool), &'static OnceLock<Option<Translated>>>>,
-        > = std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
-        let slot: &'static OnceLock<Option<Translated>> = {
+        // Nested by shader hash so a lookup borrows `self.hash` instead of
+        // allocating a key on every call. One slot per (container, stage,
+        // quad) is created on first use only; shaders that never take the
+        // lean path (the sun-tile guard or the root-signature budget
+        // fallback) hold nothing here.
+        type Slot = &'static OnceLock<Option<Translated>>;
+        static UNPROMOTED: std::sync::LazyLock<Mutex<HashMap<String, HashMap<(&'static str, bool), Slot>>>> =
+            std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
+        let slot: Slot = {
             let mut map = UNPROMOTED.lock().unwrap_or_else(|e| e.into_inner());
-            let key = (self.hash.clone(), self.stage, quad);
-            *map.entry(key).or_insert_with(|| Box::leak(Box::new(OnceLock::new())))
+            let key = (self.stage, quad);
+            match map.get(self.hash.as_str()).and_then(|by_stage| by_stage.get(&key)) {
+                Some(slot) => *slot,
+                None => {
+                    let slot: Slot = Box::leak(Box::new(OnceLock::new()));
+                    map.entry(self.hash.clone()).or_default().insert(key, slot);
+                    slot
+                }
+            }
         };
         if let Some(t) = slot.get() {
             return t.as_ref();

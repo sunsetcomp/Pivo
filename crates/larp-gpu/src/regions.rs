@@ -1109,6 +1109,10 @@ pub(crate) fn untake(start: usize) -> bool {
     TAKEN_NOW[0].fetch_sub(1, Relaxed);
     TAKEN_NOW[1].fetch_sub((end - start) as u64, Relaxed);
     OWNED.fast.publish(&owned);
+    drop(owned);
+    // Post-build slot answers keyed at addresses of this buffer go with it
+    // (they hold the post-build GPU buffer; see `crate::rt::slots_ended`).
+    crate::rt::slots_ended(start, end);
     true
 }
 

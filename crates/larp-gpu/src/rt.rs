@@ -1869,6 +1869,30 @@ fn change_uncompacted(old: Option<&Generation>, new: Option<&Generation>) {
 /// numbers the slots from 0 in every build call, so at most its per-call limit of them exist.
 static SLOTS: Mutex<BTreeMap<u64, (Arc<PostBuild>, usize)>> = Mutex::new(BTreeMap::new());
 
+/// Forgets the slot answers at addresses in `[from, to)` of a taken buffer
+/// that has been given back (`crate::regions::untake`). They hold the
+/// post-build buffer (`PostBuild::resource`) for the whole process otherwise,
+/// and the title's staging memory can be allocated at different addresses
+/// across loads. A later build that uses the memory again records fresh
+/// answers.
+fn forget_slots<V>(slots: &mut BTreeMap<u64, V>, from: u64, to: u64) {
+    if from >= to {
+        return;
+    }
+    let gone: Vec<u64> = slots.range(from..to).map(|(&at, _)| at).collect();
+    for at in gone {
+        slots.remove(&at);
+    }
+}
+
+/// A taken (write-combined heap) buffer at `[from, to)` was released.
+pub(crate) fn slots_ended(from: usize, to: usize) {
+    let mut slots = SLOTS.lock().unwrap_or_else(|e| e.into_inner());
+    if !slots.is_empty() {
+        forget_slots(&mut slots, from as u64, to as u64);
+    }
+}
+
 /// The title copies `len` bytes from `from` to `to` on `l` (its `CopyBufferRegion`). True if
 /// `from` is a post-build slot the host answered ([`give_sizes`]): the title's copy of a
 /// compacted size into the entry's readback buffer, which its CPU reads through `Map`
@@ -6322,6 +6346,19 @@ mod uav_barrier_tests {
         let no_scratch = build_barriers(true, std::iter::empty(), std::iter::empty());
         assert_eq!(no_scratch.len(), 1);
         assert!(is_global(&no_scratch[0]));
+    }
+
+    #[test]
+    fn forget_slots_drops_only_the_released_buffer_answers() {
+        // Half-open [from, to): a slot at `to` belongs to the next buffer.
+        let mut slots: std::collections::BTreeMap<u64, u32> =
+            [(0x0ff8, 0), (0x1000, 1), (0x1020, 2), (0x1048, 3), (0x2000, 4), (0x2000 - 8, 5)].into_iter().collect();
+        super::forget_slots(&mut slots, 0x1000, 0x1048);
+        assert_eq!(slots.keys().copied().collect::<Vec<_>>(), vec![0x0ff8, 0x1048, 0x1ff8, 0x2000]);
+        assert_eq!(slots[&0x1048], 3);
+        // An empty range touches nothing.
+        super::forget_slots(&mut slots, 0x1048, 0x1048);
+        assert_eq!(slots.len(), 4);
     }
 }
 
