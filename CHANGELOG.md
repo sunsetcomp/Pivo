@@ -3,26 +3,23 @@
 ## 1.6.0 — 2026-12-21
 
 ### Changed
-- **Pivo is a standalone launcher now.** Removed the Runners section, every LARP / Vodka / CNF runner chooser and the old alternate skins. Pivo Launcher detects only the optimized Pivo runtime `pivo.exe` (console PE binary built from this fork of VODKA) and starts GTA VI directly: `pivo.exe run game_scarlett_master.exe --execute --console series-s|series-x --stream-budget N -- -skipToIIS`. The old GUI `Pivo.exe` launcher is no longer mistaken for the runtime.
-- **New Pivo Dark interface.** Sidebar (Play / Tools / System), breadcrumb titlebar, permanent launch dock with Play, amber accent, new generated hero banner (`launcher/public/media/hero-pivo.jpg`). General chat, AI chat, News and the startup Fluxer popup are removed.
-- **Pivo-branded in-game F9/F10 menus.** Runtime window title is `PIVO | PIVO ...`, the performance overlay (F9) and settings panel (F10) use the Pivo mark and `PIVO <version>`, the CLI presents itself as `pivo`, and logs report `pivo build`. Honey remains the default overlay palette.
-- Runtime environment now prefers the runtime folder's own `launcher-config.json` for `dataDir`/`cacheDir`, and `larpExe` points to `pivo.exe`.
+- **Standalone launcher:** removed the Runners section, third-party launcher selection and alternate skins. Pivo Launcher finds the Pivo runtime (`pivo.exe`), detects the GTA VI folder and starts the game directly.
+- **New Pivo Dark interface:** sidebar (Play / Tools / System), hero banner, charcoal cards with amber accents and a bottom launch dock. Removed General chat, AI chat, News and the startup popup.
+- **Pivo in-game menus:** F9 performance overlay and F10 settings use the Pivo mark and `PIVO <version>`; the game window title is `PIVO`; Honey is the default palette.
 
 ### Added
-- **Launcher star reminder:** after the second successful game launch, Pivo asks once (in all four launcher languages) to star the GitHub repository. "Later" stores a timestamp in `ui.json` and waits 7 days before asking again; "Star on GitHub" marks it done. Respects the launcher notification setting.
-- README: a visible request to star the repository near the top and a star link in the footer.
+- **Launcher star reminder:** after the second successful game launch, Pivo asks once (RU/EN/DE/ES) to star the repository. "Later" waits 7 days; state is stored in `ui.json`.
+- README: star request near the top and a link in the footer.
 
 ### Fixed
-- **DLSS NR model paths with 8.3 short names:** `dlss/nr/runtime.rs` now expands short path components before comparing the input folder with the handle-resolved path. Folders such as `C:\Users\USER~1\...` are local paths, not reparse redirects, so the runtime no longer rejects them with "Use absolute local NGX model folders without redirects" or reports `BAD_HASH` for a valid local model.
-- **Runtime test build after the `pivo` rename:** `apps/larp/tests/shader_output.rs` now uses `CARGO_BIN_EXE_pivo` instead of the removed `CARGO_BIN_EXE_vodka`, so `cargo test -p larp` compiles and runs its shader output tests again.
+- **DLSS NR model paths with 8.3 short names:** short path components are expanded before the folder is compared with the handle-resolved path.
+- **Runtime test build:** `shader_output` tests use `CARGO_BIN_EXE_pivo`.
 
 ### Verified
-- `cargo test --locked -p larp-gpu --lib`: 1852 passed, 0 failed.
-- `cargo test --locked -p larp`: 203 unit tests + 3 `shader_output` + 1 `untranslated_replacements` passed.
-- Game launch through Pivo Launcher verified: the built `pivo.exe` runtime started `game_scarlett_master.exe` and rendered frames (`VODKA`-based recomp runtime, Pivo build).
+- `cargo build --release -p larp` produced `pivo.exe`.
 - `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys), launcher `cargo test` (29 tests).
-- `cargo build --release -p larp` produced the rebranded runtime `pivo.exe`.
-- Version **1.6.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
+- `npm run tauri build` produced `pivo-launcher.exe` 1.6.0.
+- Game launch verified: launcher -> Pivo runtime -> GTA VI rendered frames.
 
 ## 1.5.0 — 2026-12-21
 
