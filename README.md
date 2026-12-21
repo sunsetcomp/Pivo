@@ -32,6 +32,12 @@
 
 <div align="center">
 
+⭐ **If Pivo helps you, please [give it a star on GitHub](https://github.com/sunsetcomp/Pivo/stargazers) — it really helps the project grow.**
+
+</div>
+
+<div align="center">
+
 [🌐 Live statistics](https://sunsetcomp.github.io/Pivo/) · [⬇ Releases](https://github.com/sunsetcomp/Pivo/releases) · [💬 Discussions](https://github.com/sunsetcomp/Pivo/discussions) · [💜 Fluxer](https://fluxer.gg/lwgea7Sl)
 
 </div>
@@ -164,7 +170,7 @@ Licensed under **GPL-3.0-or-later** (see `LICENSE`). Pivo is an unofficial commu
 
 <div align="center">
 
-**[🌐 Live statistics](https://sunsetcomp.github.io/Pivo/) · [⬇ Releases](https://github.com/sunsetcomp/Pivo/releases) · [💬 Discussions](https://github.com/sunsetcomp/Pivo/discussions) · [💜 Fluxer](https://fluxer.gg/lwgea7Sl)**
+**[🌐 Live statistics](https://sunsetcomp.github.io/Pivo/) · [⬇ Releases](https://github.com/sunsetcomp/Pivo/releases) · [⭐ Star Pivo](https://github.com/sunsetcomp/Pivo/stargazers) · [💬 Discussions](https://github.com/sunsetcomp/Pivo/discussions) · [💜 Fluxer](https://fluxer.gg/lwgea7Sl)**
 
 <sub>Made with 🍯 by sunsetcomp · GPL-3.0-or-later</sub>
 
