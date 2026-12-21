@@ -153,3 +153,4 @@ async function load() {
 }
 
 load();
+setInterval(load, 60000);
