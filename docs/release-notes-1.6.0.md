@@ -7,7 +7,7 @@
 ## What's fixed in 1.6.0
 
 ### Runtime
-- **DLSS NR model folders with 8.3 short names now work.** `crates/larp-gpu/src/dlss/nr/runtime.rs` expands 8.3 short components (`VASIL_~1` and similar) before comparing a folder with the path resolved from its open handle. A short name is an alias, not a reparse redirect, so Pivo no longer rejects valid local NGX model folders with "Use absolute local NGX model folders without redirects" or returns `BAD_HASH` on the first startup.
+- **DLSS NR model folders with 8.3 short names now work.** `crates/larp-gpu/src/dlss/nr/runtime.rs` expands 8.3 short components (`USER~1` and similar) before comparing a folder with the path resolved from its open handle. A short name is an alias, not a reparse redirect, so Pivo no longer rejects valid local NGX model folders with "Use absolute local NGX model folders without redirects" or returns `BAD_HASH` on the first startup.
 
 ### Tests
 - **`cargo test -p larp` builds again after the `pivo` binary rename:** `apps/larp/tests/shader_output.rs` now uses `CARGO_BIN_EXE_pivo` instead of the removed `CARGO_BIN_EXE_vodka`.

@@ -263,7 +263,7 @@ fn file_id(file: &File) -> Result<[u64; 3], &'static str> {
     (ok != 0).then_some(id).ok_or(UNVERIFIED)
 }
 
-/// Expands 8.3 short components (for example `VASIL_~1`) to the long names
+/// Expands 8.3 short components (for example `USER~1`) to the long names
 /// Windows returns for an open handle. A short name is an alias of the same
 /// local path, not a reparse redirect, so rejecting it would break users whose
 /// TEMP or model folder lives under a short path.

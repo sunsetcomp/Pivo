@@ -3,7 +3,7 @@
 ## 1.6.0 — 2026-12-21
 
 ### Fixed
-- **DLSS NR model paths with 8.3 short names:** `dlss/nr/runtime.rs` now expands short path components before comparing the input folder with the handle-resolved path. Folders such as `C:\Users\VASIL_~1\...` are local paths, not reparse redirects, so the runtime no longer rejects them with "Use absolute local NGX model folders without redirects" or reports `BAD_HASH` for a valid local model.
+- **DLSS NR model paths with 8.3 short names:** `dlss/nr/runtime.rs` now expands short path components before comparing the input folder with the handle-resolved path. Folders such as `C:\Users\USER~1\...` are local paths, not reparse redirects, so the runtime no longer rejects them with "Use absolute local NGX model folders without redirects" or reports `BAD_HASH` for a valid local model.
 - **Runtime test build after the `pivo` rename:** `apps/larp/tests/shader_output.rs` now uses `CARGO_BIN_EXE_pivo` instead of the removed `CARGO_BIN_EXE_vodka`, so `cargo test -p larp` compiles and runs its shader output tests again.
 
 ### Verified
