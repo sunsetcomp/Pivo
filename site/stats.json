@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T05:32:14.413Z",
+  "generatedAt": "2026-12-21T07:29:26.827Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,49 +11,28 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-20T22:42:05Z"
+    "pushedAt": "2026-12-21T07:29:10Z"
   },
-  "releaseCount": 4,
+  "releaseCount": 5,
   "latestRelease": {
-    "tag": "v1.1.2",
-    "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
-    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.1.2",
-    "publishedAt": "2026-12-20T20:05:23Z",
+    "tag": "v1.2.0",
+    "name": "Pivo 1.2.0 - New beer logo, verified stats and redesigned site",
+    "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.2.0",
+    "publishedAt": "2026-12-21T07:29:10Z",
     "prerelease": false,
-    "downloads": 42,
-    "packageDownloads": 17,
-    "installerDownloads": 11,
-    "sourceDownloads": 6,
-    "assetsCount": 4,
-    "packageAssetsCount": 2,
+    "downloads": 0,
+    "packageDownloads": 0,
+    "installerDownloads": 0,
+    "sourceDownloads": 0,
+    "assetsCount": 1,
+    "packageAssetsCount": 1,
     "assets": [
       {
-        "name": "banner.png",
-        "kind": "image",
-        "downloads": 20,
-        "sizeMb": 0.4,
-        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/banner.png"
-      },
-      {
-        "name": "Pivo-1.1.2-win64.zip",
+        "name": "Pivo-1.2.0-win64.zip",
         "kind": "installer",
-        "downloads": 11,
-        "sizeMb": 5.2,
-        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/Pivo-1.1.2-win64.zip"
-      },
-      {
-        "name": "Pivo-Source-1.1.2.zip",
-        "kind": "source",
-        "downloads": 6,
-        "sizeMb": 22.2,
-        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/Pivo-Source-1.1.2.zip"
-      },
-      {
-        "name": "SHA256SUMS.txt",
-        "kind": "checksum",
-        "downloads": 5,
-        "sizeMb": 0,
-        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/SHA256SUMS.txt"
+        "downloads": 0,
+        "sizeMb": 5.8,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.2.0/Pivo-1.2.0-win64.zip"
       }
     ]
   },
@@ -62,6 +41,28 @@
   "installerDownloads": 20,
   "sourceDownloads": 19,
   "releases": [
+    {
+      "tag": "v1.2.0",
+      "name": "Pivo 1.2.0 - New beer logo, verified stats and redesigned site",
+      "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.2.0",
+      "publishedAt": "2026-12-21T07:29:10Z",
+      "prerelease": false,
+      "downloads": 0,
+      "packageDownloads": 0,
+      "installerDownloads": 0,
+      "sourceDownloads": 0,
+      "assetsCount": 1,
+      "packageAssetsCount": 1,
+      "assets": [
+        {
+          "name": "Pivo-1.2.0-win64.zip",
+          "kind": "installer",
+          "downloads": 0,
+          "sizeMb": 5.8,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.2.0/Pivo-1.2.0-win64.zip"
+        }
+      ]
+    },
     {
       "tag": "v1.1.2",
       "name": "🍯 Pivo 1.1.2 — Standalone runtime, working launcher & site redesign",
