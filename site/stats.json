@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T15:42:11.140Z",
+  "generatedAt": "2026-12-21T17:00:46.358Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,16 +11,16 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-21T15:41:53Z"
+    "pushedAt": "2026-12-21T17:00:13Z"
   },
   "releaseCount": 9,
   "latestRelease": {
     "tag": "v1.6.0",
-    "name": "Pivo 1.6.0 - Bug fixes: short DLSS NR paths and runtime tests",
+    "name": "🍯 Pivo 1.6.0 — standalone launcher, Pivo F9/F10 menus and new dark UI",
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.6.0",
     "publishedAt": "2026-12-21T10:59:17Z",
     "prerelease": false,
-    "downloads": 16,
+    "downloads": 0,
     "packageDownloads": 0,
     "installerDownloads": 0,
     "sourceDownloads": 0,
@@ -30,7 +30,7 @@
       {
         "name": "banner.png",
         "kind": "image",
-        "downloads": 16,
+        "downloads": 0,
         "sizeMb": 0.5,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/banner.png"
       },
@@ -38,14 +38,14 @@
         "name": "Pivo-1.6.0-win64.zip",
         "kind": "installer",
         "downloads": 0,
-        "sizeMb": 5.7,
+        "sizeMb": 5.8,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/Pivo-1.6.0-win64.zip"
       },
       {
         "name": "Pivo-Source-1.6.0.zip",
         "kind": "source",
         "downloads": 0,
-        "sizeMb": 22.2,
+        "sizeMb": 22.4,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/Pivo-Source-1.6.0.zip"
       },
       {
@@ -57,18 +57,18 @@
       }
     ]
   },
-  "totalDownloads": 314,
+  "totalDownloads": 298,
   "packageDownloads": 60,
   "installerDownloads": 32,
   "sourceDownloads": 28,
   "releases": [
     {
       "tag": "v1.6.0",
-      "name": "Pivo 1.6.0 - Bug fixes: short DLSS NR paths and runtime tests",
+      "name": "🍯 Pivo 1.6.0 — standalone launcher, Pivo F9/F10 menus and new dark UI",
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.6.0",
       "publishedAt": "2026-12-21T10:59:17Z",
       "prerelease": false,
-      "downloads": 16,
+      "downloads": 0,
       "packageDownloads": 0,
       "installerDownloads": 0,
       "sourceDownloads": 0,
@@ -78,7 +78,7 @@
         {
           "name": "banner.png",
           "kind": "image",
-          "downloads": 16,
+          "downloads": 0,
           "sizeMb": 0.5,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/banner.png"
         },
@@ -86,14 +86,14 @@
           "name": "Pivo-1.6.0-win64.zip",
           "kind": "installer",
           "downloads": 0,
-          "sizeMb": 5.7,
+          "sizeMb": 5.8,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/Pivo-1.6.0-win64.zip"
         },
         {
           "name": "Pivo-Source-1.6.0.zip",
           "kind": "source",
           "downloads": 0,
-          "sizeMb": 22.2,
+          "sizeMb": 22.4,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/Pivo-Source-1.6.0.zip"
         },
         {
@@ -454,11 +454,11 @@
     {
       "name": "HLSL",
       "bytes": 44848465,
-      "pct": 68.1
+      "pct": 68
     },
     {
       "name": "Rust",
-      "bytes": 19130579,
+      "bytes": 19131350,
       "pct": 29
     },
     {
@@ -468,12 +468,12 @@
     },
     {
       "name": "TypeScript",
-      "bytes": 415703,
+      "bytes": 419558,
       "pct": 0.6
     },
     {
       "name": "CSS",
-      "bytes": 285369,
+      "bytes": 285553,
       "pct": 0.4
     },
     {
