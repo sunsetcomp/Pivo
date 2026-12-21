@@ -40,6 +40,7 @@ pub struct UiConfig {
     pub sound: bool,
     pub video: bool,
     pub notify: bool,
+    pub star_prompt: String,
     pub owner: bool,
     pub runtime: String,
     pub launches: i64,
@@ -64,6 +65,7 @@ impl Default for UiConfig {
             sound: true,
             video: true,
             notify: true,
+            star_prompt: String::new(),
             owner: false,
             runtime: String::new(),
             launches: 0,
@@ -209,5 +211,21 @@ impl AppState {
         let d = self.data.join("logs");
         let _ = fs::create_dir_all(&d);
         d
+    }
+}
+
+#[cfg(test)]
+mod star_prompt_tests {
+    use super::UiConfig;
+
+    #[test]
+    fn star_prompt_roundtrips_and_old_configs_default_to_empty() {
+        let cfg = UiConfig::default();
+        assert!(cfg.star_prompt.is_empty());
+        let json = serde_json::to_string(&UiConfig { star_prompt: "done".into(), ..cfg }).unwrap();
+        let parsed: UiConfig = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed.star_prompt, "done");
+        let old: UiConfig = serde_json::from_str("{\"lang\":\"en\"}").unwrap();
+        assert!(old.star_prompt.is_empty());
     }
 }

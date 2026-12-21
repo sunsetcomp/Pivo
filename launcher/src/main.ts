@@ -18,6 +18,8 @@ type Any = Record<string, any>;
 const VERSION_FALLBACK = "1.6.0";
 const URL_DLSS5 = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 const URL_Pivo = "https://github.com/sunsetcomp/Pivo";
+const URL_STAR = "https://github.com/sunsetcomp/Pivo/stargazers";
+const STAR_REMIND_MS = 7 * 24 * 60 * 60 * 1000;
 const URL_BUILDWATCH = "https://buildwatch.online/";
 const URL_MODS = "https://gtavimods.org/ru/u/sunsetcomp";
 const OWNER_ALIASES = ["sunset", "sunsetcomp"];
@@ -33,7 +35,7 @@ function pivoBudgetLabel(value: unknown): string {
 }
 
 const FLUXER_URL = "https://fluxer.gg/lwgea7Sl";
-let cfg: Any = { lang: "en", theme: "vice", skin: "pivo", overlay_theme: "honey", sound: true, video: true, notify: true, overlay: false, overlay_autostart: true, launch_priority: false, auto_trim: false, ai_provider: "auto", runtime: "", launches: 0, sessions: 0, profile: "s", fluxer: FLUXER_URL, telemetry: true };
+let cfg: Any = { lang: "en", theme: "vice", skin: "pivo", overlay_theme: "honey", sound: true, video: true, notify: true, overlay: false, overlay_autostart: true, launch_priority: false, auto_trim: false, ai_provider: "auto", runtime: "", launches: 0, sessions: 0, star_prompt: "", profile: "s", fluxer: FLUXER_URL, telemetry: true };
 function isVodkaSkin(): boolean { return cfg && cfg.skin === "vodka"; }
 function isAmericasSkin(): boolean { return cfg && cfg.skin === "americas"; }
 function currentSkin(): string { return cfg && ["vodka", "americas"].includes(cfg.skin) ? cfg.skin : "pivo"; }
@@ -415,6 +417,7 @@ async function handleGameStatus(gs: Any) {
     } else {
       toast(t("t.game_exited"), "warn");
       playCue("warn");
+      maybeStarReminder();
     }
     if (page === "home" || page === "logs") refreshLog();
   } else if (!gs.running) {
@@ -442,6 +445,7 @@ async function startOrStop() {
   try {
     const res = await invite("launch_game_cmd", { gameDir, turbo: !!cfg.launch_priority });
     if (res.ok) {
+      cfg.launches = Number(cfg.launches || 0) + 1;
       running = true;
       gameState = "running";
       updateStateUI();
@@ -3797,6 +3801,70 @@ function showFluxerModal() {
     toast(L("Ссылка на Fluxer скопирована", "Fluxer invite copied", "Fluxer-Einladung kopiert", "Invitación de Fluxer copiada"), "ok");
   });
   modal.onclick = (e: MouseEvent) => { if (e.target === modal) close(); };
+}
+
+function starPromptDue(): boolean {
+  if (!cfg || cfg.notify === false || cfg.star_prompt === "done") return false;
+  if (Number(cfg.launches || 0) < 2) return false;
+  const later = Number(cfg.star_prompt || 0);
+  return !(later > 0 && Date.now() - later < STAR_REMIND_MS);
+}
+
+let starReminderTimer: number | null = null;
+function maybeStarReminder(delay = 700) {
+  if (starReminderTimer !== null || !starPromptDue()) return;
+  starReminderTimer = window.setTimeout(() => {
+    starReminderTimer = null;
+    if (!starPromptDue()) return;
+    const modal = $("#modal");
+    if (!modal) return;
+    if (modal.classList.contains("open") || document.hidden) {
+      maybeStarReminder(4000);
+      return;
+    }
+    showStarModal();
+  }, delay);
+}
+
+function showStarModal() {
+  const modal = $("#modal") as HTMLElement | null;
+  const box = $("#modalBox") as HTMLElement | null;
+  if (!modal || !box || modal.classList.contains("open")) return;
+  box.innerHTML = `<div class="st-modal st-modal-star">
+    <div class="st-modal-glow warm" aria-hidden="true"></div>
+    <button class="st-modal-x" id="starClose" aria-label="${esc(L("Закрыть", "Close", "Schließen", "Cerrar"))}">${tbIcon("close")}</button>
+    <div class="st-modal-hero">
+      <div class="st-modal-icon star">${tbIcon("star")}</div>
+      <div>
+        <div class="st-modal-kicker">PIVO · GITHUB</div>
+        <div class="st-modal-brand">v${esc(version)}</div>
+      </div>
+    </div>
+    <h2 class="st-modal-title">${esc(L("Pivo запустил игру? Поставь звезду ⭐", "Pivo launched the game? Give it a star ⭐", "Pivo hat das Spiel gestartet? Gib einen Stern ⭐", "¿Pivo inició el juego? Dale una estrella ⭐"))}</h2>
+    <p class="st-modal-text">${esc(L("Если Pivo помог — одна звезда на GitHub помогает проекту развиваться. Это бесплатно и занимает пару секунд.", "If Pivo helps you, one star on GitHub helps the project grow. It is free and takes a couple of seconds.", "Wenn Pivo dir hilft, hilft ein Stern auf GitHub dem Projekt zu wachsen. Kostenlos und in ein paar Sekunden erledigt.", "Si Pivo te ayuda, una estrella en GitHub ayuda al proyecto a crecer. Es gratis y tarda unos segundos."))}</p>
+    <div class="st-modal-actions">
+      <button class="btn ghost" id="starLater">${esc(L("Позже", "Later", "Später", "Más tarde"))}</button>
+      <button class="btn primary" id="starGo">${tbIcon("star")} ${esc(L("Поставить звезду", "Star on GitHub", "Stern auf GitHub geben", "Dar una estrella en GitHub"))}</button>
+    </div>
+  </div>`;
+  modal.classList.add("open");
+  const dismiss = (state: string) => {
+    modal.classList.remove("open");
+    modal.onclick = null;
+    document.removeEventListener("keydown", onKey);
+    void persist({ star_prompt: state });
+  };
+  const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { playCue("click"); dismiss(String(Date.now())); } };
+  document.addEventListener("keydown", onKey);
+  modal.onclick = (e: MouseEvent) => { if (e.target === modal) dismiss(String(Date.now())); };
+  $("#starClose")?.addEventListener("click", () => { playCue("click"); dismiss(String(Date.now())); });
+  $("#starLater")?.addEventListener("click", () => { playCue("click"); dismiss(String(Date.now())); });
+  $("#starGo")?.addEventListener("click", () => {
+    void openUrl(URL_STAR);
+    playCue("ok");
+    dismiss("done");
+    toast(L("Спасибо за поддержку Pivo!", "Thanks for supporting Pivo!", "Danke für die Unterstützung von Pivo!", "¡Gracias por apoyar a Pivo!"), "ok");
+  });
 }
 
 function startupNotifications() {

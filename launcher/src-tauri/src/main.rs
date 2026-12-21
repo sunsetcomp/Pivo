@@ -309,6 +309,9 @@ fn save_settings(state: tauri::State<'_, AppState>, patch: Value) -> Value {
         if let Some(v) = patch["notify"].as_bool() {
             c.notify = v;
         }
+        if let Some(v) = patch["star_prompt"].as_str() {
+            c.star_prompt = v.chars().take(32).collect();
+        }
         if let Some(v) = patch["owner"].as_bool() {
             c.owner = v;
         }

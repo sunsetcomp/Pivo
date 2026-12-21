@@ -1,5 +1,10 @@
 # Pivo Changelog
 
+## Unreleased
+
+### Added
+- **Launcher star reminder:** after the second successful game launch, Pivo asks once (in all four launcher languages) to star the GitHub repository. "Later" stores a timestamp in `ui.json` and waits 7 days before asking again; "Star on GitHub" marks it done. Respects the launcher notification setting.
+
 ## 1.6.0 — 2026-12-21
 
 ### Fixed
