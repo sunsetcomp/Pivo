@@ -65,22 +65,37 @@ pub fn is_launcher_folder(p: &Path) -> bool {
         || l == "larpstarter"
 }
 
+fn is_console_exe(path: &Path) -> bool {
+    use std::io::{Read, Seek, SeekFrom};
+    let Ok(mut f) = fs::File::open(path) else {
+        return false;
+    };
+    let mut dos = [0u8; 0x40];
+    if f.read_exact(&mut dos).is_err() || &dos[0..2] != b"MZ" {
+        return false;
+    }
+    let pe_off = u32::from_le_bytes([dos[0x3c], dos[0x3d], dos[0x3e], dos[0x3f]]) as u64;
+    if f.seek(SeekFrom::Start(pe_off)).is_err() {
+        return false;
+    }
+    let mut hdr = [0u8; 0x60];
+    if f.read_exact(&mut hdr).is_err() || &hdr[0..4] != b"PE\0\0" {
+        return false;
+    }
+    // Optional header starts at +24, Subsystem is at +68 -> PE + 92. 3 = Windows CUI (console runtime), 2 = GUI (old Tauri launcher).
+    u16::from_le_bytes([hdr[92], hdr[93]]) == 3
+}
+
 pub fn kind_of(path: &str) -> &'static str {
     let p = Path::new(path);
     if !p.is_dir() || is_launcher_folder(p) {
         return "none";
     }
-    if p.join("pivo.exe").exists() {
+    // Pivo is a standalone launcher: its runtime is the console binary pivo.exe based on VODKA.
+    // The old GUI launcher (Pivo.exe, subsystem 2) is not a runtime and must never be started with run args.
+    let exe = p.join("pivo.exe");
+    if exe.exists() && is_console_exe(&exe) {
         return "pivo";
-    }
-    if p.join("vodka-launcher.exe").exists() || p.join("vodka.exe").exists() {
-        return "vodka";
-    }
-    if p.join("bin").join("launch.ps1").exists() {
-        return "larp";
-    }
-    if p.join("bin").join("larp.exe").exists() {
-        return "direct";
     }
     "none"
 }
@@ -193,7 +208,7 @@ pub fn scan_runners(base: &Path, deep: bool) -> Vec<(String, String, String)> {
                 }
                 let kp = k.path();
                 let kl = leaf(&kp).to_lowercase();
-                if SKIP_DIRS.contains(&kl.as_str()) || kl.starts_with("pivo") {
+                if SKIP_DIRS.contains(&kl.as_str()) || is_launcher_folder(&kp) {
                     continue;
                 }
                 let qkey = kp.to_string_lossy().to_lowercase();
@@ -202,11 +217,14 @@ pub fn scan_runners(base: &Path, deep: bool) -> Vec<(String, String, String)> {
                 }
                 let ks = kp.to_string_lossy().to_string();
                 let kind = kind_of(&ks);
-                if kind != "none" {
+                if kind == "pivo" {
                     let skey = ks.trim_end_matches('\\').to_lowercase();
                     if seen.insert(skey) {
                         res.push((ks, leaf(&kp), kind.to_string()));
                     }
+                } else if kl.starts_with("pivo") && (kl.contains("launcher") || kl.ends_with("-repo")) {
+                    // Skip Pivo Launcher / pivo-repo source trees, but keep scanning Pivo runtime folders like "pivo" / "pivo-win64".
+                    continue;
                 } else if hint_rank(&kl) == 0 {
                     queue.push_front((kp, lvl + 1));
                 } else {
@@ -877,7 +895,12 @@ fn sync_vodka_config(runtime: &str, game_dir: &str) -> bool {
         if let Ok(mut j) = serde_json::from_str::<Value>(&txt) {
             let mut changed = false;
             if let Some(paths) = j.get_mut("paths") {
-                let want_exe = Path::new(runtime).join("vodka.exe").to_string_lossy().to_string();
+                let pivo_exe = Path::new(runtime).join("pivo.exe");
+                let want_exe = if pivo_exe.exists() {
+                    pivo_exe.to_string_lossy().to_string()
+                } else {
+                    Path::new(runtime).join("vodka.exe").to_string_lossy().to_string()
+                };
                 if paths["larpExe"].as_str() != Some(want_exe.as_str()) {
                     paths["larpExe"] = json!(want_exe);
                     changed = true;
@@ -928,8 +951,13 @@ fn apply_runtime_env(cmd: &mut Command, runtime: &str, fps: &str, overlay_theme:
         if rt.join("mfg").join("MFGUnlocker.dll").exists() {
             cmd.env("LARP_MFG_UNLOCKER", rt.join("mfg").join("MFGUnlocker.dll"));
         }
+        let local_cfg = rt.join("launcher-config.json");
         let appdata = std::env::var("APPDATA").unwrap_or_default();
-        let cfgp = Path::new(&appdata).join("app.skuza.vodka").join("launcher-config.json");
+        let cfgp = if local_cfg.exists() {
+            local_cfg
+        } else {
+            Path::new(&appdata).join("app.skuza.vodka").join("launcher-config.json")
+        };
         if let Ok(t) = fs::read_to_string(cfgp) {
             if let Ok(j) = serde_json::from_str::<Value>(&t) {
                 if let Some(d) = j["paths"]["dataDir"].as_str() {
@@ -1080,8 +1108,8 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
         }
     }
     let kind = kind_of(runtime);
-    if kind == "none" {
-        return Ok(json!({ "ok": false, "error": "not_runner" }));
+    if kind != "pivo" {
+        return Ok(json!({ "ok": false, "error": "no_pivo_runtime" }));
     }
     let prof = read_profile_value(state, runtime);
     let fps = prof["fps"].as_str().unwrap_or("60").to_string();
@@ -1588,7 +1616,12 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("pivo-kind-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("pivo.exe"), b"").unwrap();
+        let mut pe = vec![0u8; 0x40 + 0x60];
+        pe[0] = b'M'; pe[1] = b'Z';
+        pe[0x3c] = 0x40;
+        pe[0x40] = b'P'; pe[0x41] = b'E';
+        pe[0x40 + 92] = 3; // console subsystem
+        fs::write(dir.join("pivo.exe"), &pe).unwrap();
         fs::write(dir.join("Pivo Launcher.exe"), b"").unwrap();
         assert_eq!(kind_of(&dir.to_string_lossy()), "pivo");
         let _ = fs::remove_dir_all(&dir);

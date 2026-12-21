@@ -9,6 +9,7 @@ import "./americas.css";
 import "./studio.css";
 import "./vodka8.css";
 import "./pivo.css";
+import "./pivo-dark.css";
 import { PAID_MODELS, DAILY_PAID_LIMIT, MODEL_LABELS, AUTO_ANY_MODELS, resolveAiProvider, paidDailyKey } from "./aiConfig";
 import { PRESET_ORDER, PRESET_MATCH_KEYS, V8_DEFAULTS, matchPreset, presetProfile, type PresetKey } from "./presets";
 import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, sameRunnerPath, sleep } from "./helpers";
@@ -36,9 +37,9 @@ function pivoBudgetLabel(value: unknown): string {
 
 const FLUXER_URL = "https://fluxer.gg/lwgea7Sl";
 let cfg: Any = { lang: "en", theme: "vice", skin: "pivo", overlay_theme: "honey", sound: true, video: true, notify: true, overlay: false, overlay_autostart: true, launch_priority: false, auto_trim: false, ai_provider: "auto", runtime: "", launches: 0, sessions: 0, star_prompt: "", profile: "s", fluxer: FLUXER_URL, telemetry: true };
-function isVodkaSkin(): boolean { return cfg && cfg.skin === "vodka"; }
-function isAmericasSkin(): boolean { return cfg && cfg.skin === "americas"; }
-function currentSkin(): string { return cfg && ["vodka", "americas"].includes(cfg.skin) ? cfg.skin : "pivo"; }
+function isVodkaSkin(): boolean { return false; }
+function isAmericasSkin(): boolean { return false; }
+function currentSkin(): string { return "pivo"; }
 function applySkin() {
   const sk = currentSkin();
   document.documentElement.dataset.design = sk;
@@ -343,6 +344,8 @@ async function toggleOverlay(force?: boolean) {
 function updateV8Chrome() {
   const root = $("#appRoot");
   if (root && root.classList.contains("v8-app")) root.dataset.page = page;
+  const pvCrumb = $("#pvCrumb");
+  if (pvCrumb) pvCrumb.textContent = pvPageTitle();
   const grp = v8GroupFor(page);
   const sub = $("#v8Subnav");
   if (sub && sub.dataset.group !== grp) {
@@ -437,8 +440,8 @@ async function startOrStop() {
     playCue("click");
     return;
   }
-  if (!runtime || runtimeKind === "none") {
-    toast(t("t.no_runner"), "warn");
+  if (!runtime || runtimeKind !== "pivo") {
+    toast(L("Pivo Runtime не найден. Нажмите «Выбрать папку» и укажите папку, где лежит Pivo.exe.", "Pivo Runtime not found. Click Choose folder and point to the folder with Pivo.exe.", "Pivo-Runtime nicht gefunden. Klicke Ordner wählen und wähle den Ordner mit Pivo.exe.", "Runtime de Pivo no encontrado. Pulsa Elegir carpeta e indica la carpeta con Pivo.exe."), "warn");
     playCue("warn");
     return;
   }
@@ -464,7 +467,10 @@ async function startOrStop() {
         no_game: "t.no_game", not_runner: "t.no_runner", no_runtime: "t.no_runner", broken_dirs: "int.j_broken", no_exe: "int.bin_noexe",
       };
       const key = map[res.error] || "";
-      toast(key ? t(key) : String(res.error || "error"), "error");
+      const msg = res.error === "no_pivo_runtime"
+        ? L("Pivo Runtime не найден. Укажите папку с Pivo.exe.", "Pivo Runtime not found. Choose the folder with Pivo.exe.", "Pivo-Runtime nicht gefunden. Wähle den Ordner mit Pivo.exe.", "Runtime de Pivo no encontrado. Elige la carpeta con Pivo.exe.")
+        : (key ? t(key) : String(res.error || "error"));
+      toast(msg, "error");
       telemetryEvent("error", runtimeKind || "none", String(res.error || "launch"));
       playCue("error");
     }
@@ -517,7 +523,7 @@ function refreshOwnerNav() {
 }
 function v8GroupFor(p: string): string {
   if (p === "settings") return "settings";
-  if (p === "runners") return "runners";
+  if (p === "runners" || p === "play") return "home";
   if (p === "tools" || p === "tweaks") return "tools";
   if (["chat", "uchat", "news", "stats", "logs"].includes(p)) return "community";
   return "home";
@@ -527,8 +533,7 @@ function v8MainTabs(): { id: string; page: string; label: string }[] {
   return [
     { id: "home", page: "home", label: L("ГЛАВНАЯ", "HOME", "START", "INICIO") },
     { id: "settings", page: "settings", label: L("НАСТРОЙКИ", "SETTINGS", "EINSTELLUNGEN", "AJUSTES") },
-    { id: "runners", page: "runners", label: L("РАННЕРЫ", "RUNNERS", "RUNNER", "RUNNERS") },
-    { id: "tools", page: "tools", label: L("ИНСТРУМЕНТЫ", "TOOLS", "WERKZEUGE", "HERRAMIENTAS") },
+      { id: "tools", page: "tools", label: L("ИНСТРУМЕНТЫ", "TOOLS", "WERKZEUGE", "HERRAMIENTAS") },
     { id: "community", page: "uchat", label: L("СООБЩЕСТВО", "COMMUNITY", "COMMUNITY", "COMUNIDAD") },
   ];
 }
@@ -573,6 +578,18 @@ function v8SummaryText(): string {
 
 function buildShell() {
   const app = $("#app") as HTMLElement;
+  if (currentSkin() === "pivo") {
+    app.innerHTML = pivoShellHtml();
+    applyTheme();
+    updateVideo();
+    updateStateUI();
+    $("#btnOverlayTop")?.classList.toggle("on", overlayVisible);
+    bindShell();
+    refreshOwnerNav();
+    renderSideUpdate();
+    updateV8Chrome();
+    return;
+  }
   if (isAmericasSkin()) {
     app.innerHTML = americasShellHtml();
     applyTheme();
@@ -741,6 +758,99 @@ function amIcon(name: string): string {
     info: `<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/>`,
   };
   return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p[name] || p.home}</svg>`;
+}
+
+function pvPageTitle(): string {
+  const map: Record<string, [string, string, string, string]> = {
+    home: ["Главная", "Home", "Start", "Inicio"],
+    settings: ["Настройки", "Settings", "Einstellungen", "Ajustes"],
+    tools: ["Инструменты", "Tools", "Werkzeuge", "Herramientas"],
+    tweaks: ["Твики", "Tweaks", "Tweaks", "Ajustes"],
+    stats: ["Статистика", "Statistics", "Statistik", "Estadísticas"],
+    logs: ["Логи", "Logs", "Protokolle", "Registros"],
+  };
+  const x = map[page] || map.home;
+  return L(x[0], x[1], x[2], x[3]);
+}
+
+function pivoShellHtml(): string {
+  const item = (pid: string, icon: string, label: string, extra = "") =>
+    `<button type="button" class="nav-item pv-item${page === pid ? " active" : ""}" data-page="${pid}">${stIcon(icon)}<span>${esc(label)}</span>${extra}</button>`;
+  const sPlay = L("ИГРА", "PLAY", "SPIEL", "JUEGO");
+  const sTools = L("ИНСТРУМЕНТЫ", "TOOLS", "WERKZEUGE", "HERRAMIENTAS");
+  const sCommunity = L("СИСТЕМА", "SYSTEM", "SYSTEM", "SISTEMA");
+  return `
+<div class="app pv-app v8-app" id="appRoot" data-page="${esc(page)}">
+<video id="bgVideo" class="bg-video hidden" src="/media/trailer.mp4" autoplay muted loop playsinline preload="auto"></video>
+<div class="pv-shell">
+<aside class="pv-side">
+<div class="pv-brand" data-tauri-drag-region>
+<img src="/media/avatar.png" alt="Pivo" draggable="false" />
+<div class="pv-brand-txt"><b>PIVO</b><small>GTA VI LAUNCHER</small></div>
+</div>
+<div class="pv-scroll" id="nav">
+<div class="pv-sec">${esc(sPlay)}</div>
+${item("home", "home", L("Главная", "Home", "Start", "Inicio"))}
+${item("settings", "settings", L("Настройки", "Settings", "Einstellungen", "Ajustes"))}
+<div class="pv-sec">${esc(sTools)}</div>
+${item("tools", "tools", L("Инструменты", "Tools", "Werkzeuge", "Herramientas"))}
+${item("tweaks", "tweaks", L("Твики", "Tweaks", "Tweaks", "Ajustes"))}
+<div class="pv-sec">${esc(sCommunity)}</div>
+${item("stats", "stats", L("Статистика", "Statistics", "Statistik", "Estadísticas"))}
+${item("logs", "logs", L("Логи", "Logs", "Protokolle", "Registros"))}
+</div>
+<div class="pv-side-foot">
+<button class="v8-vercard pv-ver" id="sideUpdate" title="${esc(t("check_update"))}">
+<b class="v8-ver-num" id="v8VerNum">v${esc(version)}</b>
+<span class="v8-ver-sub" id="v8VerSub">${esc(t("check_update"))}</span>
+</button>
+<div class="pv-social">
+<button type="button" id="sideFluxer" title="Fluxer"><img src="/media/fluxer.png" alt="Fluxer" /></button>
+<button type="button" id="sideGithub" title="GitHub"><img src="/media/github.png" alt="GitHub" /></button>
+</div>
+</div>
+</aside>
+<div class="pv-main">
+<header class="pv-top" id="v8Head" data-tauri-drag-region>
+<div class="pv-crumb" data-tauri-drag-region><span>Pivo</span><i>/</i><b id="pvCrumb">${esc(pvPageTitle())}</b></div>
+<div class="pv-top-tools">
+<div class="state-pill" id="statePill" data-state="${gameState}"><span class="dot"></span><span id="stateText"></span></div>
+<button class="pv-util" id="btnLang" title="${esc(t("hint.lang"))}"><span class="flag">${flagSvg(getLang())}</span><span>${LANG_SHORT[getLang()]}</span></button>
+<button class="pv-util" id="btnTheme" title="${esc(t("hint.theme"))}">${tbIcon("theme")}</button>
+<button class="pv-util" id="btnSound" title="${esc(t("hint.sound"))}">${tbIcon("sound")}</button>
+<button class="pv-util" id="btnVideo" title="${esc(t("hint.video"))}">${tbIcon("video")}</button>
+<button class="pv-util" id="btnOverlayTop" title="${esc(t("ov.show"))}">${tbIcon("overlay")}</button>
+<div class="pv-win">
+<button class="pv-wbtn" id="btnMin" title="Minimize">${tbIcon("min")}</button>
+<button class="pv-wbtn" id="btnMax" title="Maximize">${tbIcon("max")}</button>
+<button class="pv-wbtn close" id="btnClose" title="Close">${tbIcon("close")}</button>
+</div>
+</div>
+</header>
+<main class="content pv-content" id="view"></main>
+<footer class="pv-dock" id="vktBottom">
+<div class="pv-dock-info">
+<b id="v8FootTitle">${esc(L("Всё готово к игре", "All set to play", "Alles bereit", "Todo listo"))}</b>
+<span id="v8FootSub">${esc(v8SummaryText())}</span>
+</div>
+<div class="pv-dock-actions">
+<div class="vk-menu" id="vkMenu">
+<button type="button" data-vk-act="turbo">${esc(t("btn.turbo"))}</button>
+<button type="button" data-vk-act="folder">${esc(L("Папка игры", "Game folder", "Spielordner", "Carpeta del juego"))}</button>
+<button type="button" data-vk-act="overlay">${esc(L("Оверлей", "Overlay", "Overlay", "Superposición"))}</button>
+<button type="button" data-vk-act="update">${esc(L("Обновление", "Update", "Update", "Actualización"))}</button>
+</div>
+<div class="vk-home">
+<button class="vk-play-lg" id="vkPlay"><span class="vk-play-txt">${esc(L("Играть", "Play", "Spielen", "Jugar"))}</span></button>
+<button class="vk-play-more" id="vkPlayMore" title="${esc(L("Дополнительно", "More", "Mehr", "Más"))}">&#8963;</button>
+</div>
+</div>
+</footer>
+</div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+</div>`;
 }
 
 function americasShellHtml(): string {
@@ -1077,6 +1187,7 @@ function profileChangeLabel(key: string): string {
 // ---------- navigation & painting ----------
 
 async function navigate(p: string, section?: string) {
+  if (p === "runners" || p === "play" || p === "chat" || p === "uchat" || p === "news") p = "home";
   page = p;
   const content = document.querySelector<HTMLElement>(".content");
   if (content) content.scrollTop = 0;
@@ -1582,13 +1693,16 @@ function renderHomeVodka8(): string {
     ? L(`Изменено: ${changes.length}. ${changeLabels}`, `Changed: ${changes.length}. ${changeLabels}`, `Geändert: ${changes.length}. ${changeLabels}`, `Cambiado: ${changes.length}. ${changeLabels}`)
     : L("Настройки совпадают со стандартными.", "Settings match the defaults.", "Einstellungen entsprechen den Standardwerten.", "Los ajustes coinciden con los predeterminados.");
 
-  const runnerChips = cards.length
-    ? cards.map((r) => {
-        const act = sameRunnerPath(r.path, runtime);
-        const pi = portInfo(r);
-        return `<button type="button" class="v8-runner${act ? " on" : ""}" data-v8-runner="${esc(r.path)}" title="${esc(r.path)}"><b>${esc(pi.title)}</b><small>${esc(runnerKindLabel(r.kind || "larp"))}</small></button>`;
-      }).join("")
-    : `<div class="v8-runner-empty">${esc(t("no_runners"))}</div>`;
+  const pivoFound = runtimeKind === "pivo" && !!runtime;
+  const pivoRuntimeHtml = `<div class="v8-pivo-runtime${pivoFound ? " on" : ""}">
+    <span class="v8-pivo-mark">P</span>
+    <div class="v8-pivo-info">
+      <b>Pivo Runtime</b>
+      <small>${pivoFound ? esc(runtime) : esc(L("Pivo.exe не найден — укажите папку Pivo или игры", "Pivo.exe not found — choose the Pivo or game folder", "Pivo.exe nicht gefunden — wähle den Pivo- oder Spielordner", "Pivo.exe no encontrado — elige la carpeta de Pivo o del juego"))}</small>
+    </div>
+    <span class="v8-pivo-state">${pivoFound ? esc(L("Готов", "Ready", "Bereit", "Listo")) : esc(L("Не найден", "Not found", "Nicht gefunden", "No encontrado"))}</span>
+  </div>`;
+  void cards;
 
   const budgetMb = Number(pr.budget ?? 0);
   const budgetText = pivoBudgetLabel(pr.budget);
@@ -1599,7 +1713,7 @@ function renderHomeVodka8(): string {
   return `<section class="page v8-page v8-home" id="v8Home">
     <div class="v8-home-head">
       <h1 class="v8-h1">${esc(L(`Ваши настройки для ${gpuName}`, `Your settings for ${gpuName}`, `Ihre Einstellungen für ${gpuName}`, `Tus ajustes para ${gpuName}`))}</h1>
-      <p class="v8-lede">${esc(L("Подберите профиль и параметры — Pivo запишет их в файлы раннера автоматически.", "Pick a profile and options — Pivo writes them into the runner files automatically.", "Profil und Optionen wählen — Pivo schreibt sie automatisch in die Runner-Dateien.", "Elige perfil y opciones — Pivo los escribe en los archivos del runner automáticamente."))}</p>
+      <p class="v8-lede">${esc(L("Подберите профиль и параметры — Pivo запишет их в свои файлы настроек автоматически.", "Pick a profile and options — Pivo writes them into its own settings files automatically.", "Profil und Optionen wählen — Pivo schreibt sie automatisch in die eigenen Einstellungsdateien.", "Elige perfil y opciones — Pivo los escribe en sus propios archivos de configuración automáticamente."))}</p>
     </div>
 
     <div class="v8-presets" role="tablist" aria-label="${esc(L("Профили", "Presets", "Profile", "Perfiles"))}">
@@ -1643,8 +1757,8 @@ function renderHomeVodka8(): string {
           <div class="v8-sec-title">${esc(L("Запуск", "Launch", "Start", "Inicio"))}</div>
           ${row(L("Папка игры", "Game folder", "Spielordner", "Carpeta del juego"), `<button type="button" class="v8-pill-btn" id="btnGameFolder">${esc(t("btn.game_folder"))}</button>`, { desc: gameDir || L("Папка игры не найдена", "Game folder not found", "Spielordner nicht gefunden", "Carpeta del juego no encontrada") })}
           <div class="v8-runner-block">
-            <div class="v8-runner-head"><span class="v8-row-t">${esc(L("Порт и раннер", "Port & runner", "Port & Runner", "Puerto y runner"))}</span><button type="button" class="v8-pill-btn" id="btnAddPort">＋ ${esc(t("btn.add_port"))}</button></div>
-            <div class="v8-runner-list">${runnerChips}</div>
+            <div class="v8-runner-head"><span class="v8-row-t">${esc(L("Рантайм Pivo", "Pivo runtime", "Pivo-Runtime", "Runtime de Pivo"))}</span><button type="button" class="v8-pill-btn" id="btnAddPort">＋ ${esc(L("Выбрать папку", "Choose folder", "Ordner wählen", "Elegir carpeta"))}</button></div>
+            <div class="v8-runner-list">${pivoRuntimeHtml}</div>
           </div>
         </div>
       </div>
@@ -1674,10 +1788,7 @@ function renderHomeVodka8(): string {
           <div class="v8-quick-title">${esc(L("Быстрые действия", "Quick actions", "Schnellaktionen", "Acciones rápidas"))}</div>
           <div class="v8-quick-grid">
             <button type="button" class="v8-quick-btn" id="btnDlss5">DLSS 5</button>
-            <button type="button" class="v8-quick-btn" id="btnDlVodka">Pivo</button>
-            <button type="button" class="v8-quick-btn" id="btnDlLarp">larpcity</button>
             <button type="button" class="v8-quick-btn" id="btnSaves">${esc(L("Сейвы 100%", "Saves 100%", "Saves 100%", "Guardado 100%"))}</button>
-            <button type="button" class="v8-quick-btn" id="btnPorts">${esc(L("Статус портов", "Port status", "Port-Status", "Estado de puertos"))}</button>
             <button type="button" class="v8-quick-btn" id="btnMods">${esc(L("Моды", "Mods", "Mods", "Mods"))}</button>
             <button type="button" class="v8-quick-btn" id="btnOpenLog">${esc(t("log.title"))}</button>
             <button type="button" class="v8-quick-btn" id="btnOverlayHome" data-overlay-btn>${esc(t(overlayVisible ? "ov.hide" : "ov.show"))}</button>
@@ -1920,23 +2031,23 @@ async function setRuntimeFromCard(path: string) {
 
 async function addPortFlow() {
   try {
-    const sel = await openDialog({ directory: true, multiple: false, title: t("btn.add_port") });
+    const sel = await openDialog({ directory: true, multiple: false, title: L("Выберите папку Pivo Runtime или папку игры", "Choose the Pivo Runtime folder or the game folder", "Wähle den Pivo-Runtime- oder den Spielordner", "Elige la carpeta de Pivo Runtime o la carpeta del juego") });
     if (!sel || Array.isArray(sel)) return;
     const res = await invite("add_runner_folder", { folder: sel });
     if (res.ok) {
       if (res.kind === "runtime") {
         runtime = res.path;
-        runtimeKind = res.runner_kind || "larp";
+        runtimeKind = res.kind;
         await refreshRunners(false);
-        toast(t("t.port_added", { n: res.name || res.path }), "ok");
+        toast(L("Pivo Runtime: ", "Pivo Runtime: ", "Pivo-Runtime: ", "Runtime de Pivo: ") + (res.path || ""), "ok");
       } else {
         gameDir = res.path;
-        toast(t("t.game_dir_set", { p: res.path }), "ok");
+        toast(L("Папка игры: ", "Game folder: ", "Spielordner: ", "Carpeta del juego: ") + (res.path || ""), "ok");
       }
       playCue("ok");
       if (page === "home") paint(false);
     } else {
-      toast(t("t.not_runner"), "warn");
+      toast(L("Это не папка Pivo Runtime и не папка игры.", "This is neither a Pivo Runtime folder nor a game folder.", "Das ist weder ein Pivo-Runtime- noch ein Spielordner.", "Esta no es una carpeta de Pivo Runtime ni del juego."), "warn");
       playCue("warn");
     }
   } catch (e) { toast(String(e), "error"); }
@@ -2124,21 +2235,10 @@ function extraDefs(): { field: string; label: string; opts: [string, string][] }
   return defs;
 }
 
-function folderEntries(): { key: string; path: string }[] {
-  const list = runners.filter((r) => r && r.kind !== "none");
-  const find = (re: RegExp, not?: RegExp) => {
-    const hit = list.find((r) => {
-      const hay = String(r.path || "") + " " + String(r.name || "");
-      return re.test(hay) && (!not || !not.test(hay));
-    });
-    return hit ? String(hit.path || "") : "";
-  };
-  const larp = find(/larp/i, /cnf/i) || (runtimeKind === "larp" ? runtime : "");
+function folderEntries(): { label: string; path: string }[] {
   return [
-    { key: "folder.game", path: gameDir || "" },
-    { key: "folder.larp", path: larp },
-    { key: "folder.cnf", path: find(/cnf/i) },
-    { key: "folder.vodka", path: find(/vodka/i) },
+    { label: L("Папка игры", "Game folder", "Spielordner", "Carpeta del juego"), path: gameDir || "" },
+    { label: L("Папка Pivo Runtime", "Pivo Runtime folder", "Pivo-Runtime-Ordner", "Carpeta de Pivo Runtime"), path: runtime || "" },
   ];
 }
 
@@ -2147,7 +2247,7 @@ function folderRowsHtml(): string {
     const has = !!e.path;
     return `<div class="folder-row ${has ? "" : "miss"}">
       <div class="folder-info">
-        <div class="folder-name">${esc(t(e.key))}</div>
+        <div class="folder-name">${esc(e.label)}</div>
         <div class="folder-path" title="${esc(e.path)}">${esc(has ? e.path : t("folder.missing"))}</div>
       </div>
       <button class="btn small ${has ? "primary" : "ghost"}" data-open-folder="${esc(e.path)}" ${has ? "" : "disabled"}>${esc(t("btn.open_folder"))}</button>
@@ -2204,9 +2304,9 @@ function renderSettings(): string {
         <div class="field"><label>${esc(t("set.reflex"))}</label>${seg("reflex", pr.reflex, refOpts)}</div>
         <div class="field"><label>${esc(t("set.tex"))}</label>${seg("tex", pr.tex, texOpts)}</div>
         <div class="field"><label>${esc(t("set.res"))}</label><input class="input" id="resInput" value="${esc(pr.res)}" placeholder="default" />
-          <div class="hint">${esc(L("Разрешение применяется в Pivo (launcher-config). В Larp/CNF разрешение меняется в самой игре (F10).", "Resolution applies in Pivo (launcher-config). In Larp/CNF change it in the game (F10).", "Die Auflösung wird in Pivo angewendet (Launcher-Konfiguration). In Larp/CNF im Spiel ändern (F10).", "La resolución se aplica en Pivo (launcher-config). En Larp/CNF cámbiala en el juego (F10)."))}</div>
+          <div class="hint">${esc(L("Разрешение применяется в Pivo (launcher-config).", "Resolution applies in Pivo (launcher-config).", "Die Auflösung wird in Pivo angewendet (Launcher-Konfiguration).", "La resolución se aplica en Pivo (launcher-config)."))}</div>
         </div>
-        <div class="hint">${esc(L("Все параметры записываются в реальные файлы раннера: settings.ini (upscaler, режим, FG, Reflex, текстуры, качество, frame_rate), options.ini и launcher-config.json Pivo.", "Every option is written into the runner's real files: settings.ini (upscaler, mode, FG, Reflex, textures, quality, frame_rate), options.ini and Pivo launcher-config.json.", "Alle Optionen werden in die echten Dateien des Runners geschrieben: settings.ini (Upscaler, Modus, FG, Reflex, Texturen, Qualität, frame_rate), options.ini und Pivo launcher-config.json.", "Todas las opciones se escriben en los archivos reales del runner: settings.ini (upscaler, modo, FG, Reflex, texturas, calidad, frame_rate), options.ini y launcher-config.json de Pivo."))}</div>
+        <div class="hint">${esc(L("Все параметры записываются в файлы настроек Pivo: settings.ini (upscaler, режим, FG, Reflex, текстуры, качество, frame_rate), options.ini и launcher-config.json.", "Every option is written into Pivo settings files: settings.ini (upscaler, mode, FG, Reflex, textures, quality, frame_rate), options.ini and launcher-config.json.", "Alle Optionen werden in die Pivo-Einstellungsdateien geschrieben: settings.ini (Upscaler, Modus, FG, Reflex, Texturen, Qualität, frame_rate), options.ini und launcher-config.json.", "Todas las opciones se escriben en los archivos de configuración de Pivo: settings.ini (upscaler, modo, FG, Reflex, texturas, calidad, frame_rate), options.ini y launcher-config.json."))}</div>
         <div class="row-end"><button class="btn primary glow" id="btnSaveProfile">${esc(t("btn.apply_profile"))}</button></div>
       </div>`;
   const quickDesc: Record<string, string> = {
@@ -2230,17 +2330,8 @@ function renderSettings(): string {
           <div class="hint" id="autoTuneHint" style="margin-top:8px">${esc(lastAutoTuneHint || "")}</div>
           <div class="hint" style="margin-top:6px">${esc(t("profile.note"))}</div>
         </div>`;
-  const curSkin = currentSkin();
   const lookCard = `<div class="card behavior-card">
           <div class="card-head"><h3>${esc(isVodkaSkin() ? L("Интерфейс и поведение", "Interface & behavior", "Oberfläche & Verhalten", "Interfaz y comportamiento") : t("set.behavior"))}</h3></div>
-          <div class="field"><label>${esc(L("Дизайн интерфейса", "Interface design", "Oberflächendesign", "Diseño de interfaz"))}</label>
-            <div class="seg" id="segSkin">
-              <button type="button" data-skin-val="pivo" class="${curSkin === "pivo" ? "on" : ""}">Pivo</button>
-              <button type="button" data-skin-val="vodka" class="${curSkin === "vodka" ? "on" : ""}">Pivo</button>
-              <button type="button" data-skin-val="americas" class="${curSkin === "americas" ? "on" : ""}">Americas</button>
-            </div>
-            <div class="hint" style="margin-top:8px">${esc(L("Режим Pivo полностью перестраивает интерфейс в стиль Pivo, сохраняя название Pivo и все функции", "Pivo mode completely rebuilds the interface in Pivo style while keeping the Pivo name and all features", "Der Pivo-Modus baut die gesamte Oberfläche im Pivo-Stil um und behält den Namen Pivo sowie alle Funktionen", "El modo Pivo reconstruye toda la interfaz al estilo Pivo y mantiene el nombre Pivo y todas las funciones"))}</div>
-          </div>
           <div class="field"><label>${esc(t("set.theme_l"))}</label>
             <div class="seg" id="segTheme">${themes.map(([v, l]) => `<button type="button" data-theme-val="${v}" class="${curTheme === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>
           </div>
@@ -2317,7 +2408,7 @@ async function saveProfileFlow(silent = false) {
         playCue("ok");
       }
     } else if (!silent) {
-      toast(L("Не удалось сохранить настройки. Проверьте выбранный раннер.", "Could not save settings. Check the selected runner.", "Einstellungen konnten nicht gespeichert werden. Prüfe den gewählten Runner.", "No se pudieron guardar los ajustes. Comprueba el runner seleccionado."), "warn");
+      toast(L("Не удалось сохранить настройки. Проверьте, что папка Pivo Runtime найдена.", "Could not save settings. Make sure the Pivo Runtime folder is found.", "Einstellungen konnten nicht gespeichert werden. Prüfe, ob der Pivo-Runtime-Ordner gefunden wurde.", "No se pudieron guardar los ajustes. Comprueba que se encontró la carpeta de Pivo Runtime."), "warn");
     }
   } catch (e) { toast(String(e), "error"); }
 }
@@ -2561,10 +2652,10 @@ function renderTools(): string {
         <button class="btn small primary" id="btnFreeMem">${esc(L("Освободить память", "Free memory", "Speicher freigeben", "Liberar memoria"))}</button>
         <button class="btn small" id="btnBoostPrio">${esc(L("Повысить приоритет", "Boost priority", "Priorität erhöhen", "Subir prioridad"))}</button>
       </div></div>
-      <div class="hint">${esc(L("Безопасные действия без перезагрузки: очистка рабочих наборов фоновых приложений, высокий приоритет для игры и раннера, план питания и сброс DNS.", "Safe no-reboot actions: trim background working sets, boost game and runner priority, switch power plan and flush DNS.", "Sichere Aktionen ohne Neustart: Working Sets von Hintergrund-Apps leeren, Spiel- und Runner-Priorität erhöhen, Energieplan wechseln und DNS leeren.", "Acciones seguras sin reiniciar: liberar memoria de apps en segundo plano, subir prioridad del juego y runner, cambiar plan de energía y limpiar DNS."))}</div>
+      <div class="hint">${esc(L("Безопасные действия без перезагрузки: очистка рабочих наборов фоновых приложений, высокий приоритет для игры и Pivo, план питания и сброс DNS.", "Safe no-reboot actions: trim background working sets, boost game and Pivo priority, switch power plan and flush DNS.", "Sichere Aktionen ohne Neustart: Working Sets von Hintergrund-Apps leeren, Spiel- und Pivo-Priorität erhöhen, Energieplan wechseln und DNS leeren.", "Acciones seguras sin reiniciar: liberar memoria de apps en segundo plano, subir prioridad del juego y Pivo, cambiar plan de energía y limpiar DNS."))}</div>
       <div class="opt-steps">
         <div class="opt-step"><span class="opt-num">1</span><div><b>${esc(L("Пресет игры", "Game profile", "Spielprofil", "Perfil de juego"))}</b><p>${esc(L("Задаёт разрешение, FPS, апскейлер и бюджет памяти. Не уверены — нажмите «Автопилот настроек» в разделе «Быстрые пресеты».", "Sets resolution, FPS, upscaler and memory budget. Unsure — press Auto-tune in Quick presets.", "Setzt Auflösung, FPS, Upscaler und Speicherbudget. Unsicher — Auto-Tuning in Schnellprofile drücken.", "Define resolución, FPS, escalador y presupuesto de memoria. Si dudas, pulsa Ajuste automático en Ajustes rápidos."))}</p><div class="row-btns"><button class="btn small" id="optToPresets">${esc(L("Открыть пресеты", "Open presets", "Profile öffnen", "Abrir ajustes"))}</button><button class="btn small" id="optToTweaks">${esc(L("Открыть твики", "Open tweaks", "Tweaks öffnen", "Abrir tweaks"))}</button></div></div></div>
-        <div class="opt-step"><span class="opt-num">2</span><div><b>${esc(L("TURBO перед запуском", "TURBO before launch", "TURBO vor dem Start", "TURBO antes de lanzar"))}</b><p>${esc(L("Кнопка TURBO на главной применяет пресет, закрывает лишние фоновые приложения, освобождает память и включает высокий приоритет для игры и раннера.", "The TURBO button on Home applies the preset, closes extra background apps, frees memory and enables high priority for the game and runner.", "TURBO auf Home setzt das Profil, schließt überflüssige Hintergrund-Apps, gibt Speicher frei und aktiviert hohe Priorität für Spiel und Runner.", "El botón TURBO en Inicio aplica el perfil, cierra apps de fondo innecesarias, libera memoria y activa alta prioridad para el juego y runner."))}</p></div></div>
+        <div class="opt-step"><span class="opt-num">2</span><div><b>${esc(L("TURBO перед запуском", "TURBO before launch", "TURBO vor dem Start", "TURBO antes de lanzar"))}</b><p>${esc(L("Кнопка TURBO на главной применяет пресет, закрывает лишние фоновые приложения, освобождает память и включает высокий приоритет для игры и Pivo.", "The TURBO button on Home applies the preset, closes extra background apps, frees memory and enables high priority for the game and Pivo.", "TURBO auf Home setzt das Profil, schließt überflüssige Hintergrund-Apps, gibt Speicher frei und aktiviert hohe Priorität für Spiel und Pivo.", "El botón TURBO en Inicio aplica el perfil, cierra apps de fondo innecesarias, libera memoria y activa alta prioridad para el juego y Pivo."))}</p></div></div>
         <div class="opt-step"><span class="opt-num">3</span><div><b>${esc(L("Питание, память и приоритет", "Power, memory and priority", "Energie, Speicher und Priorität", "Energía, memoria y prioridad"))}</b><p>${esc(L("«Высокая производительность» включает план питания, «Освободить память» и «Повысить приоритет» можно нажимать прямо во время игры. Всё откатывается кнопкой «Вернуть исходный план» / «Откатить TURBO-твики».", "High performance switches the power plan; Free memory and Boost priority are safe to use while playing. Undo with Restore original plan / Undo TURBO tweaks.", "Höchstleistung wechselt den Energieplan; Speicher freigeben und Priorität erhöhen sind auch im Spiel sicher. Rückgängig mit Ursprünglichen Plan wiederherstellen / TURBO-Tweaks zurücksetzen.", "Alto rendimiento cambia el plan de energía; Liberar memoria y Subir prioridad se pueden usar mientras juegas. Deshaz con Restaurar plan original / Revertir ajustes TURBO."))}</p></div></div>
         <div class="opt-step"><span class="opt-num">4</span><div><b>${esc(L("Твики", "Tweaks", "Tweaks", "Tweaks"))}</b><p>${esc(L("В разделе «Твики» нажмите «Выбрать рекомендуемые» — это только безопасные игровые настройки, которые можно откатить в один клик.", "In Tweaks press Select recommended — only safe gaming settings that can be rolled back in one click.", "In Tweaks Empfohlene wählen drücken — nur sichere Gaming-Einstellungen, mit einem Klick umkehrbar.", "En Tweaks pulsa Seleccionar recomendados: solo ajustes seguros de juegos, reversibles con un clic."))}</p></div></div>
       </div>
@@ -2582,8 +2673,6 @@ function renderTools(): string {
       <div class="card">
         <div class="card-head"><h3>${esc(t("sh.title"))}</h3><div class="row-btns">
           <button class="btn small" id="btnShRescan">${esc(t("sh.rescan"))}</button>
-          <button class="btn small primary" id="btnShImport">${esc(t("sh.import_larp"))}</button>
-          <button class="btn small" id="btnShCnf">${esc(t("sh.import_cnf"))}</button>
         </div></div>
         <div class="hint">${esc(t("sh.intro"))}</div>
         ${shaderData.map((s) => `<div class="row"><span class="row-name">${esc(shaderLine(s))}</span></div>`).join("")}
@@ -2672,8 +2761,7 @@ function bindTools() {
     await loadShaders();
     await rerender();
   };
-  $("#btnShImport")?.addEventListener("click", () => importShaders("larp"));
-  $("#btnShCnf")?.addEventListener("click", () => importShaders("cnf"));
+  void importShaders;
 
   $("#btnIntCheck")?.addEventListener("click", async () => {
     try { integrity = (await invite("integrity_cmd", { gameDir })).items || []; } catch { integrity = []; }
@@ -3290,7 +3378,7 @@ function renderDiagCard(): string {
     <div class="card-head"><h3>${esc(L("Диагностика установки", "Install diagnostics", "Installationsdiagnose", "Diagnóstico de instalación"))}</h3>${copyBtn}</div>
     <div class="diag-row"><span>${esc(L("Версия", "Version", "Version", "Versión"))}</span><b>v${esc(d.version || version)}</b></div>
     <div class="diag-row"><span>${esc(L("Система", "System", "System", "Sistema"))}</span><b>${esc(d.os || "")}</b></div>
-    <div class="diag-row"><span>${esc(L("Раннер", "Runner", "Runner", "Runner"))}</span><b>${esc(d.runtime_kind || "none")} · ${esc(d.runtime || "—")}</b></div>
+    <div class="diag-row"><span>${esc(L("Pivo Runtime", "Pivo Runtime", "Pivo-Runtime", "Runtime de Pivo"))}</span><b>${esc(d.runtime_kind || "none")} · ${esc(d.runtime || "—")}</b></div>
     <div class="diag-row"><span>${esc(L("Папка игры", "Game folder", "Spielordner", "Carpeta del juego"))}</span><b>${esc(d.game_dir || "—")} ${d.game_ok ? "✓" : "✕"}</b></div>
     <div class="diag-chips">${checks}</div>
     <div class="hint">${esc(L("Отчёт содержит только пути и версии — без личных данных.", "The report contains only paths and versions — no personal data.", "Der Bericht enthält nur Pfade und Versionen — keine persönlichen Daten.", "El informe solo contiene rutas y versiones — sin datos personales."))}</div>
@@ -3548,7 +3636,7 @@ async function buildPcContext(): Promise<string> {
     const gs: Any = await invite("game_status");
     lines.push(`Игра: ${gs.running ? "запущена pid " + (gs.pid || "?") : "не запущена"}${gs.error_line ? "; ошибка: " + String(gs.error_line).slice(0, 120) : ""}`);
   } catch { /* ignore */ }
-  lines.push(`Игра в: ${gameDir || "нет"}; раннер: ${runtime || "нет"} (${runtimeKind})`);
+  lines.push(`Игра в: ${gameDir || "нет"}; Pivo Runtime: ${runtime || "нет"} (${runtimeKind})`);
   if (runners.length) lines.push(`Раннеры: ${runners.map((r: Any) => `${r.name}[${r.kind}]`).join(", ")}`);
   lines.push(`Настройки: ${profile.profile || "?"} fps=${profile.fps || "?"} budget=${pivoBudgetLabel(profile.budget)} upscaler=${profile.upscaler || "?"} fg=${profile.fg || "?"}; оверлей=${!!overlayVisible}`);
   try {
@@ -3688,7 +3776,7 @@ async function sendChat(rawText: string) {
   let providerNote = "";
   try {
     const ctx = await buildPcContext();
-    const sys = `Ты — ИИ-помощник лаунчера Pivo для GTA VI (PC-рекомпилятор; раннеры Larp/larpcity, CNF-Larp, Pivo). Отвечай кратко, по делу, на языке пользователя, списками. Используй только реальные данные ниже, не выдумывай цифры. Помогай только с лаунчером, игрой, ПК и производительностью; на оффтоп вежливо откажи. Настройки: профиль Series S/X, бюджет стриминга, пресеты, settings.ini, оверлей, твики, инструменты (шейдеры, диск, VRAM, краш-диагностика).\nДАННЫЕ ПК:\n${ctx}`;
+    const sys = `Ты — ИИ-помощник лаунчера Pivo для GTA VI (PC-рекомпилятор Pivo). Отвечай кратко, по делу, на языке пользователя, списками. Используй только реальные данные ниже, не выдумывай цифры. Помогай только с лаунчером, игрой, ПК и производительностью; на оффтоп вежливо откажи. Настройки: профиль Series S/X, бюджет стриминга, пресеты, settings.ini, оверлей, твики, инструменты (шейдеры, диск, VRAM, краш-диагностика).\nДАННЫЕ ПК:\n${ctx}`;
     const msgs = [
       { role: "system", content: sys },
       ...chatMsgs.slice(-4).map((m) => ({ role: m.role, content: m.text })),
@@ -3867,16 +3955,19 @@ function showStarModal() {
   });
 }
 
+void showFluxerModal;
+
 function startupNotifications() {
   if (cfg.notify === false) return;
-  const list = runners.filter((r) => r && r.kind !== "none");
   if (gameDir) toast(t("notify.game_found", { p: gameDir }), "ok");
   else toast(t("notify.game_missing"), "warn");
   setTimeout(() => {
-    if (list.length) toast(t("notify.runners_found", { l: list.map((r) => portInfo(r).title).join(", ") }), "ok");
-    else toast(t("notify.runners_none"), "warn");
+    if (runtime && runtimeKind === "pivo") {
+      toast(L("Pivo Runtime готов: ", "Pivo Runtime ready: ", "Pivo-Runtime bereit: ", "Runtime de Pivo listo: ") + runtime, "ok");
+    } else {
+      toast(L("Pivo Runtime не найден — укажите папку с pivo.exe.", "Pivo Runtime not found — choose the folder with pivo.exe.", "Pivo-Runtime nicht gefunden — wähle den Ordner mit pivo.exe.", "Runtime de Pivo no encontrado — elige la carpeta con pivo.exe."), "warn");
+    }
   }, 500);
-  setTimeout(() => { if (!chatBusy) showFluxerModal(); }, 1300);
 }
 
 
@@ -4254,7 +4345,7 @@ function ucDateLabel(ts: number): string {
 type UcProg = { xp: number; streak: number; lastBonusDay: string; day: string; msg: number; react: number; reply: number; totalMsg: number; totalReact: number; totalReply: number; answered: string; claimed: string[]; ach: string[] };
 const UC_PROG_KEY = "pivo.uchat.progress";
 const UC_QUESTIONS: [string, string, string, string][] = [
-  ["Какой раннер ты используешь — larpcity, CNF Larp или Pivo?", "Which runner do you use — larpcity, CNF Larp or Pivo?", "Welchen Runner nutzt du — larpcity, CNF Larp oder Pivo?", "¿Qué runner usas: larpcity, CNF Larp o Pivo?"],
+  ["Какой пресет настроек выбрать для максимального FPS?", "Which settings preset should I pick for maximum FPS?", "Welches Einstellungsprofil soll ich für maximale FPS wählen?", "¿Qué perfil de ajustes elegir para obtener los máximos FPS?"],
   ["Какой FPS у тебя в городе и на каких настройках?", "What FPS do you get in the city and on which settings?", "Welche FPS hast du in der Stadt und mit welchen Einstellungen?", "¿Cuántos FPS tienes en la ciudad y con qué ajustes?"],
   ["Дай один совет новичку, который только запустил GTA VI Recomp.", "Give one tip to a newcomer who just launched GTA VI Recomp.", "Gib einem Neuling einen Tipp, der gerade GTA VI Recomp gestartet hat.", "Da un consejo a un novato que acaba de lanzar GTA VI Recomp."],
   ["Любимая игра всех времён — какая и почему?", "Favorite game of all time — which one and why?", "Lieblingsspiel aller Zeiten — welches und warum?", "Juego favorito de todos los tiempos: ¿cuál y por qué?"],

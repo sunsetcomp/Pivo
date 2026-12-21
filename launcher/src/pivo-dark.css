@@ -1,0 +1,1154 @@
+/* Pivo 4.x — "Pivo Dark" sidebar shell.
+   Inspired by the requested Avero VI layout, adapted to Pivo: amber accent,
+   flat charcoal panels, breadcrumb titlebar, permanent launch dock. */
+
+html[data-design="pivo"] {
+  --pv-bg: #0c0e12;
+  --pv-bg-2: #101217;
+  --pv-side: #0f1116;
+  --pv-panel: #14171d;
+  --pv-panel-2: #191c23;
+  --pv-line: #222731;
+  --pv-line-soft: #1b1f27;
+  --pv-text: #eef0f4;
+  --pv-muted: #8c93a1;
+  --pv-dim: #5f6674;
+  --pv-amber: #f2b02a;
+  --pv-amber-2: #ffd36b;
+  --pv-amber-ink: #1a1206;
+  --accent: #f2b02a !important;
+  --accent2: #d59218 !important;
+  --accent-soft: rgba(242, 176, 42, 0.12) !important;
+  --accent2-soft: rgba(242, 176, 42, 0.08) !important;
+  --bg: #0c0e12 !important;
+  --panel: #14171d !important;
+  --panel2: #101217 !important;
+  --line: #222731 !important;
+  --text: #eef0f4 !important;
+  --muted: #8c93a1 !important;
+  --ok: #f2b02a !important;
+  --accent-ink: #1a1206;
+}
+
+html[data-design="pivo"] body {
+  background: #0b0d11 !important;
+  color: var(--pv-text);
+}
+
+/* ---------- app frame ---------- */
+html[data-design="pivo"] .pv-app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--pv-bg) !important;
+  color: var(--pv-text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+}
+html[data-design="pivo"] .pv-app #bgVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-design="pivo"] .pv-app .pv-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- sidebar ---------- */
+html[data-design="pivo"] .pv-app .pv-side {
+  flex: 0 0 228px;
+  width: 228px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px 12px;
+  background: linear-gradient(180deg, #111319 0%, #0d0f14 100%);
+  border-right: 1px solid #1c1f27;
+  user-select: none;
+  z-index: 12;
+}
+html[data-design="pivo"] .pv-app .pv-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 8px 12px;
+  flex: 0 0 auto;
+}
+html[data-design="pivo"] .pv-app .pv-brand img {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  object-fit: cover;
+  border: 1px solid rgba(242, 176, 42, 0.4);
+  box-shadow: 0 0 18px rgba(242, 176, 42, 0.15);
+  background: #15120b;
+}
+html[data-design="pivo"] .pv-app .pv-brand-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.05;
+}
+html[data-design="pivo"] .pv-app .pv-brand-txt b {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #fff;
+}
+html[data-design="pivo"] .pv-app .pv-brand-txt small {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--pv-dim);
+}
+html[data-design="pivo"] .pv-app .pv-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+html[data-design="pivo"] .pv-app .pv-scroll::-webkit-scrollbar { width: 4px; }
+html[data-design="pivo"] .pv-app .pv-scroll::-webkit-scrollbar-thumb { background: #2a303c !important; border: none !important; border-radius: 99px !important; }
+html[data-design="pivo"] .pv-app .pv-scroll::-webkit-scrollbar-track { background: transparent !important; }
+html[data-design="pivo"] .pv-app .pv-sec {
+  padding: 0 11px;
+  margin: 12px 0 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #5b6271;
+}
+html[data-design="pivo"] .pv-app .pv-sec:first-child { margin-top: 2px; }
+html[data-design="pivo"] .pv-app .pv-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent !important;
+  color: #a3a9b6 !important;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html[data-design="pivo"] .pv-app .pv-item svg {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  opacity: 0.8;
+}
+html[data-design="pivo"] .pv-app .pv-item:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+  color: #fff !important;
+}
+html[data-design="pivo"] .pv-app .pv-item.active {
+  background: rgba(242, 176, 42, 0.11) !important;
+  border-color: rgba(242, 176, 42, 0.16) !important;
+  color: #ffd27a !important;
+}
+html[data-design="pivo"] .pv-app .pv-item.active svg { opacity: 1; color: #f2b02a; }
+html[data-design="pivo"] .pv-app .pv-item.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #f2b02a;
+  box-shadow: 0 0 10px rgba(242, 176, 42, 0.55);
+}
+html[data-design="pivo"] .pv-app .pv-item .pv-live {
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f2b02a;
+  box-shadow: 0 0 0 3px rgba(242, 176, 42, 0.15);
+}
+html[data-design="pivo"] .pv-app .pv-side-foot {
+  flex: 0 0 auto;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #1a1d24;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html[data-design="pivo"] .pv-app .pv-side-foot .pv-ver {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #15181e !important;
+  border: 1px solid #242933 !important;
+  color: #e9ebf0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .pv-side-foot .pv-ver:hover {
+  background: #191d25 !important;
+  border-color: rgba(242, 176, 42, 0.4) !important;
+}
+html[data-design="pivo"] .pv-app .pv-side-foot .pv-ver .v8-ver-num {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f6f7f9;
+}
+html[data-design="pivo"] .pv-app .pv-side-foot .pv-ver .v8-ver-sub {
+  font-size: 10px;
+  font-weight: 500;
+  color: #7d8493;
+}
+html[data-design="pivo"] .pv-app .pv-side-foot .pv-ver.has-update {
+  border-color: rgba(242, 176, 42, 0.55) !important;
+  background: rgba(242, 176, 42, 0.08) !important;
+}
+html[data-design="pivo"] .pv-app .pv-side-foot .pv-ver.has-update .v8-ver-sub { color: #f2b02a; }
+html[data-design="pivo"] .pv-app .pv-social {
+  display: flex;
+  gap: 6px;
+}
+html[data-design="pivo"] .pv-app .pv-social button {
+  flex: 1 1 0;
+  height: 34px;
+  border: 1px solid #232832;
+  border-radius: 9px;
+  background: #15181e;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .pv-social button:hover {
+  background: #1b2029;
+  border-color: #343b49;
+  transform: translateY(-1px);
+}
+html[data-design="pivo"] .pv-app .pv-social img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  display: block;
+}
+html[data-design="pivo"] .pv-app .pv-social button:last-child img { filter: invert(1) brightness(1.4); opacity: 0.85; }
+
+/* ---------- main column ---------- */
+html[data-design="pivo"] .pv-app .pv-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 420px at 88% -10%, rgba(242, 176, 42, 0.07), transparent 62%),
+    radial-gradient(700px 420px at -6% 110%, rgba(94, 74, 140, 0.08), transparent 64%),
+    var(--pv-bg);
+}
+
+/* topbar */
+html[data-design="pivo"] .pv-app .pv-top {
+  flex: 0 0 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px 0 26px;
+  background: rgba(12, 14, 18, 0.9);
+  border-bottom: 1px solid #1b1e25;
+  backdrop-filter: blur(14px);
+  user-select: none;
+  z-index: 20;
+}
+html[data-design="pivo"] .pv-app .pv-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #6d7482;
+  cursor: default;
+}
+html[data-design="pivo"] .pv-app .pv-crumb i { font-style: normal; color: #3f4552; }
+html[data-design="pivo"] .pv-app .pv-crumb b {
+  color: #eceef3;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-design="pivo"] .pv-app .pv-top-tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+html[data-design="pivo"] .pv-app .pv-util {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #8e95a3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .pv-util:hover { background: #1a1e26; color: #fff; }
+html[data-design="pivo"] .pv-app .pv-util.off { opacity: 0.4; }
+html[data-design="pivo"] .pv-app .pv-util.on { color: #f2b02a; background: rgba(242, 176, 42, 0.1); }
+html[data-design="pivo"] .pv-app .pv-util svg { width: 16px; height: 16px; display: block; }
+html[data-design="pivo"] .pv-app .pv-util .flag svg { width: 18px; height: 13px; border-radius: 2px; display: block; }
+html[data-design="pivo"] .pv-app .pv-win {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid #20242c;
+}
+html[data-design="pivo"] .pv-app .pv-wbtn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #8f96a4;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .pv-wbtn svg { width: 13px; height: 13px; display: block; }
+html[data-design="pivo"] .pv-app .pv-wbtn:hover { background: #1c2028; color: #fff; }
+html[data-design="pivo"] .pv-app .pv-wbtn.close:hover { background: #e5484d; color: #fff; }
+
+/* content */
+html[data-design="pivo"] .pv-app .pv-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 26px 32px 34px !important;
+  background: transparent !important;
+  scroll-behavior: smooth;
+}
+html[data-design="pivo"] .pv-app .pv-content::-webkit-scrollbar { width: 10px; }
+html[data-design="pivo"] .pv-app .pv-content::-webkit-scrollbar-track { background: transparent; }
+html[data-design="pivo"] .pv-app .pv-content::-webkit-scrollbar-thumb {
+  background: #2b3240 !important;
+  border-radius: 99px !important;
+  border: 2px solid var(--pv-bg) !important;
+}
+html[data-design="pivo"] .pv-app .pv-content::-webkit-scrollbar-thumb:hover { background: #3b4456 !important; }
+html[data-design="pivo"] .pv-app .pv-content::-webkit-scrollbar-track { background: transparent !important; }
+
+/* ---------- dock ---------- */
+html[data-design="pivo"] .pv-app .pv-dock {
+  position: relative;
+  flex: 0 0 66px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 22px 0 26px;
+  background: rgba(14, 16, 21, 0.96);
+  border-top: 1px solid #1d2129;
+  z-index: 25;
+}
+html[data-design="pivo"] .pv-app .pv-dock-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html[data-design="pivo"] .pv-app .pv-dock-info b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e8eaef;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-design="pivo"] .pv-app .pv-dock-info span {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #78808f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-design="pivo"] .pv-app .pv-dock-actions {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html[data-design="pivo"] .pv-app .pv-dock .vk-menu {
+  position: absolute;
+  right: 0;
+  bottom: 54px;
+  width: 214px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px;
+  background: #15181f;
+  border: 1px solid #272c37;
+  border-radius: 12px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+  z-index: 40;
+}
+html[data-design="pivo"] .pv-app .pv-dock.open .vk-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+html[data-design="pivo"] .pv-app .pv-dock .vk-menu button {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #c3c8d3;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+html[data-design="pivo"] .pv-app .pv-dock .vk-menu button:hover { background: rgba(255, 255, 255, 0.055); color: #fff; }
+html[data-design="pivo"] .pv-app .pv-dock .vk-home {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+html[data-design="pivo"] .pv-app .pv-dock .vk-play-lg {
+  height: 42px;
+  min-width: 128px;
+  padding: 0 26px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffd369 0%, #f2b02a 100%);
+  color: #1a1206;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(242, 176, 42, 0.22), 0 1px 0 rgba(255, 240, 200, 0.45) inset;
+  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .pv-dock .vk-play-lg:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(242, 176, 42, 0.3), 0 1px 0 rgba(255, 240, 200, 0.5) inset;
+}
+html[data-design="pivo"] .pv-app .pv-dock .vk-play-lg:active { transform: translateY(0); }
+html[data-design="pivo"] .pv-app .pv-dock .vk-play-lg .vk-play-txt { color: #1a1206 !important; }
+html[data-design="pivo"] .pv-app .pv-dock .vk-play-more {
+  width: 34px;
+  height: 42px;
+  border: 1px solid #2a303c;
+  border-radius: 10px;
+  background: #191d25;
+  color: #c8cdd8;
+  font-size: 13px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0 0 4px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .pv-dock .vk-play-more:hover {
+  background: #202531;
+  border-color: #3a4252;
+  color: #fff;
+}
+
+/* ---------- shared page language ---------- */
+html[data-design="pivo"] .pv-app .page {
+  max-width: 1260px;
+  margin: 0 auto;
+  color: var(--pv-text);
+}
+html[data-design="pivo"] .pv-app .page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background:
+    radial-gradient(420px 180px at 100% 0%, rgba(242, 176, 42, 0.1), transparent 70%),
+    var(--pv-panel);
+  border: 1px solid var(--pv-line);
+}
+html[data-design="pivo"] .pv-app .page-title {
+  margin: 0 0 5px;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #fff;
+}
+html[data-design="pivo"] .pv-app .page-sub {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--pv-muted);
+  max-width: 760px;
+}
+html[data-design="pivo"] .pv-app .card {
+  background: var(--pv-panel) !important;
+  border: 1px solid var(--pv-line) !important;
+  border-radius: 14px !important;
+  padding: 20px 22px !important;
+  box-shadow: none !important;
+  color: var(--pv-text);
+}
+html[data-design="pivo"] .pv-app .card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pv-line-soft);
+}
+html[data-design="pivo"] .pv-app .card-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #f2f3f6;
+}
+html[data-design="pivo"] .pv-app .field {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--pv-line-soft);
+}
+html[data-design="pivo"] .pv-app .field:last-of-type { border-bottom: none; }
+html[data-design="pivo"] .pv-app .field > label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #d7dbe4;
+}
+html[data-design="pivo"] .pv-app .hint {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #777f8f;
+}
+html[data-design="pivo"] .pv-app .btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 9px;
+  border: 1px solid #2a303c;
+  background: #1a1e26;
+  color: #e5e8ef;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, filter 0.15s ease, transform 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .btn:hover { background: #202531; border-color: #3a4252; }
+html[data-design="pivo"] .pv-app .btn.small { height: 32px; padding: 0 12px; font-size: 11.5px; }
+html[data-design="pivo"] .pv-app .btn.primary {
+  background: linear-gradient(180deg, #ffd369, #f2b02a) !important;
+  border-color: transparent !important;
+  color: #1a1206 !important;
+  box-shadow: 0 6px 18px rgba(242, 176, 42, 0.18);
+}
+html[data-design="pivo"] .pv-app .btn.primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+html[data-design="pivo"] .pv-app .btn.ghost { background: #171b22; border-color: #2a303c; color: #d7dbe4; }
+html[data-design="pivo"] .pv-app .input,
+html[data-design="pivo"] .pv-app .select {
+  background: #0f1115 !important;
+  border: 1px solid #262b35 !important;
+  border-radius: 8px !important;
+  color: #e8eaef !important;
+  font-family: inherit;
+  font-size: 12.5px;
+}
+html[data-design="pivo"] .pv-app .input:focus,
+html[data-design="pivo"] .pv-app .select:focus {
+  outline: none !important;
+  border-color: rgba(242, 176, 42, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(242, 176, 42, 0.12) !important;
+}
+html[data-design="pivo"] .pv-app .seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #0f1115;
+  border: 1px solid #262b35;
+  flex-wrap: wrap;
+}
+html[data-design="pivo"] .pv-app .seg button {
+  height: 32px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #98a0ae;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .seg button:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+html[data-design="pivo"] .pv-app .seg button.on,
+html[data-design="pivo"] .pv-app .seg button.active {
+  background: #f2b02a !important;
+  color: #1a1206 !important;
+  box-shadow: 0 2px 8px rgba(242, 176, 42, 0.22);
+}
+html[data-design="pivo"] .pv-app .range-row input[type="range"],
+html[data-design="pivo"] .pv-app input[type="range"] {
+  accent-color: #f2b02a;
+}
+html[data-design="pivo"] .pv-app .range-val { color: #ffd27a; font-weight: 600; }
+html[data-design="pivo"] .pv-app .checkline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 0;
+  font-size: 12.5px;
+  color: #cfd4de;
+}
+html[data-design="pivo"] .pv-app input[type="checkbox"] { accent-color: #f2b02a; width: 15px; height: 15px; }
+html[data-design="pivo"] .pv-app .row {
+  border-bottom: 1px solid var(--pv-line-soft);
+  padding: 11px 2px;
+}
+html[data-design="pivo"] .pv-app .row:last-child { border-bottom: none; }
+html[data-design="pivo"] .pv-app .row-name { color: #e4e7ee; font-size: 12.5px; }
+html[data-design="pivo"] .pv-app .row-val { color: #8f97a6; font-size: 12px; }
+html[data-design="pivo"] .pv-app .row.ok .row-mark { color: #f2b02a; }
+html[data-design="pivo"] .pv-app .row.bad .row-mark { color: #5a6170; }
+
+/* settings */
+html[data-design="pivo"] .pv-app .settings-layout {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+html[data-design="pivo"] .pv-app .settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+  background: var(--pv-panel);
+  border: 1px solid var(--pv-line);
+  border-radius: 14px;
+  position: sticky;
+  top: 0;
+}
+html[data-design="pivo"] .pv-app .settings-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent !important;
+  color: #a1a8b6 !important;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html[data-design="pivo"] .pv-app .settings-tab svg { width: 16px; height: 16px; opacity: 0.8; }
+html[data-design="pivo"] .pv-app .settings-tab:hover { background: rgba(255, 255, 255, 0.045) !important; color: #fff !important; }
+html[data-design="pivo"] .pv-app .settings-tab.active {
+  background: rgba(242, 176, 42, 0.11) !important;
+  border-color: rgba(242, 176, 42, 0.16) !important;
+  color: #ffd27a !important;
+}
+html[data-design="pivo"] .pv-app .settings-tab.active svg { color: #f2b02a; opacity: 1; }
+html[data-design="pivo"] .pv-app .settings-tab.active::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #f2b02a;
+}
+html[data-design="pivo"] .pv-app .settings-panel { min-width: 0; }
+html[data-design="pivo"] .pv-app .quick-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+html[data-design="pivo"] .pv-app .qbtn {
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--pv-line);
+  background: #111318;
+  color: #e4e7ee;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .qbtn:hover { border-color: rgba(242, 176, 42, 0.45); background: rgba(242, 176, 42, 0.06); }
+html[data-design="pivo"] .pv-app .qbtn b { font-size: 13px; font-weight: 600; }
+html[data-design="pivo"] .pv-app .qbtn span { font-size: 10.5px; line-height: 1.4; color: #7e8696; }
+html[data-design="pivo"] .pv-app .folder-grid { display: grid; gap: 8px; }
+html[data-design="pivo"] .pv-app .extra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+
+/* ---------- home v8 ---------- */
+html[data-design="pivo"] .pv-app .v8-page { max-width: 1260px; margin: 0 auto; }
+html[data-design="pivo"] .pv-app .v8-home-head {
+  position: relative;
+  min-height: 128px;
+  margin-bottom: 16px;
+  padding: 24px 28px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    linear-gradient(90deg, rgba(9, 10, 14, 0.97) 0%, rgba(9, 10, 14, 0.82) 42%, rgba(9, 10, 14, 0.28) 78%, rgba(9, 10, 14, 0.42) 100%),
+    url("/media/hero-pivo.jpg") center 58% / cover no-repeat;
+  border: 1px solid #252a35;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+}
+html[data-design="pivo"] .pv-app .v8-home-head::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 176, 42, 0.35);
+  background:
+    linear-gradient(135deg, rgba(242, 176, 42, 0.22), rgba(242, 176, 42, 0.04)),
+    url("/media/avatar.png") center / cover no-repeat;
+  box-shadow: 0 0 22px rgba(242, 176, 42, 0.18);
+  opacity: 0.9;
+  pointer-events: none;
+}
+html[data-design="pivo"] .pv-app .v8-h1 {
+  margin: 0 0 6px;
+  max-width: 720px;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+  color: #fff !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff;
+}
+html[data-design="pivo"] .pv-app .v8-lede {
+  margin: 0;
+  max-width: 640px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #c3c8d2 !important;
+}
+html[data-design="pivo"] .pv-app .v8-presets {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+html[data-design="pivo"] .pv-app .v8-preset {
+  height: 50px;
+  padding: 0 8px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px;
+  background: var(--pv-panel) !important;
+  border: 1px solid var(--pv-line) !important;
+  color: #b8bfcc !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .v8-preset::after { display: none !important; }
+html[data-design="pivo"] .pv-app .v8-preset span {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  line-height: 1.15;
+}
+html[data-design="pivo"] .pv-app .v8-preset:hover {
+  background: #191d25 !important;
+  border-color: #343c4b !important;
+  color: #fff !important;
+}
+html[data-design="pivo"] .pv-app .v8-preset.on {
+  background: rgba(242, 176, 42, 0.12) !important;
+  border-color: #f2b02a !important;
+  color: #ffd27a !important;
+  box-shadow: 0 0 0 1px rgba(242, 176, 42, 0.25) inset !important;
+}
+html[data-design="pivo"] .pv-app .v8-preset.v8-auto {
+  border-style: dashed !important;
+  color: #f2b02a !important;
+  background: rgba(242, 176, 42, 0.05) !important;
+}
+html[data-design="pivo"] .pv-app .v8-grid {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+}
+html[data-design="pivo"] .pv-app .v8-console-row {
+  min-height: 58px;
+  padding: 9px 16px 9px 20px;
+  border-radius: 14px;
+  background: var(--pv-panel);
+  border: 1px solid var(--pv-line);
+}
+html[data-design="pivo"] .pv-app .v8-console-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f2f3f6;
+}
+html[data-design="pivo"] .pv-app .v8-seg {
+  padding: 3px;
+  border-radius: 9px;
+  background: #0f1115;
+  border: 1px solid #262b35;
+}
+html[data-design="pivo"] .pv-app .v8-seg button {
+  height: 32px;
+  padding: 0 15px;
+  border-radius: 7px;
+  color: #98a0ae;
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-design="pivo"] .pv-app .v8-seg button.on {
+  background: #f2b02a;
+  color: #1a1206;
+}
+html[data-design="pivo"] .pv-app .v8-sec {
+  margin-top: 14px;
+  padding: 0 20px 2px;
+  border-radius: 14px;
+  background: var(--pv-panel);
+  border: 1px solid var(--pv-line);
+  scroll-margin-top: 10px;
+}
+html[data-design="pivo"] .pv-app .v8-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0;
+  padding: 14px 2px 12px;
+  border-bottom: 1px solid var(--pv-line-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #f1f2f5 !important;
+}
+html[data-design="pivo"] .pv-app .v8-sec-title::before {
+  content: "";
+  width: 3px;
+  height: 13px;
+  border-radius: 2px;
+  background: #f2b02a;
+  box-shadow: 0 0 8px rgba(242, 176, 42, 0.45);
+}
+html[data-design="pivo"] .pv-app .v8-row {
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--pv-line-soft);
+  gap: 18px;
+}
+html[data-design="pivo"] .pv-app .v8-row:last-child { border-bottom: none; }
+html[data-design="pivo"] .pv-app .v8-row-t {
+  font-size: 13px;
+  font-weight: 500;
+  color: #dfe2e9;
+}
+html[data-design="pivo"] .pv-app .v8-row-d { font-size: 11.5px; color: #7b8393; }
+html[data-design="pivo"] .pv-app .v8-dot { background: #f2b02a; box-shadow: 0 0 0 3px rgba(242, 176, 42, 0.14); }
+html[data-design="pivo"] .pv-app .v8-stepper {
+  height: 38px;
+  width: 216px;
+  border-radius: 9px;
+  background: #0f1115;
+  border: 1px solid #262b35;
+}
+html[data-design="pivo"] .pv-app .v8-stepper > button {
+  width: 34px;
+  flex: 0 0 34px;
+  color: #7f8797;
+  font-size: 19px;
+}
+html[data-design="pivo"] .pv-app .v8-stepper > button:hover {
+  background: #1a1e26;
+  color: #fff;
+}
+html[data-design="pivo"] .pv-app .v8-step-val { gap: 2px; }
+html[data-design="pivo"] .pv-app .v8-step-val b { font-size: 12.5px; font-weight: 600; color: #eef0f4; }
+html[data-design="pivo"] .pv-app .v8-dots i { width: 6px; height: 2.5px; background: #343b48; }
+html[data-design="pivo"] .pv-app .v8-dots i.on { width: 11px; background: #f2b02a; }
+html[data-design="pivo"] .pv-app .v8-slider-row { width: 240px; gap: 12px; }
+html[data-design="pivo"] .pv-app .v8-range {
+  height: 3px;
+  background: #343b48;
+  accent-color: #f2b02a;
+}
+html[data-design="pivo"] .pv-app .v8-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  background: #f2b02a;
+  border: 2px solid #1a1206;
+  box-shadow: 0 0 0 3px rgba(242, 176, 42, 0.18);
+}
+html[data-design="pivo"] .pv-app .v8-range-val { color: #ffd27a; font-size: 12px; font-weight: 600; }
+html[data-design="pivo"] .pv-app .v8-pill-btn {
+  height: 33px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #2a303c;
+  background: #1a1e26;
+  color: #e2e5ec;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+html[data-design="pivo"] .pv-app .v8-pill-btn:hover { background: #202531; border-color: rgba(242, 176, 42, 0.45); color: #fff; }
+html[data-design="pivo"] .pv-app .v8-runner-block { padding: 14px 2px 10px; gap: 10px; }
+html[data-design="pivo"] .pv-app .v8-runner {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: #0f1115;
+  border: 1px solid #262b35;
+  color: #dfe2e9;
+}
+html[data-design="pivo"] .pv-app .v8-runner b { font-size: 11.5px; }
+html[data-design="pivo"] .pv-app .v8-runner small { font-size: 9.5px; color: #7e8696; }
+html[data-design="pivo"] .pv-app .v8-runner:hover { background: #171b22; border-color: #394151; }
+html[data-design="pivo"] .pv-app .v8-runner.on {
+  background: rgba(242, 176, 42, 0.12);
+  border-color: #f2b02a;
+  color: #ffd27a;
+}
+html[data-design="pivo"] .pv-app .v8-runner.on small { color: #c99a43; }
+
+/* home side cards */
+html[data-design="pivo"] .pv-app .v8-side { gap: 12px; position: static !important; }
+html[data-design="pivo"] .pv-app .v8-vram-card,
+html[data-design="pivo"] .pv-app .v8-info-card,
+html[data-design="pivo"] .pv-app .v8-quick-card {
+  background: var(--pv-panel) !important;
+  border: 1px solid var(--pv-line) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+html[data-design="pivo"] .pv-app .v8-vram-card { padding: 16px 18px 17px; }
+html[data-design="pivo"] .pv-app .v8-vram-head { font-size: 12.5px; color: #eef0f4; }
+html[data-design="pivo"] .pv-app .v8-vram-head b { font-size: 12.5px; }
+html[data-design="pivo"] .pv-app .v8-vram-head em { color: #7c8494; }
+html[data-design="pivo"] .pv-app .v8-vram-bar { height: 6px; background: #262c37; margin-top: 12px; }
+html[data-design="pivo"] .pv-app .v8-vram-bar i { background: linear-gradient(90deg, #d59218, #ffd36b); }
+html[data-design="pivo"] .pv-app .v8-info-card { padding: 16px 18px 17px; }
+html[data-design="pivo"] .pv-app .v8-info-card h3 { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; }
+html[data-design="pivo"] .pv-app .v8-info-card p { margin: 0 0 12px; font-size: 11.5px; line-height: 1.55; color: #8b93a2; }
+html[data-design="pivo"] .pv-app .v8-info-rows { gap: 8px; }
+html[data-design="pivo"] .pv-app .v8-info-row { font-size: 11.5px; color: #8b93a2; }
+html[data-design="pivo"] .pv-app .v8-info-row b { color: #e9ebf0; font-weight: 500; }
+html[data-design="pivo"] .pv-app .v8-side-actions { gap: 7px; }
+html[data-design="pivo"] .pv-app .v8-btn-dark {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid #262b35;
+  background: var(--pv-panel);
+  color: #cfd4de;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .v8-btn-dark:hover { background: #1a1e26; border-color: rgba(242, 176, 42, 0.4); color: #fff; }
+html[data-design="pivo"] .pv-app .v8-btn-text { color: #f2b02a; font-size: 12px; padding: 8px 2px; }
+html[data-design="pivo"] .pv-app .v8-changes-note {
+  background: #111318;
+  border: 1px solid var(--pv-line);
+  border-radius: 9px;
+  color: #a9b0bd;
+  font-size: 11px;
+}
+html[data-design="pivo"] .pv-app .v8-quick-card { padding: 14px; }
+html[data-design="pivo"] .pv-app .v8-quick-title { font-size: 11.5px; font-weight: 600; color: #f1f2f5; margin-bottom: 10px; }
+html[data-design="pivo"] .pv-app .v8-quick-grid { gap: 6px; }
+html[data-design="pivo"] .pv-app .v8-quick-btn {
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid #252a35;
+  background: #0f1115;
+  color: #c2c8d3;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+html[data-design="pivo"] .pv-app .v8-quick-btn:hover { background: #1a1e26; border-color: rgba(242, 176, 42, 0.4); color: #ffd27a; }
+
+/* misc embedded widgets */
+html[data-design="pivo"] .pv-app .uc-shell,
+html[data-design="pivo"] .pv-app .chat-layout {
+  background: var(--pv-panel);
+  border: 1px solid var(--pv-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+html[data-design="pivo"] .pv-app table {
+  border-color: var(--pv-line);
+}
+html[data-design="pivo"] .pv-app th { color: #8c93a1; font-weight: 600; }
+html[data-design="pivo"] .pv-app .logbox {
+  background: #0c0e12 !important;
+  border: 1px solid var(--pv-line) !important;
+  border-radius: 12px !important;
+  color: #b9c0cd !important;
+}
+
+/* modal polish */
+html[data-design="pivo"] .pv-app .modal-box {
+  border-radius: 16px !important;
+  border: 1px solid #2a303c !important;
+  background: #14171d !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65) !important;
+}
+
+@media (max-width: 1180px) {
+  html[data-design="pivo"] .pv-app .pv-side { flex-basis: 204px; width: 204px; }
+  html[data-design="pivo"] .pv-app .pv-content { padding: 22px 22px 28px !important; }
+  html[data-design="pivo"] .pv-app .v8-grid { grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; }
+  html[data-design="pivo"] .pv-app .v8-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 980px) {
+  html[data-design="pivo"] .pv-app .v8-grid { grid-template-columns: 1fr; }
+  html[data-design="pivo"] .pv-app .settings-layout { grid-template-columns: 1fr; }
+  html[data-design="pivo"] .pv-app .settings-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+  html[data-design="pivo"] .pv-app .settings-tab { width: auto; }
+}
+
+/* standalone Pivo runtime card */
+html[data-design="pivo"] .pv-app .v8-pivo-runtime {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: #0f1115;
+  border: 1px solid #262b35;
+}
+html[data-design="pivo"] .pv-app .v8-pivo-runtime.on {
+  border-color: rgba(242, 176, 42, 0.42);
+  background: rgba(242, 176, 42, 0.06);
+}
+html[data-design="pivo"] .pv-app .v8-pivo-mark {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #ffd36b, #f2b02a);
+  color: #1a1206;
+  font-size: 15px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+html[data-design="pivo"] .pv-app .v8-pivo-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html[data-design="pivo"] .pv-app .v8-pivo-info b { font-size: 12.5px; color: #eef0f4; }
+html[data-design="pivo"] .pv-app .v8-pivo-info small {
+  font-size: 10.5px;
+  color: #7e8696;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-design="pivo"] .pv-app .v8-pivo-state {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #1a1e26;
+  color: #8b93a2;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+html[data-design="pivo"] .pv-app .v8-pivo-runtime.on .v8-pivo-state {
+  background: rgba(242, 176, 42, 0.14);
+  color: #ffd27a;
+}

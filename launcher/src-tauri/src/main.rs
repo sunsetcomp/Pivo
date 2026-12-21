@@ -239,20 +239,19 @@ async fn bootstrap(state: tauri::State<'_, AppState>) -> Result<Value, String> {
             if let Ok(c) = std::fs::canonicalize(&rt) {
                 let cs = c.to_string_lossy().to_string();
                 let cs = cs.strip_prefix("\\\\?\\").unwrap_or(&cs).to_string();
-                if cs != rt && launch::kind_of(&cs) != "none" {
+                if cs != rt && launch::kind_of(&cs) == "pivo" {
                     st.set_runtime(&cs);
                     rt = cs;
                 }
             }
         }
-        if rt.is_empty() || launch::kind_of(&rt) == "none" {
-            let pick = found
-                .iter()
-                .find(|(_, n, k)| k == "larp" && n.eq_ignore_ascii_case("Larp"))
-                .or_else(|| found.iter().find(|(_, _, k)| k != "none"));
-            if let Some((p, _, _)) = pick {
+        if launch::kind_of(&rt) != "pivo" {
+            if let Some((p, _, _)) = found.iter().find(|(_, _, k)| k == "pivo") {
                 st.set_runtime(p);
                 rt = p.clone();
+            } else {
+                st.set_runtime("");
+                rt.clear();
             }
         }
         let runners: Vec<Value> = found

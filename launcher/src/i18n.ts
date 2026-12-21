@@ -323,7 +323,7 @@ const D: [string, string, string, string, string, string][] = [
   ["notify.fluxer_btn", "Открыть Fluxer", "Join Fluxer", "", "Fluxer öffnen", "Abrir Fluxer"],
   ["notify.later", "Позже", "Later", "", "Später", "Más tarde"],
   ["splash.loading", "Загрузка Pivo…", "Loading Pivo…", "", "Pivo lädt…", "Cargando Pivo…"],
-  ["splash.runners", "Ищу раннеры на дисках…", "Scanning drives for runners…", "", "Suche Runner auf Laufwerken…", "Buscando runners en los discos…"],
+  ["splash.runners", "Ищу Pivo Runtime на дисках…", "Scanning drives for Pivo Runtime…", "", "Suche Pivo Runtime auf Laufwerken…", "Buscando Pivo Runtime en los discos…"],
   ["splash.game", "Ищу игру GTA VI…", "Looking for GTA VI…", "", "Suche GTA VI…", "Buscando GTA VI…"],
   ["splash.profile", "Читаю настройки профиля…", "Reading profile settings…", "", "Lese Profileinstellungen…", "Leyendo ajustes del perfil…"],
   ["splash.ready", "Готово!", "Ready!", "", "Bereit!", "¡Listo!"],

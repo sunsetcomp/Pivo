@@ -61,9 +61,9 @@
 | ⚙️ **Runtime binary** | `vodka.exe` + `vodka-launcher.exe` | **`pivo.exe`**; Pivo Launcher runs the game itself: `pivo.exe run game_scarlett_master.exe --execute --console series-s\|series-x --stream-budget N -- -skipToIIS` |
 | 🧠 **VRAM tuning** | stock paths | **+0.5 texture LOD bias** by default when `LARP_MIP_BIAS` is unset, wider **1/12 texture-heap reserve** (320–1280 MB) for 8 GB cards under compositor pressure |
 | ⚡ **Performance build** | release profile | Fat LTO + `codegen-units = 1` + ready **PGO script** (`scripts/build-pivo-pgo.ps1`) |
-| 🍯 **In-game menus** | ember default | **Honey** palette by default for F10 menu, perf HUD and notices; 7 selectable overlay themes in the launcher |
-| 🖥️ **Launcher** | upstream UI | **Pivo Launcher** — Honey Glass design, runner auto-detect, **Auto-Optimize** by GPU/VRAM, presets, save import, tweaks with rollback, 4 UI languages (English, Русский, Deutsch, Español), What's New |
-| 🎮 **Game launching** | external launcher window | Pivo Launcher detects `pivo.exe` / `vodka.exe` folders and launches the game directly; legacy `vodka-launcher.exe` folders still work as fallback |
+| 🍯 **In-game menus** | ember default | **Honey** palette and Pivo-branded F9 performance overlay / F10 settings menu (Pivo mark, `PIVO` header and version); 7 selectable overlay themes in the launcher |
+| 🖥️ **Launcher** | upstream UI | **Pivo Launcher** — standalone Pivo Dark UI (sidebar, hero banner, launch dock, honey accent), auto-detects only the Pivo runtime, **Auto-Optimize** by GPU/VRAM, presets, save import, tweaks with rollback, 4 UI languages, What's New |
+| 🎮 **Game launching** | external launcher window | Pivo Launcher finds the Pivo runtime folder (`pivo.exe`, console binary) and launches GTA VI itself, exactly like VODKA's launcher does — no runner picker, no LARP/Vodka/CNF |
 | 🛡️ **Settings safety** | — | `PIVOPROF` fallback (`data\PIVOPROF\settings.ini`) + one-time `launcher-config.json.pivo-original` backup |
 
 ---
