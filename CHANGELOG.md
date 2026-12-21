@@ -1,13 +1,14 @@
 # Pivo Changelog
 
-## Unreleased
+## 1.5.0 — 2026-12-21
 
 ### Changed
 - **Runtime PSO prediction:** exact cutscene PSO pairs (`LARP_CUT_PSO_PRELOAD`) are now on by default on native Windows in Auto preload mode, bounded by the existing 64-key limit and memory-headroom checks; set `LARP_CUT_PSO_PRELOAD=0` to disable. The broader `LARP_WARM_SIBLINGS` prediction stays opt-in.
 - **Runtime submission release:** non-blocking held-list release (`LARP_OPT_RELEASE_HELD`) is now on by default; queue calls, the helper and the value watcher no longer wait for another drain pass at a held lock. Set `LARP_OPT_RELEASE_HELD=0` for the old behaviour.
 
 ### Verified
-- `cargo test --locked -p larp-gpu --lib`: 1850 passed, 2 unrelated DLSS model-path tests failed in this environment.
+- `cargo test --locked -p larp-gpu --lib`: 1850 passed (2 unrelated DLSS model-path tests fail in this environment).
+- `cargo check --locked -p larp` succeeds; version **1.5.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
 
 ## 1.4.0 — 2026-12-21
 
