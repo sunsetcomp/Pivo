@@ -5,7 +5,7 @@ describe("presets", () => {
   it("keeps defaults in sync with the quality console defaults", () => {
     expect(V8_DEFAULTS.profile).toBe("s");
     expect(V8_DEFAULTS.fps).toBe("60");
-    expect(V8_DEFAULTS.budget).toBe(4200);
+    expect(V8_DEFAULTS.budget).toBe(0);
     expect(V8_DEFAULTS.upscaler).toBe("dlss");
     expect(V8_DEFAULTS.mode).toBe("quality");
   });
@@ -20,7 +20,8 @@ describe("presets", () => {
 
   it("builds profile payloads with preset extras", () => {
     const max = presetProfile("max");
-    expect(max.budget).toBe(2000);
+    expect(max.budget).toBe(0);
+    expect(presetProfile("balance").budget).toBe(0);
     expect(max.extra.draw_scale).toBe("75%");
     expect(presetProfile("quality").extra.draw_scale).toBe("100%");
     expect(presetExtras("balance").gfx_preset).toBe("1");

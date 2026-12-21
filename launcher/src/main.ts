@@ -15,7 +15,7 @@ import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, sameRunnerPath,
 
 type Any = Record<string, any>;
 
-const VERSION_FALLBACK = "1.3.0";
+const VERSION_FALLBACK = "1.4.0";
 const URL_DLSS5 = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 const URL_Pivo = "https://github.com/sunsetcomp/Pivo";
 const URL_BUILDWATCH = "https://buildwatch.online/";
@@ -25,6 +25,11 @@ function isOwnerNick(n: string): boolean { return OWNER_ALIASES.includes(String(
 function L(ru: string, en: string, de: string, es: string): string {
   const l = getLang();
   return l === "en" ? en : l === "de" ? de : l === "es" ? es : ru;
+}
+const FPS_DEFAULT_EXTRA: Any = { rt: "off", vsync: "off" };
+function pivoBudgetLabel(value: unknown): string {
+  const n = Number(value ?? 0);
+  return n >= 512 ? `${n} ${L("МБ", "MB", "MB", "MB")}` : L("Авто", "Auto", "Auto", "Auto");
 }
 
 const FLUXER_URL = "https://fluxer.gg/lwgea7Sl";
@@ -44,7 +49,7 @@ let runners: Any[] = [];
 let runtime = "";
 let runtimeKind = "none";
 let gameDir = "";
-let profile: Any = { profile: "s", fps: "60", budget: 4200, upscaler: "dlss", mode: "quality", fg: "2x", gen: "dlss", reflex: "boost", tex: "full", res: "default", extra: {} };
+let profile: Any = { profile: "s", fps: "60", budget: 0, upscaler: "dlss", mode: "quality", fg: "2x", gen: "dlss", reflex: "boost", tex: "full", res: "default", extra: { rt: "off", vsync: "off" } };
 let gameState = "ready";
 let running = false;
 let page = "home";
@@ -1581,7 +1586,9 @@ function renderHomeVodka8(): string {
       }).join("")
     : `<div class="v8-runner-empty">${esc(t("no_runners"))}</div>`;
 
-  const vramPct = Math.max(6, Math.min(100, Math.round((Number(pr.budget || 4200) / ((vramGb > 0 ? vramGb : 8) * 1024)) * 100)));
+  const budgetMb = Number(pr.budget ?? 0);
+  const budgetText = pivoBudgetLabel(pr.budget);
+  const vramPct = budgetMb >= 512 ? Math.max(6, Math.min(100, Math.round((budgetMb / ((vramGb > 0 ? vramGb : 8) * 1024)) * 100))) : 0;
   const modeLabel = modeOpts.find(([v]) => v === String(pr.mode || "quality"))?.[1] || String(pr.mode || "quality");
   const upLabel = upOpts.find(([v]) => v === String(pr.upscaler || "dlss"))?.[1] || String(pr.upscaler || "dlss");
 
@@ -1619,7 +1626,7 @@ function renderHomeVodka8(): string {
         <div class="v8-sec" id="v8SecPerf">
           <div class="v8-sec-title">${esc(L("Производительность", "Performance", "Leistung", "Rendimiento"))}</div>
           ${row(L("Ограничение кадров", "Frame rate limit", "Bildratenlimit", "Límite de fotogramas"), stepper("fps", fpsOpts), { dot: String(pr.fps) !== V8_DEFAULTS.fps })}
-          ${row(L("Бюджет видеопамяти", "VRAM budget", "VRAM-Budget", "Presupuesto de VRAM"), `<div class="v8-slider-row"><input type="range" class="v8-range" id="v8Budget" min="1500" max="8000" step="100" value="${esc(Number(pr.budget || 4200))}" /><span class="v8-range-val" id="v8BudgetVal">${esc(Number(pr.budget || 4200))} ${esc(L("МБ", "MB", "MB", "MB"))}</span></div>`, { dot: Number(pr.budget || 4200) !== Number(V8_DEFAULTS.budget) })}
+          ${row(L("Бюджет видеопамяти", "VRAM budget", "VRAM-Budget", "Presupuesto de VRAM"), `<div class="v8-slider-row"><input type="range" class="v8-range" id="v8Budget" min="0" max="8000" step="100" value="${esc(budgetMb)}" /><span class="v8-range-val" id="v8BudgetVal">${esc(budgetText)}</span></div>`, { desc: L("Авто (0) — рекомендуется: замеры Pivo показали, что принудительный бюджет увеличивает VRAM и снижает загрузку GPU.", "Auto (0) is recommended: Pivo profiling showed forced budgets raised VRAM and lowered GPU utilization.", "Auto (0) wird empfohlen: Pivo-Messungen zeigten, dass erzwungene Budgets den VRAM erhöhen und die GPU-Auslastung senken.", "Auto (0) es recomendado: las mediciones mostraron que los presupuestos forzados aumentan la VRAM y bajan el uso de la GPU."), dot: budgetMb !== Number(V8_DEFAULTS.budget) })}
           ${row(L("Разрешение", "Resolution", "Auflösung", "Resolución"), stepper("res", resOpts), { dot: String(pr.res || "default") !== V8_DEFAULTS.res })}
         </div>
 
@@ -1640,7 +1647,7 @@ function renderHomeVodka8(): string {
 
       <aside class="v8-side">
         <section class="v8-vram-card">
-          <div class="v8-vram-head"><span>VRAM</span><b>${esc(Number(pr.budget || 4200))} ${esc(L("МБ", "MB", "MB", "MB"))} ${vramText !== "—" ? `<em>${esc(L("из", "of", "von", "de"))} ${esc(vramText)}</em>` : ""}</b></div>
+          <div class="v8-vram-head"><span>VRAM</span><b>${esc(budgetText)} ${vramText !== "—" ? `<em>${esc(L("из", "of", "von", "de"))} ${esc(vramText)}</em>` : ""}</b></div>
           <div class="v8-vram-bar"><i style="width:${vramPct}%"></i></div>
         </section>
         <section class="v8-info-card">
@@ -1649,7 +1656,7 @@ function renderHomeVodka8(): string {
           <div class="v8-info-rows">
             <div class="v8-info-row"><span>${esc(L("Апскейлер", "Upscaler", "Upscaler", "Escalador"))}</span><b>${esc(upLabel)} ${esc(modeLabel)}</b></div>
             <div class="v8-info-row"><span>${esc(L("Нагрузка на GPU", "GPU load", "GPU-Last", "Carga de GPU"))}</span><b>${esc(String(pr.profile || "s") === "x" ? L("Выше", "Higher", "Höher", "Mayor") : L("Умеренная", "Moderate", "Mäßig", "Moderada"))}</b></div>
-            <div class="v8-info-row"><span>${esc(L("Бюджет VRAM", "VRAM budget", "VRAM-Budget", "Presupuesto VRAM"))}</span><b>${esc(Number(pr.budget || 4200))} ${esc(L("МБ", "MB", "MB", "MB"))}</b></div>
+            <div class="v8-info-row"><span>${esc(L("Бюджет VRAM", "VRAM budget", "VRAM-Budget", "Presupuesto VRAM"))}</span><b>${esc(budgetText)}</b></div>
             <div class="v8-info-row"><span>${esc(L("Профиль", "Preset", "Profil", "Perfil"))}</span><b>${esc(presetLabel)}</b></div>
           </div>
         </section>
@@ -1692,6 +1699,7 @@ function showWhatsNew() {
   const box = $("#modalBox") as HTMLElement | null;
   if (!modal || !box) return;
   const items = [
+    L("FPS-профиль по замерам: бюджет VRAM теперь «Авто» — без принудительного streamBudget; RT и VSync выключены по умолчанию, чтобы снизить давление на 8 ГБ VRAM.", "Measured FPS profile: VRAM budget is now Auto — no forced streamBudget; RT and VSync are off by default to ease 8 GB VRAM pressure.", "Gemessenes FPS-Profil: VRAM-Budget ist jetzt Auto — kein erzwungenes streamBudget; RT und VSync standardmäßig aus, um 8 GB VRAM zu entlasten.", "Perfil FPS medido: el presupuesto de VRAM ahora es Auto, sin streamBudget forzado; RT y VSync desactivados por defecto para aliviar 8 GB de VRAM."),
     L("Выбор темы игрового меню: Honey, Ember, Vice, Ocean, Leonida, Obsidian, Zinc — прямо в лаунчере.", "Pick your in-game menu theme: Honey, Ember, Vice, Ocean, Leonida, Obsidian or Zinc right in the launcher.", "Menü-Design im Spiel wählen: Honey, Ember, Vice, Ocean, Leonida, Obsidian oder Zinc direkt im Launcher.", "Elige el tema del menú del juego: Honey, Ember, Vice, Ocean, Leonida, Obsidian o Zinc desde el launcher."),
     L("Авто-оптимизация: Pivo подбирает профиль по вашей видеокарте и объёму VRAM, отключает RT и VSync для стабильного FPS.", "Auto-optimize: Pivo picks a profile from your GPU and VRAM, turns RT and VSync off for steadier FPS.", "Auto-Optimierung: Pivo wählt ein Profil anhand GPU und VRAM und deaktiviert RT sowie VSync.", "Auto-optimización: Pivo elige un perfil según tu GPU y VRAM y desactiva RT y VSync."),
     L("Экран «Что нового» после каждого обновления и кнопка в боковой панели.", "A What's new screen after each update and a button in the side panel.", "Ein Was-ist-neu-Fenster nach jedem Update und eine Schaltfläche in der Seitenleiste.", "Una pantalla de novedades tras cada actualización y un botón en el panel lateral."),
@@ -1760,7 +1768,7 @@ function bindVodka8Home() {
       const key = preset.dataset.v8Preset || "custom";
       if (key === "custom") {
         Object.assign(profile, V8_DEFAULTS);
-        profile.extra = {};
+        profile.extra = { ...FPS_DEFAULT_EXTRA };
       } else if ((PRESET_ORDER as string[]).includes(key)) {
         Object.assign(profile, presetProfile(key as PresetKey));
       }
@@ -1789,7 +1797,7 @@ function bindVodka8Home() {
     if (runner && runner.dataset.v8Runner) { await setRuntimeFromCard(runner.dataset.v8Runner); return; }
     if (tgt.closest("#v8Reset")) {
       Object.assign(profile, V8_DEFAULTS);
-      profile.extra = {};
+      profile.extra = { ...FPS_DEFAULT_EXTRA };
       playCue("ok");
       await saveProfileFlow(true);
       toast(L("Настройки сброшены к стандартным", "Settings reset to defaults", "Einstellungen zurückgesetzt", "Ajustes restablecidos"), "ok");
@@ -1828,7 +1836,7 @@ function bindVodka8Home() {
   const budget = root.querySelector<HTMLInputElement>("#v8Budget");
   budget?.addEventListener("input", () => {
     const out = $("#v8BudgetVal");
-    if (out) out.textContent = `${budget.value} ${L("МБ", "MB", "MB", "MB")}`;
+    if (out) out.textContent = pivoBudgetLabel(budget.value);
   });
   budget?.addEventListener("change", async () => {
     profile.budget = Number(budget.value);
@@ -2183,7 +2191,7 @@ function renderSettings(): string {
         ${seg("profile", pr.profile, [["s", "Series S"], ["x", "Series X"]])}
         <div class="field"><label>${esc(t("set.fps"))}</label>${seg("fps", pr.fps, fpsOpts)}</div>
         <div class="field"><label>${esc(t("set.budget"))}</label>
-          <div class="range-row"><input type="range" id="budgetRange" min="1500" max="8000" step="100" value="${esc(pr.budget)}" /><span class="range-val" id="budgetVal">${esc(pr.budget)}</span></div>
+          <div class="range-row"><input type="range" id="budgetRange" min="0" max="8000" step="100" value="${esc(Number(pr.budget ?? 0))}" /><span class="range-val" id="budgetVal">${esc(pivoBudgetLabel(pr.budget))}</span></div>
           <div class="hint">${esc(t("set.budget_hint"))}</div>
         </div>
         <div class="field"><label>${esc(t("set.upscaler"))}</label>${seg("upscaler", pr.upscaler, upOpts)}</div>
@@ -2198,10 +2206,10 @@ function renderSettings(): string {
         <div class="row-end"><button class="btn primary glow" id="btnSaveProfile">${esc(t("btn.apply_profile"))}</button></div>
       </div>`;
   const quickDesc: Record<string, string> = {
-    max: "60 fps · 2000 MB · DLSS performance · 4x FG · −2",
-    speed: "60 fps · 2200 MB · DLSS performance · 2x FG · −2",
-    balance: "40 fps · 3000 MB · DLSS quality · 2x FG · −1",
-    quality: "60 fps · 5000 MB · DLSS quality · 2x FG · full",
+    max: "60 fps · Auto VRAM · DLSS performance · 4x FG · −2",
+    speed: "60 fps · Auto VRAM · DLSS performance · 2x FG · −2",
+    balance: "40 fps · Auto VRAM · DLSS quality · 2x FG · −1",
+    quality: "60 fps · Auto VRAM · DLSS quality · 2x FG · full",
     custom: L("Вернуть стандартные значения", "Reset to defaults", "Auf Standardwerte zurücksetzen", "Restablecer valores predeterminados"),
   };
   const quickBtn = (key: string) => `<button class="qbtn" data-q="${key}"><b>${esc(presetDisplayLabel(key))}</b><span>${esc(quickDesc[key] || "")}</span></button>`;
@@ -2289,7 +2297,7 @@ async function saveProfileFlow(silent = false) {
     const copy: Any = { ...profile };
     const rangeEl = $("#budgetRange") as HTMLInputElement | null;
     if (rangeEl) {
-      const r = parseInt(rangeEl.value || String(profile.budget || 4200), 10);
+      const r = parseInt(rangeEl.value || String(profile.budget ?? 0), 10);
       profile.budget = r;
       copy.budget = r;
     }
@@ -2331,7 +2339,7 @@ function bindSettings() {
   range?.addEventListener("input", () => {
     profile.budget = parseInt(range.value, 10);
     const lab = $("#budgetVal");
-    if (lab) lab.textContent = range.value;
+    if (lab) lab.textContent = pivoBudgetLabel(profile.budget);
   });
   $("#resInput")?.addEventListener("input", (e: Event) => { profile.res = (e.target as HTMLInputElement).value.trim(); });
   $("#btnSaveProfile")?.addEventListener("click", () => saveProfileFlow(false));
@@ -3538,7 +3546,7 @@ async function buildPcContext(): Promise<string> {
   } catch { /* ignore */ }
   lines.push(`Игра в: ${gameDir || "нет"}; раннер: ${runtime || "нет"} (${runtimeKind})`);
   if (runners.length) lines.push(`Раннеры: ${runners.map((r: Any) => `${r.name}[${r.kind}]`).join(", ")}`);
-  lines.push(`Настройки: ${profile.profile || "?"} fps=${profile.fps || "?"} budget=${profile.budget || "?"} upscaler=${profile.upscaler || "?"} fg=${profile.fg || "?"}; оверлей=${!!overlayVisible}`);
+  lines.push(`Настройки: ${profile.profile || "?"} fps=${profile.fps || "?"} budget=${pivoBudgetLabel(profile.budget)} upscaler=${profile.upscaler || "?"} fg=${profile.fg || "?"}; оверлей=${!!overlayVisible}`);
   try {
     const v: Any = await invite("vram_candidates");
     const it = (v.items || []).slice(0, 5).map((p: Any) => `${p.name} ${p.mb}MB`).join(", ");

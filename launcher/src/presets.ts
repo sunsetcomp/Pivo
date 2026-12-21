@@ -13,10 +13,13 @@ export interface CorePreset {
   tex: string;
 }
 
+// VRAM budget 0 means Auto (no forced streamBudget). Pivo profiling 2026-12-14
+// showed forced streamBudget (3800) and cardBudget (7200) raised VRAM and
+// lowered GPU utilization; keep streaming automatic unless the user opts in.
 export const V8_DEFAULTS: Any = {
   profile: "s",
   fps: "60",
-  budget: 4200,
+  budget: 0,
   upscaler: "dlss",
   mode: "quality",
   fg: "2x",
@@ -31,10 +34,10 @@ export const PRESET_MATCH_KEYS = ["fps", "budget", "upscaler", "mode", "fg", "te
 export const PRESET_ORDER: PresetKey[] = ["max", "speed", "balance", "quality"];
 
 export const PRESETS: Record<PresetKey, CorePreset> = {
-  max: { fps: "60", budget: 2000, upscaler: "dlss", mode: "performance", fg: "4x", gen: "dlss", reflex: "boost", tex: "2 levels down" },
-  speed: { fps: "60", budget: 2200, upscaler: "dlss", mode: "performance", fg: "2x", gen: "dlss", reflex: "boost", tex: "2 levels down" },
-  balance: { fps: "40", budget: 3000, upscaler: "dlss", mode: "quality", fg: "2x", gen: "dlss", reflex: "boost", tex: "1 level down" },
-  quality: { fps: "60", budget: 5000, upscaler: "dlss", mode: "quality", fg: "2x", gen: "dlss", reflex: "boost", tex: "full" },
+  max: { fps: "60", budget: 0, upscaler: "dlss", mode: "performance", fg: "4x", gen: "dlss", reflex: "boost", tex: "2 levels down" },
+  speed: { fps: "60", budget: 0, upscaler: "dlss", mode: "performance", fg: "2x", gen: "dlss", reflex: "boost", tex: "2 levels down" },
+  balance: { fps: "40", budget: 0, upscaler: "dlss", mode: "quality", fg: "2x", gen: "dlss", reflex: "boost", tex: "1 level down" },
+  quality: { fps: "60", budget: 0, upscaler: "dlss", mode: "quality", fg: "2x", gen: "dlss", reflex: "boost", tex: "full" },
 };
 
 export function matchPreset(pr: Any, keys: readonly string[] = PRESET_MATCH_KEYS): PresetKey | "" {

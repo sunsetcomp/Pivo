@@ -1,5 +1,18 @@
 # Pivo Changelog
 
+## 1.4.0 — 2026-12-21
+
+### Changed
+- **FPS-first defaults from profiling:** VRAM budget now defaults to **Auto** (0) in the launcher, all presets and the Rust profile defaults. Pivo writes `streamBudget` / `--stream-budget` only when a manual 512–16384 MB value is selected and removes the old `stream_budget` key at Auto. Profiling on 2026-12-14 showed forced `streamBudget 3800` and `cardBudget 7200` increased VRAM and lowered GPU utilization versus Auto.
+- **RT and VSync off by default** for new/reset profiles and for older profiles missing those keys; Auto-Optimize already disabled RT.
+- Budget slider, descriptions and What's New now explain Auto VRAM in all four launcher languages.
+- Version **1.4.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` (28 launcher tests) and `cargo clippy -- -D warnings`.
+- `npm run tauri build` rebuilt `pivo-launcher.exe` 1.4.0 with the Pivo icon.
+
 ## 1.3.0 — 2026-12-21
 
 ### Fixed

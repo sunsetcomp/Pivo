@@ -563,7 +563,7 @@ fn save_profile_draft(state: &AppState, v: &Value) -> Value {
 pub fn read_profile_value(state: &AppState, runtime: &str) -> Value {
     let mut p = json!({
         "profile": state.profile_choice(),
-        "fps": "60", "budget": 4200,
+        "fps": "60", "budget": 0,
         "upscaler": "dlss", "mode": "quality", "fg": "2x", "gen": "dlss",
         "reflex": "boost", "tex": "full", "res": "default"
     });
@@ -579,11 +579,16 @@ pub fn read_profile_value(state: &AppState, runtime: &str) -> Value {
             if let Some(budget) = draft["budget"].as_i64() {
                 p["budget"] = json!(budget);
             }
-            if let Some(extra) = draft["extra"].as_object() {
-                p["extra"] = Value::Object(extra.clone());
+            let mut extra = draft["extra"].as_object().cloned().unwrap_or_default();
+            if !extra.contains_key("rt") {
+                extra.insert("rt".to_string(), json!("off"));
             }
+            if !extra.contains_key("vsync") {
+                extra.insert("vsync".to_string(), json!("off"));
+            }
+            p["extra"] = Value::Object(extra);
         } else {
-            p["extra"] = json!({});
+            p["extra"] = json!({"rt": "off", "vsync": "off"});
         }
         return p;
     }
@@ -595,7 +600,9 @@ pub fn read_profile_value(state: &AppState, runtime: &str) -> Value {
     }
     if let Some(v) = util::read_ini(&opts, "stream_budget") {
         if let Ok(n) = v.parse::<i64>() {
-            p["budget"] = json!(n);
+            if (0..=16384).contains(&n) {
+                p["budget"] = json!(n);
+            }
         }
     }
     let mut extra = serde_json::Map::new();
@@ -648,6 +655,12 @@ pub fn read_profile_value(state: &AppState, runtime: &str) -> Value {
             }
         }
     }
+    if !extra.contains_key("rt") {
+        extra.insert("rt".to_string(), json!("off"));
+    }
+    if !extra.contains_key("vsync") {
+        extra.insert("vsync".to_string(), json!("off"));
+    }
     p["extra"] = Value::Object(extra);
     p
 }
@@ -679,8 +692,13 @@ fn apply_vodka_launch_config(runtime: &str, v: &Value) -> bool {
         }
     }
     if let Some(budget) = v["budget"].as_i64() {
-        if (512..=16384).contains(&budget) && launch.get("streamBudget").and_then(|x| x.as_i64()) != Some(budget) {
-            launch.insert("streamBudget".into(), json!(budget));
+        if (512..=16384).contains(&budget) {
+            if launch.get("streamBudget").and_then(|x| x.as_i64()) != Some(budget) {
+                launch.insert("streamBudget".into(), json!(budget));
+                changed = true;
+            }
+        } else if budget <= 0 && launch.contains_key("streamBudget") {
+            launch.remove("streamBudget");
             changed = true;
         }
     }
@@ -714,7 +732,7 @@ fn apply_vodka_launch_config(runtime: &str, v: &Value) -> bool {
 
 pub fn write_profile_impl(state: &AppState, runtime: &str, v: &Value) -> Value {
     let fps = v["fps"].as_str().unwrap_or("60");
-    let budget = v["budget"].as_i64().unwrap_or(4200);
+    let budget = v["budget"].as_i64().unwrap_or(0);
     let profile = v["profile"].as_str().unwrap_or("s");
     if let Ok(mut c) = state.cfg.lock() {
         c.profile = profile.to_string();
@@ -722,7 +740,11 @@ pub fn write_profile_impl(state: &AppState, runtime: &str, v: &Value) -> Value {
     state.save_cfg();
     let opts = Path::new(runtime).join("options.ini");
     util::set_ini(&opts, "frame_rate", fps);
-    util::set_ini(&opts, "stream_budget", &budget.to_string());
+    if (512..=16384).contains(&budget) {
+        util::set_ini(&opts, "stream_budget", &budget.to_string());
+    } else {
+        util::remove_ini(&opts, "stream_budget");
+    }
     let mut settings_path: Option<String> = None;
     if let Some(si) = settings_ini(runtime) {
         settings_path = Some(si.to_string_lossy().to_string());
@@ -1033,7 +1055,7 @@ pub fn pivo_run_args(title: &Path, series_s: bool, budget: i64) -> Vec<String> {
         "--console".to_string(),
         if series_s { "series-s".to_string() } else { "series-x".to_string() },
     ];
-    if budget > 0 {
+    if (512..=16384).contains(&budget) {
         args.push("--stream-budget".to_string());
         args.push(budget.to_string());
     }
@@ -1063,7 +1085,7 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
     }
     let prof = read_profile_value(state, runtime);
     let fps = prof["fps"].as_str().unwrap_or("60").to_string();
-    let budget = prof["budget"].as_i64().unwrap_or(4200);
+    let budget = prof["budget"].as_i64().unwrap_or(0);
     let series_s = prof["profile"].as_str().unwrap_or("s") == "s";
     let overlay_theme = state.cfg.lock().map(|c| c.overlay_theme.clone()).unwrap_or_else(|_| "honey".into());
     let rt = Path::new(runtime);
@@ -1162,7 +1184,11 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
         let opt = rt.join("options.ini");
         if opt.exists() {
             util::set_ini(&opt, "frame_rate", &fps);
-            util::set_ini(&opt, "stream_budget", &budget.to_string());
+            if (512..=16384).contains(&budget) {
+                util::set_ini(&opt, "stream_budget", &budget.to_string());
+            } else {
+                util::remove_ini(&opt, "stream_budget");
+            }
         }
         let mut args: Vec<String> = vec![
             "-NoProfile".into(),
@@ -1204,7 +1230,9 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
     if series_s {
         cmd.arg("--console").arg("series-s");
     }
-    cmd.arg("--stream-budget").arg(budget.to_string());
+    if (512..=16384).contains(&budget) {
+        cmd.arg("--stream-budget").arg(budget.to_string());
+    }
     cmd.arg("--").arg("-skipToIIS");
     if let Some(f) = out_f {
         cmd.stdout(Stdio::from(f));
@@ -1311,7 +1339,7 @@ fn warm_impl(state: &AppState, runtime: &str, game_dir: &str) -> Value {
     }
     let prof = read_profile_value(state, runtime);
     let fps = prof["fps"].as_str().unwrap_or("60").to_string();
-    let budget = prof["budget"].as_i64().unwrap_or(4200);
+    let budget = prof["budget"].as_i64().unwrap_or(0);
     let series_s = prof["profile"].as_str().unwrap_or("s") == "s";
     let overlay_theme = state.cfg.lock().map(|c| c.overlay_theme.clone()).unwrap_or_else(|_| "honey".into());
     let logs = rt.join("logs");
@@ -1324,7 +1352,9 @@ fn warm_impl(state: &AppState, runtime: &str, game_dir: &str) -> Value {
     if series_s {
         cmd.arg("--console").arg("series-s");
     }
-    cmd.arg("--stream-budget").arg(budget.to_string());
+    if (512..=16384).contains(&budget) {
+        cmd.arg("--stream-budget").arg(budget.to_string());
+    }
     if let Ok(f) = fs::File::create(logs.join("play.log")) {
         cmd.stdout(Stdio::from(f));
     }
@@ -1531,11 +1561,12 @@ mod tests {
     }
 
     #[test]
-    fn profile_without_draft_has_empty_extra() {
+    fn profile_without_draft_uses_fps_first_defaults() {
         let (st, dir) = test_state();
         let loaded = read_profile_value(&st, "");
         assert_eq!(loaded["fps"], "60");
-        assert_eq!(loaded["extra"], json!({}));
+        assert_eq!(loaded["budget"], 0);
+        assert_eq!(loaded["extra"], json!({"rt": "off", "vsync": "off"}));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -1581,6 +1612,8 @@ mod tests {
         let s = pivo_run_args(title, true, 0);
         assert_eq!(s[4], "series-s");
         assert!(!s.contains(&"--stream-budget".to_string()));
+        let low = pivo_run_args(title, true, 100);
+        assert!(!low.contains(&"--stream-budget".to_string()));
     }
 
     #[test]

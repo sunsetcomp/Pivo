@@ -131,6 +131,28 @@ pub fn set_ini(path: &Path, key: &str, value: &str) {
     let _ = fs::write(path, lines.join("\r\n") + "\r\n");
 }
 
+pub fn remove_ini(path: &Path, key: &str) {
+    if !path.exists() {
+        return;
+    }
+    let old = read_text(path);
+    let lines: Vec<String> = old
+        .lines()
+        .filter(|l| {
+            let code = l.split([';', '#']).next().unwrap_or("").trim();
+            match code.split_once('=') {
+                Some((k, _)) => !k.trim().eq_ignore_ascii_case(key),
+                None => true,
+            }
+        })
+        .map(|s| s.to_string())
+        .collect();
+    if let Some(p) = path.parent() {
+        let _ = fs::create_dir_all(p);
+    }
+    let _ = fs::write(path, lines.join("\r\n") + "\r\n");
+}
+
 pub fn copy_dir(src: &Path, dst: &Path) -> io::Result<u64> {
     let mut bytes = 0u64;
     fs::create_dir_all(dst)?;
