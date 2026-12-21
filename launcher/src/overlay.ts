@@ -4,7 +4,7 @@ import "./overlay.css";
 type Any = Record<string, any>;
 
 const theme = (() => { try { return localStorage.getItem("pivo.theme") || "vice"; } catch { return "vice"; } })();
-let lang = (() => { try { return localStorage.getItem("pivo.lang") || "ru"; } catch { return "ru"; } })();
+let lang = (() => { try { return localStorage.getItem("pivo.lang") || "en"; } catch { return "en"; } })();
 document.documentElement.dataset.theme = theme;
 document.documentElement.lang = lang;
 
@@ -22,6 +22,9 @@ function applyPalette() {
   } catch { /* ignore */ }
 }
 applyPalette();
+window.addEventListener("storage", (event) => {
+  if (event.key && ["pivo.lang", "pivo.theme", "pivo.palette", "pivo.skin"].includes(event.key)) location.reload();
+});
 
 const TXT: Record<string, Record<string, string>> = {
   ru: {
@@ -160,7 +163,7 @@ function drawGraph() {
   const line = el("ovLine");
   const fill = el("ovFillPath");
   if (!line || !fill) return;
-  const W = 320, H = 82, top = 6, bottom = 76;
+  const W = 320, top = 6, bottom = 76;
   const data = hist.length ? hist : [];
   if (data.length === 0) { line.setAttribute("points", ""); fill.setAttribute("points", ""); return; }
   const pts = data.map((v, i) => {

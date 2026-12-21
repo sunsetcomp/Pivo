@@ -42,7 +42,7 @@
 
 | ⬇️ Pivo Launcher | 🧱 Source code | ✅ Checksums |
 | :---: | :---: | :---: |
-| [![Download Pivo 1.2.0](https://img.shields.io/badge/⬇_Pivo--1.2.0-win64-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![Source 1.2.0](https://img.shields.io/badge/⬇_Source--1.2.0-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![SHA256SUMS](https://img.shields.io/badge/SHA256SUMS-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) |
+| [![Download Pivo 1.3.0](https://img.shields.io/badge/⬇_Pivo--1.3.0-win64-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![Source 1.3.0](https://img.shields.io/badge/⬇_Source--1.3.0-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![SHA256SUMS](https://img.shields.io/badge/SHA256SUMS-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) |
 
 > No game files or prebuilt runtime binaries are bundled. GPL-3.0-or-later.
 
@@ -80,7 +80,7 @@ node scripts/update-stats.mjs
 
 ## 🚀 Quick start
 
-1. Download **`Pivo-1.2.0-win64.zip`** from [Releases](https://github.com/sunsetcomp/Pivo/releases/latest) and unpack it.
+1. Download **`Pivo-1.3.0-win64.zip`** from [Releases](https://github.com/sunsetcomp/Pivo/releases/latest) and unpack it.
 2. Build the Pivo runtime from source (`cargo build --release -p larp` → `pivo.exe`) or use an existing VODKA runtime folder (`vodka.exe`).
 3. Start **Pivo Launcher.exe** — the honey window opens; use **Add Port / Build** to select the runtime folder and the game folder (`game_scarlett_master.exe`).
 4. Pick a profile or press **✨ Auto-optimize**, choose an in-game menu theme, and press **Play**.

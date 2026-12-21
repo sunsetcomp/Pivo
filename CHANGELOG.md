@@ -1,5 +1,21 @@
 # Pivo Changelog
 
+## 1.3.0 — 2026-12-21
+
+### Fixed
+- **Unique users counter:** `register_user` now sends `{ userId }` (Tauri camelCase) instead of `user_id`, so the backend accepts the device ID and updates the shared counter.
+- **Overlay language/theme sync:** the overlay now defaults to English (matching the launcher default) instead of Russian when `pivo.lang` is missing. Changing language, theme, custom palette or skin reloads an open overlay, so it never stays on stale labels/colors.
+
+### Code quality
+- Removed unused imports, dead variables and dead UI helpers from `main.ts` and `overlay.ts`.
+- Enabled `noUnusedLocals` and `noUnusedParameters` in `launcher/tsconfig.json` — TypeScript now rejects dead code in builds and CI.
+- Version **1.3.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` (28 launcher tests) and `cargo clippy -- -D warnings`.
+- `npm run tauri build` rebuilt `pivo-launcher.exe` 1.3.0 with the Pivo icon.
+
 ## 1.2.0 — 2026-12-21
 
 ### Changed

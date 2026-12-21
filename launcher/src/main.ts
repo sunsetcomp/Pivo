@@ -10,20 +10,18 @@ import "./studio.css";
 import "./vodka8.css";
 import "./pivo.css";
 import { PAID_MODELS, DAILY_PAID_LIMIT, MODEL_LABELS, AUTO_ANY_MODELS, resolveAiProvider, paidDailyKey } from "./aiConfig";
-import { PRESETS, PRESET_ORDER, PRESET_MATCH_KEYS, V8_DEFAULTS, matchPreset, presetExtras, presetProfile, type PresetKey } from "./presets";
-import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, runnerPathKey, sameRunnerPath, sleep } from "./helpers";
+import { PRESET_ORDER, PRESET_MATCH_KEYS, V8_DEFAULTS, matchPreset, presetProfile, type PresetKey } from "./presets";
+import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, sameRunnerPath, sleep } from "./helpers";
 
 type Any = Record<string, any>;
 
-const VERSION_FALLBACK = "1.2.0";
+const VERSION_FALLBACK = "1.3.0";
 const URL_DLSS5 = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 const URL_Pivo = "https://github.com/sunsetcomp/Pivo";
 const URL_BUILDWATCH = "https://buildwatch.online/";
 const URL_MODS = "https://gtavimods.org/ru/u/sunsetcomp";
-const OWNER_NICK = "sunset";
 const OWNER_ALIASES = ["sunset", "sunsetcomp"];
 function isOwnerNick(n: string): boolean { return OWNER_ALIASES.includes(String(n || "").toLowerCase()); }
-const UCHAT = { main: "pivo_uchat_main_2026", pres: "pivo_uchat_pres_2026", typ: "pivo_uchat_typ_2026" };
 function L(ru: string, en: string, de: string, es: string): string {
   const l = getLang();
   return l === "en" ? en : l === "de" ? de : l === "es" ? es : ru;
@@ -57,9 +55,6 @@ let chatMsgs: ChatMsg[] = loadChat();
 let chatBusy = false;
 let chatWait = 0;
 let aiProvider = "auto";
-let lastQ = "";
-let lastA = "";
-let lastProvider = "";
 let chatSettingsOpen = false;
 let customPalette: { accent: string; accent2: string; bg: string } = loadPalette();
 
@@ -99,7 +94,6 @@ let uniqueLoading = false;
 let statsLoading = false;
 let teleSummary: Any | null = null;
 let teleLoading = false;
-let teleEvents: Any[] = [];
 let teleError = "";
 let diagData: Any | null = null;
 let extraData: Any | null = null;
@@ -241,9 +235,6 @@ function okLabel(): string {
 }
 
 // ---------- backend calls ----------
-async function call<T = Any>(cmd: string, args?: Any): Promise<T> {
-  return invite<T>(cmd, args);
-}
 async function invite<T = Any>(cmd: string, args?: Any): Promise<T> {
   return invoke<T>(cmd, args);
 }
@@ -1075,7 +1066,6 @@ function profileChangeLabel(key: string): string {
 }
 
 // ---------- navigation & painting ----------
-const LOADED: Record<string, boolean> = {};
 
 async function navigate(p: string, section?: string) {
   page = p;
@@ -1202,7 +1192,7 @@ async function loadStats() {
   const liveUsers = uchatUsers.size;
   const [sRes, uRes]: any[] = await Promise.allSettled([
     invite("stats_cmd"),
-    liveUsers > 0 ? Promise.resolve({ ok: true, count: liveUsers }) : invite("register_user", { user_id: deviceId() }),
+    liveUsers > 0 ? Promise.resolve({ ok: true, count: liveUsers }) : invite("register_user", { userId: deviceId() }),
   ]);
   statsData = sRes && sRes.status === "fulfilled" ? sRes.value : { ok: false, code: 0, error: String(sRes && sRes.reason) };
   const reg = uRes && uRes.status === "fulfilled" ? uRes.value : null;
@@ -1214,7 +1204,6 @@ async function loadStats() {
   uniqueLoading = false;
 }
 
-let paintTimer: number | null = null;
 function paint(animate = true) {
   const view = $("#view");
   if (!view) return;
@@ -1272,22 +1261,6 @@ function portAvatar(r: Any): string {
   if (hay.includes("cnf")) return "/media/ports/cnf.svg";
   if (hay.includes("larp")) return "/media/ports/larpcity.svg";
   return "/media/ports/generic.svg";
-}
-
-function runnerCard(r: Any): string {
-  const active = sameRunnerPath(r.path, runtime);
-  const kind = r.kind || "larp";
-  const info = portInfo(r);
-  return `<button class="runner-card ${info.cls} ${active ? "active" : ""}" data-path="${esc(r.path)}">
-    <img class="rc-avatar" src="${esc(portAvatar(r))}" alt="" draggable="false" />
-    <span class="rc-info">
-      <span class="rc-top">
-        <span class="rc-name">${esc(info.title)}</span>
-        ${active ? `<span class="rc-badge">${esc(t("active_badge"))}</span>` : ""}
-      </span>
-      <span class="rc-kind">${esc(runnerKindLabel(kind))}</span>
-    </span>
-  </button>`;
 }
 
 type AmRunner = { id: string; path: string; name: string; sub: string; gpu: string; installed: boolean; family: string; desc: string; kind: string };
@@ -1423,7 +1396,6 @@ function bindAmericasHome() {
 
 function renderPlayAmericas(): string {
   const entries = amRunnerList(amFamily);
-  const real = dedupRunners(runners.filter((r) => r && r.kind !== "none"));
   let sel = entries.find((r) => r.id === amRunnerSel);
   if (!sel) sel = entries.find((r) => r.installed && sameRunnerPath(r.path, runtime));
   if (!sel) sel = entries.find((r) => r.installed);
@@ -3150,7 +3122,7 @@ function bindTweaks() {
 // ---------- TELEMETRY (продуктовая статистика) ----------
 function teleNum(n: any): string { const v = Number(n || 0); try { return v.toLocaleString(getLang()); } catch { return String(v); } }
 
-function teleBar(rows: { k: string; n: number }[], iKey: string): string {
+function teleBar(rows: { k: string; n: number }[]): string {
   if (!rows || !rows.length) return `<div class="hint">${esc(L("Пока нет данных — появятся по мере запусков.", "No data yet — it appears as users run the launcher.", "Noch keine Daten — sie erscheinen mit den Starts.", "Aún no hay datos — aparecen con los inicios."))}</div>`;
   const top = rows.slice(0, 8);
   const max = Math.max(1, ...top.map((r) => r.n));
@@ -3204,10 +3176,10 @@ function renderTelemetryCard(): string {
       <div class="tele-panel"><div class="tele-title">${esc(L("Активные устройства по дням", "Active devices per day", "Aktive Geräte pro Tag", "Dispositivos activos por día"))}</div><div class="tele-days">${dayBars || `<div class="hint">—</div>`}</div></div>
       <div class="tele-panel"><div class="tele-title">${esc(L("Heartbeat по часам (последние 24 ч)", "Hourly heartbeats (last 24 h)", "Heartbeats pro Stunde (24 h)", "Heartbeats por hora (24 h)"))}</div>${spark}
         <div class="tele-broker">${esc("MQTT")}: <b class="${T.broker && T.broker.connected ? "ok" : "bad"}">${T.broker && T.broker.connected ? L("подключён", "connected", "verbunden", "conectado") : L("офлайн", "offline", "offline", "sin conexión")}</b> · ${esc(L("отправлено", "sent", "gesendet", "enviados"))}: ${esc(teleNum(T.broker && T.broker.sent))}</div></div>
-      <div class="tele-panel"><div class="tele-title">${esc(L("Версии", "Versions", "Versionen", "Versiones"))}</div>${teleBar(T.versions || [], "v")}</div>
-      <div class="tele-panel"><div class="tele-title">${esc(L("Платформы", "Platforms", "Plattformen", "Plataformas"))}</div>${teleBar(T.platforms || [], "o")}</div>
-      <div class="tele-panel"><div class="tele-title">${esc(L("События", "Events", "Ereignisse", "Eventos"))}</div>${teleBar((T.events || []).slice(0, 12), "e")}</div>
-      <div class="tele-panel"><div class="tele-title">${esc(L("Раннеры (запуски)", "Runners (launches)", "Runner (Starts)", "Runners (inicios)"))}</div>${teleBar(T.runners || [], "r")}</div>
+      <div class="tele-panel"><div class="tele-title">${esc(L("Версии", "Versions", "Versionen", "Versiones"))}</div>${teleBar(T.versions || [])}</div>
+      <div class="tele-panel"><div class="tele-title">${esc(L("Платформы", "Platforms", "Plattformen", "Plataformas"))}</div>${teleBar(T.platforms || [])}</div>
+      <div class="tele-panel"><div class="tele-title">${esc(L("События", "Events", "Ereignisse", "Eventos"))}</div>${teleBar((T.events || []).slice(0, 12))}</div>
+      <div class="tele-panel"><div class="tele-title">${esc(L("Раннеры (запуски)", "Runners (launches)", "Runner (Starts)", "Runners (inicios)"))}</div>${teleBar(T.runners || [])}</div>
     </div>
     <div class="hint">${esc(L("Собирается только случайный equipment-tag и агрегаты (версия, ОС, раннер, события). Отправку можно выключить в Настройках → Телеметрия.", "Only a random equipment tag and aggregates are collected (version, OS, runner, events). You can disable sending in Settings → Telemetry.", "Erfasst werden nur ein zufälliges Geräte-Tag und Aggregate (Version, OS, Runner, Ereignisse). Abschalten unter Einstellungen → Telemetrie.", "Solo se recogen un tag aleatorio del equipo y agregados (versión, SO, runner, eventos). Se puede desactivar en Ajustes → Telemetría."))}</div>
   </div>`;
@@ -3734,9 +3706,6 @@ async function sendChat(rawText: string) {
     reply = offlineDiagnostics(String(e));
   }
   chatBusy = false;
-  lastQ = q;
-  lastA = reply;
-  lastProvider = providerNote || modelNote;
   chatMsgs.push({ role: "assistant", text: reply, time: Date.now(), reactions: {}, model: modelNote || undefined, provider: providerNote || undefined });
   if (chatMsgs.length > 80) chatMsgs = chatMsgs.slice(-80);
   saveChat();
@@ -4058,10 +4027,6 @@ function ucBannedBy(uid: string, nick: string): any | null {
 function ucIsBanned(uid: string, nick: string): boolean { return !!ucBannedBy(uid, nick); }
 function ucId(): string { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 function ucParse(txt: string, fb: Any): Any { try { const j = JSON.parse(txt || ""); return j && typeof j === "object" ? j : fb; } catch { return fb; } }
-function uchatNorm(): void {
-  const d = uchatData || {};
-  uchatData = { closed: !!d.closed, ann: typeof d.ann === "string" ? d.ann : "", banned: Array.isArray(d.banned) ? d.banned : [], msgs: Array.isArray(d.msgs) ? d.msgs : [] };
-}
 function uchatLoadCache(): void {
   try {
     const s = localStorage.getItem("pivo.uchat.cache");
