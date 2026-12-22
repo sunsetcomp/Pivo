@@ -142,13 +142,118 @@ function showError(error) {
   if (updated) updated.textContent = "unavailable";
 }
 
+// Live numbers straight from the public GitHub API, so the page stays fresh even
+// when the scheduled stats workflow is delayed. Falls back to stats.json when the
+// API is unreachable or rate-limited (60 requests an hour per visitor IP).
+const GH_API = "https://api.github.com/repos/sunsetcomp/Pivo";
+let liveData = null;
+let liveAt = 0;
+let liveBlockedUntil = 0;
+
+function classifyAsset(name) {
+  const n = String(name || "").toLowerCase();
+  if (/source.*\.zip$/.test(n) || /^pivo[-_]source/.test(n)) return "source";
+  if (/win64.*\.zip$/.test(n) || /launcher.*\.zip$/.test(n) || /installer.*\.zip$/.test(n)) return "installer";
+  if (/\.zip$/.test(n)) return "package";
+  if (/\.(png|jpe?g|webp|gif)$/.test(n)) return "image";
+  if (/sha256|checksum/.test(n)) return "checksum";
+  return "other";
+}
+
+function mapRelease(r) {
+  const assets = (r.assets || []).map((a) => {
+    const kind = classifyAsset(a.name);
+    return {
+      name: a.name,
+      kind,
+      downloads: a.download_count || 0,
+      sizeMb: Math.round(((a.size || 0) / 1048576) * 10) / 10,
+      downloadUrl: a.browser_download_url,
+    };
+  });
+  const packageAssets = assets.filter((a) => ["installer", "source", "package"].includes(a.kind));
+  const installerDownloads = assets.filter((a) => a.kind === "installer").reduce((s, a) => s + a.downloads, 0);
+  const sourceDownloads = assets.filter((a) => a.kind === "source").reduce((s, a) => s + a.downloads, 0);
+  const packageDownloads = packageAssets.reduce((s, a) => s + a.downloads, 0);
+  const assetDownloads = assets.reduce((s, a) => s + a.downloads, 0);
+  return {
+    tag: r.tag_name,
+    name: r.name || r.tag_name,
+    url: r.html_url,
+    publishedAt: r.published_at || r.created_at,
+    prerelease: !!r.prerelease,
+    downloads: assetDownloads,
+    packageDownloads,
+    installerDownloads,
+    sourceDownloads,
+    assetsCount: assets.length,
+    packageAssetsCount: packageAssets.length,
+    assets,
+  };
+}
+
+async function loadLive(base) {
+  if (Date.now() < liveBlockedUntil) return null;
+  try {
+    const headers = { Accept: "application/vnd.github+json" };
+    const [repoRes, relRes] = await Promise.all([
+      fetch(GH_API, { headers }),
+      fetch(`${GH_API}/releases?per_page=100`, { headers }),
+    ]);
+    if (repoRes.status === 403 || relRes.status === 403) {
+      liveBlockedUntil = Date.now() + 10 * 60 * 1000;
+      return null;
+    }
+    if (!repoRes.ok || !relRes.ok) return null;
+    const repo = await repoRes.json();
+    const rels = await relRes.json();
+    if (!Array.isArray(rels)) return null;
+    const mapped = rels
+      .filter((r) => !r.draft)
+      .sort((a, b) => new Date(b.published_at || b.created_at) - new Date(a.published_at || a.created_at))
+      .map(mapRelease);
+    const latest = mapped[0] || null;
+    const prevRepo = (base && base.repo) || {};
+    return Object.assign({}, base, {
+      generatedAt: new Date().toISOString(),
+      live: true,
+      repo: Object.assign({}, prevRepo, {
+        stars: repo.stargazers_count || 0,
+        forks: repo.forks_count || 0,
+        watchers: repo.subscribers_count ?? repo.watchers_count ?? 0,
+        openIssues: repo.open_issues_count || 0,
+        defaultBranch: repo.default_branch,
+        license: repo.license?.spdx_id || repo.license?.name || prevRepo.license || null,
+        createdAt: repo.created_at,
+        pushedAt: repo.pushed_at,
+      }),
+      releaseCount: mapped.length,
+      latestRelease: latest,
+      totalDownloads: mapped.reduce((s, r) => s + r.downloads, 0),
+      packageDownloads: mapped.reduce((s, r) => s + r.packageDownloads, 0),
+      installerDownloads: mapped.reduce((s, r) => s + r.installerDownloads, 0),
+      sourceDownloads: mapped.reduce((s, r) => s + r.sourceDownloads, 0),
+      releases: mapped.slice(0, 30),
+    });
+  } catch {
+    return null;
+  }
+}
+
 async function load() {
+  let base = null;
   try {
     const res = await fetch(`./stats.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`stats.json HTTP ${res.status}`);
-    render(await res.json());
+    base = await res.json();
+    render(liveData || base);
   } catch (error) {
-    showError(error);
+    if (!liveData) showError(error);
+  }
+  if (base && Date.now() - liveAt > 4 * 60 * 1000) {
+    liveAt = Date.now();
+    const live = await loadLive(base);
+    if (live) { liveData = live; render(live); }
   }
 }
 
