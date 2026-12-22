@@ -2,7 +2,7 @@ name: Update Pivo stats and badges
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "*/30 * * * *"
   release:
     types: [published, edited, deleted, released]
   workflow_dispatch:
