@@ -143,12 +143,39 @@ function showError(error) {
 }
 
 // Live numbers straight from the public GitHub API, so the page stays fresh even
-// when the scheduled stats workflow is delayed. Falls back to stats.json when the
-// API is unreachable or rate-limited (60 requests an hour per visitor IP).
+// when the scheduled stats workflow is delayed. The unauthenticated API allows only
+// 60 requests an hour per IP, so this page throttles hard: live results are cached
+// in localStorage (shared by every open tab), refreshed at most every 10 minutes,
+// hidden tabs never poll, and a 403 pauses requests until GitHub's reset time.
+// Falls back to stats.json when the API is unreachable or rate-limited.
 const GH_API = "https://api.github.com/repos/sunsetcomp/Pivo";
+const LIVE_CACHE_KEY = "pivo.live.v1";
+const LIVE_BLOCK_KEY = "pivo.live.blockedUntil";
+const LIVE_TRY_KEY = "pivo.live.lastTry";
+const LIVE_TTL_MS = 10 * 60 * 1000;
+const LIVE_RETRY_MS = 15 * 60 * 1000;
+
 let liveData = null;
 let liveAt = 0;
-let liveBlockedUntil = 0;
+
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* private mode / quota */ }
+}
+
+function readLiveCache() {
+  try {
+    const cached = JSON.parse(storageGet(LIVE_CACHE_KEY) || "null");
+    if (!cached || !cached.data || !cached.at) return null;
+    if (Date.now() - cached.at > LIVE_TTL_MS * 6) return null;
+    return cached;
+  } catch {
+    return null;
+  }
+}
 
 function classifyAsset(name) {
   const n = String(name || "").toLowerCase();
@@ -193,7 +220,6 @@ function mapRelease(r) {
 }
 
 async function loadLive(base) {
-  if (Date.now() < liveBlockedUntil) return null;
   try {
     const headers = { Accept: "application/vnd.github+json" };
     const [repoRes, relRes] = await Promise.all([
@@ -201,7 +227,12 @@ async function loadLive(base) {
       fetch(`${GH_API}/releases?per_page=100`, { headers }),
     ]);
     if (repoRes.status === 403 || relRes.status === 403) {
-      liveBlockedUntil = Date.now() + 10 * 60 * 1000;
+      const limited = repoRes.status === 403 ? repoRes : relRes;
+      const resetMs = Number(limited.headers.get("x-ratelimit-reset") || 0) * 1000;
+      const until = Number.isFinite(resetMs) && resetMs > Date.now()
+        ? resetMs + 5000
+        : Date.now() + LIVE_RETRY_MS;
+      storageSet(LIVE_BLOCK_KEY, String(until));
       return null;
     }
     if (!repoRes.ok || !relRes.ok) return null;
@@ -240,22 +271,48 @@ async function loadLive(base) {
   }
 }
 
+async function refreshLive(base) {
+  const baseAt = base && base.generatedAt ? Date.parse(base.generatedAt) || 0 : 0;
+  const cached = readLiveCache();
+  if (cached) {
+    if (cached.at > baseAt) {
+      liveData = cached.data;
+      liveAt = cached.at;
+      render(liveData);
+    }
+    if (Date.now() - cached.at < LIVE_TTL_MS) return;
+  }
+  if (Date.now() < Number(storageGet(LIVE_BLOCK_KEY) || 0)) return;
+  if (document.visibilityState === "hidden") return;
+  // All tabs share one request window, so a burst of open Pivo tabs cannot
+  // exhaust the 60-requests-per-hour anonymous GitHub API quota.
+  if (Date.now() - Number(storageGet(LIVE_TRY_KEY) || 0) < 60 * 1000) return;
+  storageSet(LIVE_TRY_KEY, String(Date.now()));
+  const live = await loadLive(base);
+  if (live) {
+    liveData = live;
+    liveAt = Date.now();
+    storageSet(LIVE_CACHE_KEY, JSON.stringify({ at: liveAt, data: live }));
+    render(live);
+  }
+}
+
 async function load() {
   let base = null;
   try {
     const res = await fetch(`./stats.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`stats.json HTTP ${res.status}`);
     base = await res.json();
-    render(liveData || base);
+    const baseAt = base && base.generatedAt ? Date.parse(base.generatedAt) || 0 : 0;
+    render(liveData && liveAt >= baseAt ? liveData : base);
   } catch (error) {
     if (!liveData) showError(error);
   }
-  if (base && Date.now() - liveAt > 4 * 60 * 1000) {
-    liveAt = Date.now();
-    const live = await loadLive(base);
-    if (live) { liveData = live; render(live); }
-  }
+  if (base) await refreshLive(base);
 }
 
 load();
 setInterval(load, 60000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") load();
+});

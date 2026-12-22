@@ -150,7 +150,15 @@ const stats = {
 
 const dir = new URL("../site/", import.meta.url);
 await mkdir(dir, { recursive: true });
-await writeFile(new URL("stats.json", dir), JSON.stringify(stats, null, 2) + "\n");
+const statsUrl = new URL("stats.json", dir);
+// Keep the previous timestamp when nothing but generatedAt changed, so a frequent
+// schedule does not commit a new stats.json on every run for zero new numbers.
+try {
+  const previous = JSON.parse(await readFile(statsUrl, "utf8"));
+  const withoutTime = (doc) => JSON.stringify({ ...doc, generatedAt: "" });
+  if (withoutTime(previous) === withoutTime(stats)) stats.generatedAt = previous.generatedAt;
+} catch { /* first run or corrupt file */ }
+await writeFile(statsUrl, JSON.stringify(stats, null, 2) + "\n");
 
 // Auto-updating shields.io endpoint badges (served from GitHub Pages).
 const badge = (label, message) => JSON.stringify({
