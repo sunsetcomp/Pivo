@@ -1,5 +1,11 @@
 # Pivo Changelog
 
+## 1.7.6 — 2026-12-24
+
+### Fixed
+- **Game crashed on launch (`GAME CLOSED`, `0x887E0003`):** `pivo.exe` uses the Direct3D 12 Agility SDK (exported `D3D12SDKVersion = 620`, `D3D12SDKPath = .\D3D12\`), so it needs `D3D12\D3D12Core.dll` next to it. The 1.7.3–1.7.5 win64 archives did not ship the runtime libraries (`D3D12\`, `dlss\`, `streamline\`, `xess\`, `mfg\`, `fsr\`, `SDL3.dll`), so a fresh install or auto-update crashed immediately with `The D3D12 SDK version configuration of the host exe is invalid. (0x887E0003)`. The win64 archive now includes the verified runtime set (Agility SDK 1.620.2, DLSS 310.9.16 with Ray Reconstruction, DLSS INT8, Streamline 2.14.16, Universal MFG-Unlocker 1.7.3, AMD FidelityFX SDK 2.4.0, Intel XeSS SDK 3.0.2, SDL3 3.4.20).
+- **Launcher error message:** `find_last_error` now also reads `logs/play.log.err` (the runtime prints `Error: ...` there), so the launcher shows the real reason instead of a bare `GAME CLOSED`.
+
 ## 1.7.5 — 2026-12-24
 
 ### Fixed

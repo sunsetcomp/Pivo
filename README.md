@@ -48,16 +48,16 @@
 
 | ⬇️ Pivo Launcher | 🧱 Source code | ✅ Checksums |
 | :---: | :---: | :---: |
-| [![Download Pivo 1.7.5](https://img.shields.io/badge/⬇_Pivo--1.7.5-win64-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![Source 1.7.5](https://img.shields.io/badge/⬇_Source--1.7.5-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![SHA256SUMS](https://img.shields.io/badge/SHA256SUMS-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) |
+| [![Download Pivo 1.7.6](https://img.shields.io/badge/⬇_Pivo--1.7.6-win64-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![Source 1.7.6](https://img.shields.io/badge/⬇_Source--1.7.6-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![SHA256SUMS](https://img.shields.io/badge/SHA256SUMS-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) |
 
 > No game files or prebuilt runtime binaries are bundled. GPL-3.0-or-later.
 
 ---
 
-## What's new in 1.7.5
+## What's new in 1.7.6
 
-- **In-game version fixed:** F9 header pill and F10 footer now show Pivo **1.7.5** instead of VODKA **0.8.1** (`apps/larp` package version aligned with Pivo; `pivo --version` and startup log report 1.7.5 too).
-- New Pivo in-game interface (F9 overlay, F10 settings, notices) from 1.7.4 stays in place.
+- **Fixed crash on launch (`GAME CLOSED` / `0x887E0003`):** the win64 archive now ships the full verified runtime set next to `pivo.exe` — `D3D12\D3D12Core.dll` (Agility SDK 1.620.2, required by the D3D12 loader), `dlss\` (DLSS 310.9.16 + Ray Reconstruction), `dlss-int8\`, `streamline\`, `mfg\`, `fsr\`, `xess\`, `SDL3.dll`.
+- The launcher now also reads `logs/play.log.err` so the real error line is shown when the game exits.
 
 ---
 
@@ -93,7 +93,7 @@ node scripts/update-stats.mjs
 
 ## 🚀 Quick start
 
-1. Download **`Pivo-1.7.5-win64.zip`** from [Releases](https://github.com/sunsetcomp/Pivo/releases/latest) and unpack it.
+1. Download **`Pivo-1.7.6-win64.zip`** from [Releases](https://github.com/sunsetcomp/Pivo/releases/latest) and unpack it.
 2. Build the Pivo runtime from source (`cargo build --release -p larp` → `pivo.exe`) or use an existing VODKA runtime folder (`vodka.exe`).
 3. Start **Pivo Launcher.exe** — the honey window opens; use **Add Port / Build** to select the runtime folder and the game folder (`game_scarlett_master.exe`).
 4. Pick a profile or press **✨ Auto-optimize**, choose an in-game menu theme, and press **Play**.

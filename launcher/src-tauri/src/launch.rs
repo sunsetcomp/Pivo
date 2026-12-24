@@ -1013,12 +1013,14 @@ pub fn read_play_log(runtime: &str) -> String {
 }
 
 fn find_last_error(runtime: &str) -> Option<String> {
-    let p = play_log_path(runtime);
-    let t = util::read_text(Path::new(&p));
-    for line in t.lines().rev().take(200) {
-        let l = line.trim();
-        if l.starts_with("Error") || l.starts_with("Caused by") {
-            return Some(l.to_string());
+    let err_log = Path::new(runtime).join("logs").join("play.log.err");
+    for path in [PathBuf::from(play_log_path(runtime)), err_log] {
+        let t = util::read_text(&path);
+        for line in t.lines().rev().take(200) {
+            let l = line.trim();
+            if l.starts_with("Error") || l.starts_with("Caused by") {
+                return Some(l.to_string());
+            }
         }
     }
     None
