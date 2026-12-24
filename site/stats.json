@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T19:08:05.084Z",
+  "generatedAt": "2026-12-24T19:08:26.357Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-24T19:07:47Z"
+    "pushedAt": "2026-12-24T19:08:07Z"
   },
   "releaseCount": 14,
   "latestRelease": {
@@ -24,15 +24,36 @@
     "packageDownloads": 0,
     "installerDownloads": 0,
     "sourceDownloads": 0,
-    "assetsCount": 1,
-    "packageAssetsCount": 1,
+    "assetsCount": 4,
+    "packageAssetsCount": 2,
     "assets": [
+      {
+        "name": "banner.png",
+        "kind": "image",
+        "downloads": 0,
+        "sizeMb": 0.5,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.4/banner.png"
+      },
       {
         "name": "Pivo-1.7.4-win64.zip",
         "kind": "installer",
         "downloads": 0,
         "sizeMb": 21.8,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.4/Pivo-1.7.4-win64.zip"
+      },
+      {
+        "name": "Pivo-Source-1.7.4.zip",
+        "kind": "source",
+        "downloads": 0,
+        "sizeMb": 22.8,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.4/Pivo-Source-1.7.4.zip"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "kind": "checksum",
+        "downloads": 0,
+        "sizeMb": 0,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.4/SHA256SUMS.txt"
       }
     ]
   },
@@ -51,15 +72,36 @@
       "packageDownloads": 0,
       "installerDownloads": 0,
       "sourceDownloads": 0,
-      "assetsCount": 1,
-      "packageAssetsCount": 1,
+      "assetsCount": 4,
+      "packageAssetsCount": 2,
       "assets": [
+        {
+          "name": "banner.png",
+          "kind": "image",
+          "downloads": 0,
+          "sizeMb": 0.5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.4/banner.png"
+        },
         {
           "name": "Pivo-1.7.4-win64.zip",
           "kind": "installer",
           "downloads": 0,
           "sizeMb": 21.8,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.4/Pivo-1.7.4-win64.zip"
+        },
+        {
+          "name": "Pivo-Source-1.7.4.zip",
+          "kind": "source",
+          "downloads": 0,
+          "sizeMb": 22.8,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.4/Pivo-Source-1.7.4.zip"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "kind": "checksum",
+          "downloads": 0,
+          "sizeMb": 0,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.4/SHA256SUMS.txt"
         }
       ]
     },
@@ -206,20 +248,6 @@
       "packageAssetsCount": 2,
       "assets": [
         {
-          "name": "Pivo-1.7.0-win64.zip",
-          "kind": "installer",
-          "downloads": 38,
-          "sizeMb": 5.7,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.0/Pivo-1.7.0-win64.zip"
-        },
-        {
-          "name": "SHA256SUMS.txt",
-          "kind": "checksum",
-          "downloads": 11,
-          "sizeMb": 0,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.0/SHA256SUMS.txt"
-        },
-        {
           "name": "banner.png",
           "kind": "image",
           "downloads": 6,
@@ -227,11 +255,25 @@
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.0/banner.png"
         },
         {
+          "name": "Pivo-1.7.0-win64.zip",
+          "kind": "installer",
+          "downloads": 38,
+          "sizeMb": 5.7,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.0/Pivo-1.7.0-win64.zip"
+        },
+        {
           "name": "Pivo-Source-1.7.0.zip",
           "kind": "source",
           "downloads": 17,
           "sizeMb": 22.8,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.0/Pivo-Source-1.7.0.zip"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "kind": "checksum",
+          "downloads": 11,
+          "sizeMb": 0,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.0/SHA256SUMS.txt"
         }
       ]
     },
@@ -248,6 +290,13 @@
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
+        {
+          "name": "banner.png",
+          "kind": "image",
+          "downloads": 6,
+          "sizeMb": 0.5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/banner.png"
+        },
         {
           "name": "Pivo-1.6.0-win64.zip",
           "kind": "installer",
@@ -268,13 +317,6 @@
           "downloads": 6,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/SHA256SUMS.txt"
-        },
-        {
-          "name": "banner.png",
-          "kind": "image",
-          "downloads": 6,
-          "sizeMb": 0.5,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.6.0/banner.png"
         }
       ]
     },
@@ -291,6 +333,13 @@
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
+        {
+          "name": "banner.png",
+          "kind": "image",
+          "downloads": 119,
+          "sizeMb": 0.5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.5.0/banner.png"
+        },
         {
           "name": "Pivo-1.5.0-win64.zip",
           "kind": "installer",
@@ -311,13 +360,6 @@
           "downloads": 4,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.5.0/SHA256SUMS.txt"
-        },
-        {
-          "name": "banner.png",
-          "kind": "image",
-          "downloads": 119,
-          "sizeMb": 0.5,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.5.0/banner.png"
         }
       ]
     },
@@ -334,6 +376,13 @@
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
+        {
+          "name": "banner.png",
+          "kind": "image",
+          "downloads": 122,
+          "sizeMb": 0.5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.4.0/banner.png"
+        },
         {
           "name": "Pivo-1.4.0-win64.zip",
           "kind": "installer",
@@ -354,13 +403,6 @@
           "downloads": 7,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.4.0/SHA256SUMS.txt"
-        },
-        {
-          "name": "banner.png",
-          "kind": "image",
-          "downloads": 122,
-          "sizeMb": 0.5,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.4.0/banner.png"
         }
       ]
     },
@@ -378,13 +420,6 @@
       "packageAssetsCount": 2,
       "assets": [
         {
-          "name": "Pivo-Source-1.3.0.zip",
-          "kind": "source",
-          "downloads": 4,
-          "sizeMb": 21.7,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.3.0/Pivo-Source-1.3.0.zip"
-        },
-        {
           "name": "banner.png",
           "kind": "image",
           "downloads": 136,
@@ -397,6 +432,13 @@
           "downloads": 4,
           "sizeMb": 5.7,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.3.0/Pivo-1.3.0-win64.zip"
+        },
+        {
+          "name": "Pivo-Source-1.3.0.zip",
+          "kind": "source",
+          "downloads": 4,
+          "sizeMb": 21.7,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.3.0/Pivo-Source-1.3.0.zip"
         },
         {
           "name": "SHA256SUMS.txt",
@@ -421,6 +463,13 @@
       "packageAssetsCount": 2,
       "assets": [
         {
+          "name": "banner.png",
+          "kind": "image",
+          "downloads": 123,
+          "sizeMb": 0.2,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.2.0/banner.png"
+        },
+        {
           "name": "Pivo-1.2.0-win64.zip",
           "kind": "installer",
           "downloads": 5,
@@ -440,13 +489,6 @@
           "downloads": 7,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.2.0/SHA256SUMS.txt"
-        },
-        {
-          "name": "banner.png",
-          "kind": "image",
-          "downloads": 123,
-          "sizeMb": 0.2,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.2.0/banner.png"
         }
       ]
     },
@@ -463,6 +505,13 @@
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
+        {
+          "name": "banner.png",
+          "kind": "image",
+          "downloads": 145,
+          "sizeMb": 0.4,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/banner.png"
+        },
         {
           "name": "Pivo-1.1.2-win64.zip",
           "kind": "installer",
@@ -483,13 +532,6 @@
           "downloads": 8,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/SHA256SUMS.txt"
-        },
-        {
-          "name": "banner.png",
-          "kind": "image",
-          "downloads": 145,
-          "sizeMb": 0.4,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.2/banner.png"
         }
       ]
     },
@@ -506,6 +548,13 @@
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
+        {
+          "name": "banner.png",
+          "kind": "image",
+          "downloads": 136,
+          "sizeMb": 0.4,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.0/banner.png"
+        },
         {
           "name": "Pivo-1.1.0-win64.zip",
           "kind": "installer",
@@ -526,13 +575,6 @@
           "downloads": 4,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.0/SHA256SUMS.txt"
-        },
-        {
-          "name": "banner.png",
-          "kind": "image",
-          "downloads": 136,
-          "sizeMb": 0.4,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.1.0/banner.png"
         }
       ]
     },
@@ -549,6 +591,13 @@
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
+        {
+          "name": "banner.png",
+          "kind": "image",
+          "downloads": 135,
+          "sizeMb": 0.4,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.1/banner.png"
+        },
         {
           "name": "Pivo-1.0.1-win64.zip",
           "kind": "installer",
@@ -569,13 +618,6 @@
           "downloads": 5,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.1/SHA256SUMS.txt"
-        },
-        {
-          "name": "banner.png",
-          "kind": "image",
-          "downloads": 135,
-          "sizeMb": 0.4,
-          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.0.1/banner.png"
         }
       ]
     },
