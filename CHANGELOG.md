@@ -1,5 +1,12 @@
 # Pivo Changelog
 
+## 1.7.1 — 2026-12-24
+
+### Changed
+- **Launcher branding:** a `by sunsetcomp` badge sits right under the Pivo logo in the sidebar (`pv-by`, black text on a honey pill).
+- **Build tooling:** `scripts/build-release.ps1` now packages the Pivo names (`pivo.exe`, `pivo-launcher.exe`, `Pivo-<version>-win64.zip`).
+- Version bump to **1.7.1** across `package.json`, `Cargo.toml`, `Cargo.lock` and `tauri.conf.json`.
+
 ## 1.7.0 — 2026-12-21
 
 ### Changed
