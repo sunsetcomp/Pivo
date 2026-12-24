@@ -340,24 +340,29 @@ if ($SkipBuild) {
     # Probe from the same folder and with the same non-interactive environment
     # as install/build. A pnpm shim on PATH can itself be backed by Corepack.
     $uiEnv = @{ COREPACK_ENABLE_AUTO_PIN = '0'; COREPACK_ENABLE_DOWNLOAD_PROMPT = '0'; CI = 'true' }
-    $pnpm = $null
-    foreach ($name in 'pnpm', 'corepack') {
-        $runner = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $runner) { continue }
-        $pnpmArgs = @(if ($name -eq 'corepack') { 'pnpm' })
-        try {
-            Invoke-Build $launcherDir $uiEnv { & $runner.Source @pnpmArgs --version } | Out-Null
-            $pnpm = $runner.Source
-            break
-        } catch {
-            Write-Verbose "Failed to probe pnpm via '$($runner.Source)': $_"
+    if (Test-Path (Join-Path $launcherDir 'pnpm-lock.yaml')) {
+        $pnpm = $null
+        foreach ($name in 'pnpm', 'corepack') {
+            $runner = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $runner) { continue }
+            $pnpmArgs = @(if ($name -eq 'corepack') { 'pnpm' })
+            try {
+                Invoke-Build $launcherDir $uiEnv { & $runner.Source @pnpmArgs --version } | Out-Null
+                $pnpm = $runner.Source
+                break
+            } catch {
+                Write-Verbose "Failed to probe pnpm via '$($runner.Source)': $_"
+            }
         }
+        if (-not $pnpm) { throw 'Cannot run pnpm non-interactively. Install pnpm or enable Corepack.' }
+        Invoke-Build $launcherDir $uiEnv { & $pnpm @pnpmArgs install --frozen-lockfile }
+        Invoke-Build $launcherDir $uiEnv { & $pnpm @pnpmArgs run build }
+    } else {
+        $npm = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $npm) { throw 'Cannot run npm. Install Node.js with npm.' }
+        Invoke-Build $launcherDir $uiEnv { & $npm.Source install --no-audit --no-fund }
+        Invoke-Build $launcherDir $uiEnv { & $npm.Source run build }
     }
-    if (-not $pnpm) { throw 'Cannot run pnpm non-interactively. Install pnpm or enable Corepack.' }
-
-    # Fail on dependency or UI errors before spending minutes linking the runtime.
-    Invoke-Build $launcherDir $uiEnv { & $pnpm @pnpmArgs install --frozen-lockfile }
-    Invoke-Build $launcherDir $uiEnv { & $pnpm @pnpmArgs run build }
 
     # pivo.exe: fat LTO and one codegen unit, as the published builds are.
     $selector = @(if ($Toolchain) { "+$Toolchain" })
