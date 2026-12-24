@@ -1,5 +1,10 @@
 # Pivo Changelog
 
+## 1.7.3 — 2026-12-24
+
+### Fixed
+- **Launcher showed version 1.7.0 and kept offering an update:** `APP_VERSION` (`launcher/src-tauri/src/state.rs`) and `VERSION_FALLBACK` (`launcher/src/main.ts`) were still `1.7.0` after the 1.7.1/1.7.2 bumps, so the UI displayed 1.7.0 and `check_update` compared latest 1.7.2 against 1.7.0. Both now report **1.7.3**.
+
 ## 1.7.2 — 2026-12-24
 
 ### Fixed
