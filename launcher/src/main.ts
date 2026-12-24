@@ -464,7 +464,7 @@ async function startOrStop() {
       if (page === "home" || page === "logs") refreshLog();
     } else {
       const map: Record<string, string> = {
-        no_game: "t.no_game", not_runner: "t.no_runner", no_runtime: "t.no_runner", broken_dirs: "int.j_broken", no_exe: "int.bin_noexe",
+        no_game: "t.no_game", not_runner: "t.no_runner", no_runtime: "t.no_runner", broken_dirs: "int.j_broken", no_exe: "int.bin_noexe", runtime_incomplete: "t.runtime_incomplete",
       };
       const key = map[res.error] || "";
       const msg = res.error === "no_pivo_runtime"

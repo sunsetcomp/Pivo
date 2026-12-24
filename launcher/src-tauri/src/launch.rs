@@ -65,6 +65,24 @@ pub fn is_launcher_folder(p: &Path) -> bool {
         || l == "larpstarter"
 }
 
+/// Runtime folders extracted by the Explorer zip preview live in %TEMP% and
+/// usually contain only the file the user double-clicked.
+fn is_temp_zip_runtime(p: &Path) -> bool {
+    let tmp = std::env::temp_dir().to_string_lossy().to_lowercase();
+    let pl = p.to_string_lossy().to_lowercase();
+    if !pl.starts_with(tmp.trim_end_matches('\\')) {
+        return false;
+    }
+    let name = leaf(p).to_lowercase();
+    name.contains(".zip") || name.starts_with("pivo-update")
+}
+
+/// pivo.exe is built against the Agility D3D12 SDK and loads SDL3, so a folder
+/// without them starts pivo.exe only to fail with 0x887E0003.
+pub fn pivo_runtime_complete(p: &Path) -> bool {
+    p.join("D3D12").join("D3D12Core.dll").exists() && p.join("SDL3.dll").exists()
+}
+
 fn is_console_exe(path: &Path) -> bool {
     use std::io::{Read, Seek, SeekFrom};
     let Ok(mut f) = fs::File::open(path) else {
@@ -167,7 +185,7 @@ pub fn scan_runners(base: &Path, deep: bool) -> Vec<(String, String, String)> {
         let low = rl.trim_end_matches('\\').to_lowercase();
         if !seen.contains(&low) {
             let k = kind_of(&rl);
-            if k != "none" {
+            if k != "none" && !(is_temp_zip_runtime(&root) && root != base) {
                 seen.insert(low.clone());
                 res.push((rl.clone(), leaf(&root), k.to_string()));
             }
@@ -218,6 +236,9 @@ pub fn scan_runners(base: &Path, deep: bool) -> Vec<(String, String, String)> {
                 let ks = kp.to_string_lossy().to_string();
                 let kind = kind_of(&ks);
                 if kind == "pivo" {
+                    if is_temp_zip_runtime(&kp) && kp != base {
+                        continue;
+                    }
                     let skey = ks.trim_end_matches('\\').to_lowercase();
                     if seen.insert(skey) {
                         res.push((ks, leaf(&kp), kind.to_string()));
@@ -255,9 +276,12 @@ pub fn scan_runners(base: &Path, deep: bool) -> Vec<(String, String, String)> {
         !found_paths.contains(&orig)
     });
     res.sort_by_key(|(p, _, k)| {
+        let path = Path::new(p);
         let pl = p.to_lowercase();
-        let kl = leaf(Path::new(p)).to_lowercase();
-        if *k == "pivo" { -2 } else if pl.contains("pivo") { -1 } else if kl == "larp" || pl.ends_with("\\larp") { 0 } else if pl.contains("cnf") { 1 } else if *k == "vodka" { 2 } else { 3 }
+        let kl = leaf(path).to_lowercase();
+        let rank = if *k == "pivo" { -2 } else if pl.contains("pivo") { -1 } else if kl == "larp" || pl.ends_with("\\larp") { 0 } else if pl.contains("cnf") { 1 } else if *k == "vodka" { 2 } else { 3 };
+        let incomplete = if *k == "pivo" && !pivo_runtime_complete(path) { 1 } else { 0 };
+        (rank, incomplete)
     });
     res
 }
@@ -1094,6 +1118,57 @@ pub fn pivo_run_args(title: &Path, series_s: bool, budget: i64) -> Vec<String> {
     args
 }
 
+const RUNTIME_DIRS: &[&str] = &["D3D12", "dlss", "dlss-int8", "streamline", "xess", "mfg", "fsr"];
+const RUNTIME_FILES: &[&str] = &["SDL3.dll", "sdl3-license.txt"];
+
+fn copy_dir_all(src: &Path, dst: &Path) {
+    let _ = fs::create_dir_all(dst);
+    let Ok(rd) = fs::read_dir(src) else { return };
+    for e in rd.flatten() {
+        let sp = e.path();
+        let dp = dst.join(e.file_name());
+        if sp.is_dir() {
+            copy_dir_all(&sp, &dp);
+        } else {
+            let _ = fs::copy(&sp, &dp);
+        }
+    }
+}
+
+/// A complete runtime next to the launcher can fill in a partial configured
+/// runtime folder (for example one picked from a temp zip preview).
+fn repair_runtime_libs(runtime: &str, base: &Path) -> bool {
+    let rt = Path::new(runtime);
+    if !pivo_runtime_complete(base) || base.to_string_lossy().to_lowercase() == runtime.trim_end_matches('\\').to_lowercase() {
+        return false;
+    }
+    let mut changed = false;
+    for d in RUNTIME_DIRS {
+        let src = base.join(d);
+        let dst = rt.join(d);
+        let needed = !dst.exists() || (*d == "D3D12" && !dst.join("D3D12Core.dll").exists());
+        if src.is_dir() && needed {
+            copy_dir_all(&src, &dst);
+            changed = true;
+        }
+    }
+    for f in RUNTIME_FILES {
+        let src = base.join(f);
+        let dst = rt.join(f);
+        if src.is_file() && !dst.exists() && fs::copy(&src, &dst).is_ok() {
+            changed = true;
+        }
+    }
+    let bp = base.join("pivo.exe");
+    let rp = rt.join("pivo.exe");
+    if bp.is_file() && (!rp.is_file() || fs::metadata(&bp).map(|m| m.len()).ok() != fs::metadata(&rp).map(|m| m.len()).ok()) {
+        if fs::copy(&bp, &rp).is_ok() {
+            changed = true;
+        }
+    }
+    changed
+}
+
 fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> Result<Value, String> {
     if runtime.is_empty() {
         return Ok(json!({ "ok": false, "error": "no_runtime" }));
@@ -1112,6 +1187,16 @@ fn launch_impl(state: &AppState, runtime: &str, game_dir: &str, turbo: bool) -> 
     let kind = kind_of(runtime);
     if kind != "pivo" {
         return Ok(json!({ "ok": false, "error": "no_pivo_runtime" }));
+    }
+    if !pivo_runtime_complete(Path::new(runtime)) {
+        let repaired = repair_runtime_libs(runtime, state.base.as_path());
+        if repaired {
+            state.add_log("runtime libs repaired from launcher folder");
+        }
+        if !pivo_runtime_complete(Path::new(runtime)) {
+            state.add_log(&format!("launch aborted: runtime incomplete at {}", runtime));
+            return Ok(json!({ "ok": false, "error": "runtime_incomplete" }));
+        }
     }
     let prof = read_profile_value(state, runtime);
     let fps = prof["fps"].as_str().unwrap_or("60").to_string();

@@ -247,13 +247,19 @@ async fn bootstrap(state: tauri::State<'_, AppState>) -> Result<Value, String> {
                 }
             }
         }
-        if launch::kind_of(&rt) != "pivo" {
-            if let Some((p, _, _)) = found.iter().find(|(_, _, k)| k == "pivo") {
+        let rt_complete = launch::kind_of(&rt) == "pivo" && launch::pivo_runtime_complete(std::path::Path::new(&rt));
+        if !rt_complete {
+            if let Some((p, _, _)) = found.iter().find(|(p, _, k)| k == "pivo" && launch::pivo_runtime_complete(std::path::Path::new(p))) {
                 st.set_runtime(p);
                 rt = p.clone();
-            } else {
-                st.set_runtime("");
-                rt.clear();
+            } else if launch::kind_of(&rt) != "pivo" {
+                if let Some((p, _, _)) = found.iter().find(|(_, _, k)| k == "pivo") {
+                    st.set_runtime(p);
+                    rt = p.clone();
+                } else {
+                    st.set_runtime("");
+                    rt.clear();
+                }
             }
         }
         let runners: Vec<Value> = found
