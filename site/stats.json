@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T16:08:41.842Z",
+  "generatedAt": "2026-12-24T16:17:58.084Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-24T16:08:23Z"
+    "pushedAt": "2026-12-24T16:08:44Z"
   },
   "releaseCount": 11,
   "latestRelease": {
@@ -57,10 +57,10 @@
       }
     ]
   },
-  "totalDownloads": 1141,
-  "packageDownloads": 147,
+  "totalDownloads": 1143,
+  "packageDownloads": 149,
   "installerDownloads": 89,
-  "sourceDownloads": 58,
+  "sourceDownloads": 60,
   "releases": [
     {
       "tag": "v1.7.1",
@@ -111,10 +111,10 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.7.0",
       "publishedAt": "2026-12-22T13:16:54Z",
       "prerelease": false,
-      "downloads": 66,
-      "packageDownloads": 51,
+      "downloads": 68,
+      "packageDownloads": 53,
       "installerDownloads": 37,
-      "sourceDownloads": 14,
+      "sourceDownloads": 16,
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
@@ -135,7 +135,7 @@
         {
           "name": "Pivo-Source-1.7.0.zip",
           "kind": "source",
-          "downloads": 14,
+          "downloads": 16,
           "sizeMb": 22.8,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.0/Pivo-Source-1.7.0.zip"
         },
