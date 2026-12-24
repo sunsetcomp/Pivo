@@ -1,5 +1,11 @@
 # Pivo Changelog
 
+## 1.7.2 — 2026-12-24
+
+### Fixed
+- **Launcher did not start in 1.7.1:** the release script built the launcher with plain `cargo build --release` without the `tauri/custom-protocol` feature, so the frontend was not embedded into `pivo-launcher.exe`. The hidden main window waited for `ui_ready` from a frontend that never loaded (it pointed at `devUrl`), so nothing appeared.
+- `scripts/build-release.ps1` now builds the launcher with `--features tauri/custom-protocol`, so the web UI is always embedded in release builds.
+
 ## 1.7.1 — 2026-12-24
 
 ### Changed

@@ -397,13 +397,16 @@ if ($SkipBuild) {
         Write-Host "Runtime build inputs: $($inputs | ConvertTo-Json -Compress)"
     }
 
-    # Embed the web UI built above.
+    # Embed the web UI built above. `custom-protocol` is required: without it
+    # tauri-build sets the `dev` cfg and the binary loads devUrl
+    # (http://127.0.0.1:1430) instead of the embedded dist. The main window is
+    # hidden until the frontend calls ui_ready, so a dev-mode release shows nothing.
     Invoke-Build (Join-Path $launcherDir 'src-tauri') @{
         RUSTFLAGS = $null
         CARGO_ENCODED_RUSTFLAGS = $null
         CARGO_TARGET_DIR = $launcherTargetDir
         VODKA_BUILD_ID = $buildId
-    } { cargo build --release --locked }
+    } { cargo build --release --locked --features tauri/custom-protocol }
 }
 
 Assert-BuildId 'pivo.exe' ([IO.File]::ReadAllBytes($exe)) $buildId
