@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T20:55:03.606Z",
+  "generatedAt": "2026-12-24T21:00:05.229Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-24T20:54:43Z"
+    "pushedAt": "2026-12-24T20:55:06Z"
   },
   "releaseCount": 16,
   "latestRelease": {
@@ -24,8 +24,8 @@
     "packageDownloads": 0,
     "installerDownloads": 0,
     "sourceDownloads": 0,
-    "assetsCount": 1,
-    "packageAssetsCount": 0,
+    "assetsCount": 2,
+    "packageAssetsCount": 1,
     "assets": [
       {
         "name": "banner.png",
@@ -33,6 +33,13 @@
         "downloads": 1,
         "sizeMb": 0.5,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.6/banner.png"
+      },
+      {
+        "name": "Pivo-1.7.6-win64.zip",
+        "kind": "installer",
+        "downloads": 0,
+        "sizeMb": 327.9,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.6/Pivo-1.7.6-win64.zip"
       }
     ]
   },
@@ -51,8 +58,8 @@
       "packageDownloads": 0,
       "installerDownloads": 0,
       "sourceDownloads": 0,
-      "assetsCount": 1,
-      "packageAssetsCount": 0,
+      "assetsCount": 2,
+      "packageAssetsCount": 1,
       "assets": [
         {
           "name": "banner.png",
@@ -60,6 +67,13 @@
           "downloads": 1,
           "sizeMb": 0.5,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.6/banner.png"
+        },
+        {
+          "name": "Pivo-1.7.6-win64.zip",
+          "kind": "installer",
+          "downloads": 0,
+          "sizeMb": 327.9,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.6/Pivo-1.7.6-win64.zip"
         }
       ]
     },
