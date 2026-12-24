@@ -22,6 +22,8 @@ use crate::state::{
 use serde_json::{json, Value};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
+static BUILD_ID: &str = concat!("VODKA-BUILD-ID:", env!("VODKA_BUILD_ID"), ";");
+
 #[tauri::command]
 fn ui_ready(app: tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
@@ -271,6 +273,7 @@ async fn bootstrap(state: tauri::State<'_, AppState>) -> Result<Value, String> {
         let cfg = st.cfg.lock().map(|c| c.clone()).unwrap_or_default();
         json!({
             "version": APP_VERSION,
+            "build_id": BUILD_ID,
             "cfg": cfg,
             "runners": runners,
             "runtime": rt,
