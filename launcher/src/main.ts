@@ -788,6 +788,7 @@ function pivoShellHtml(): string {
 <img src="/media/avatar.png" alt="Pivo" draggable="false" />
 <div class="pv-brand-txt"><b>PIVO</b><small>GTA VI LAUNCHER</small></div>
 </div>
+<div class="pv-by" data-tauri-drag-region>by sunsetcomp</div>
 <div class="pv-scroll" id="nav">
 <div class="pv-sec">${esc(sPlay)}</div>
 ${item("home", "home", L("Главная", "Home", "Start", "Inicio"))}
