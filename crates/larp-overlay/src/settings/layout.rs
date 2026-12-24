@@ -16,7 +16,7 @@ const CLOSE_WIDTH: f32 = 102.0;
 const TAB_HEIGHT: f32 = 36.0;
 pub(super) const CLOSE: Rect =
     Rect::new(SIZE.width - 16.0 - CLOSE_WIDTH, (LEAD.y - TAB_HEIGHT) / 2.0, CLOSE_WIDTH, TAB_HEIGHT);
-pub(super) const TAB: TextStyle = TextStyle::new(Face::ItalicBold, 18.0);
+pub(super) const TAB: TextStyle = TextStyle::new(Face::SemiBold, 14.0);
 pub(super) const TITLE: TextStyle = TextStyle::new(Face::Heading, 18.0);
 pub(super) const NOTE: TextStyle = TextStyle::new(Face::Regular, 14.0);
 pub(super) const VALUE: TextStyle = TextStyle::new(Face::SemiBold, 15.5);

@@ -89,7 +89,8 @@ fn cap(points: &[Point], spike: &Spike, base: f32) -> Vec<Point> {
 fn caption(c: &mut Canvas, t: &Theme, r: Rect, view: &PerfView) {
     let y = r.y + CAPTION - ROW / 2.0;
     let label = if view.frame_generation.is_some() { "Real frame time" } else { "Frame time" };
-    let start = left(c, r.x + PAD, y, label, LABEL, t.muted);
+    c.circle(Point::new(r.x + PAD + 3.0, y), 3.0, t.accent);
+    let start = left(c, r.x + PAD + 12.0, y, label, LABEL, t.muted);
     let mut end = r.right() - PAD;
     if view.full.is_none() {
         if let Some(lows) = view.lows {
@@ -100,7 +101,11 @@ fn caption(c: &mut Canvas, t: &Theme, r: Rect, view: &PerfView) {
             left(c, start, y, &fit(&format!(" {ms:.1} ms"), VALUE, end - start), VALUE, t.fg);
         }
     } else if let Some(ms) = view.frame_ms {
-        right(c, end, y, &fit(&format!("{ms:.1} ms"), VALUE, end - start - 10.0), VALUE, t.fg);
+        let text = fit(&format!("{ms:.1} ms"), VALUE, end - start - 10.0);
+        let width = crate::text::measure(&text, VALUE) + 14.0;
+        let pill = Rect::new(end - width, y - 9.0, width, 18.0);
+        c.rounded(pill, 9.0, t.surface);
+        right(c, end - 7.0, y, &text, VALUE, t.fg);
     }
 }
 

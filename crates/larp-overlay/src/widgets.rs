@@ -1,4 +1,7 @@
 //! The pieces the panels share, each drawn into a rectangle it is given.
+//!
+//! Pivo's own look: soft corners, amber pills and discs, upright bold captions.
+//! Geometry (hit areas, steppers, sliders) stays where the layout puts it.
 
 use crate::canvas::Canvas;
 use crate::geometry::{Point, Rect};
@@ -6,7 +9,6 @@ use crate::text::{self, Face, TextStyle};
 use crate::theme::{Rgb, Theme};
 use crate::{KeyHint, Vram};
 
-const CONTROL_RADIUS: f32 = 7.0;
 const BORDER: f32 = 1.0;
 const WHITE: Rgb = Rgb::hex(0xffffff);
 
@@ -18,25 +20,27 @@ fn centered(canvas: &mut Canvas, rect: Rect, label: &str, style: TextStyle, colo
     canvas.text(Point::new(x, y), &label, style, colour);
 }
 
-/// The Pivo mark, a rounded amber square with the Pivo "P".
+/// The Pivo mark: an amber disc with a fine inner ring and its "P".
 pub fn logo(canvas: &mut Canvas, theme: &Theme, at: Point, size: f32) {
     if !size.is_finite() || size <= 0.0 {
         return;
     }
     let rect = Rect::new(at.x, at.y, size, size);
-    canvas.rounded(rect, size * 0.26, theme.accent);
-    let style = TextStyle::new(Face::ItalicBlack, size * 0.66);
+    canvas.circle(rect.center(), size * 0.5, theme.accent);
+    let ring = rect.inset(size * 0.13);
+    canvas.outline(ring, ring.width * 0.5, 1.0, theme.on_accent.mix(theme.accent, 0.55));
+    let style = TextStyle::new(Face::Heading, size * 0.6);
     let label = "P";
     let x = rect.center().x - text::measure(label, style) / 2.0;
-    let y = text::baseline(rect.center().y - size * 0.03, style);
+    let y = text::baseline(rect.center().y - size * 0.02, style);
     canvas.text(Point::new(x, y), label, style, theme.on_accent);
 }
 
-const CAP_STYLE: TextStyle = TextStyle::new(Face::SemiBold, 12.0);
+const CAP_STYLE: TextStyle = TextStyle::new(Face::SemiBold, 11.5);
 const CAP_HEIGHT: f32 = 20.0;
 const CAP_MIN: f32 = 22.0;
 const CAP_PADDING: f32 = 6.0;
-const CAP_RADIUS: f32 = 4.0;
+const CAP_RADIUS: f32 = 6.0;
 const ARROW_LENGTH: f32 = 10.0;
 const ARROW_HEAD: f32 = 2.2;
 const ARROW_STROKE: f32 = 1.1;
@@ -66,6 +70,7 @@ fn cap_width(key: &str) -> f32 {
 /// A key cap, its left and middle at `at`; its width.
 pub fn key_cap(canvas: &mut Canvas, theme: &Theme, at: Point, key: &str) -> f32 {
     let rect = Rect::new(at.x, at.y - CAP_HEIGHT / 2.0, cap_width(key), CAP_HEIGHT);
+    canvas.rounded(rect, CAP_RADIUS, theme.surface);
     canvas.outline(rect, CAP_RADIUS, BORDER, theme.line_strong);
     if let Some(d) = arrow(key) {
         let c = rect.center();
@@ -100,21 +105,17 @@ pub fn key_hint_width(hint: &KeyHint) -> f32 {
     caps + text::measure(&text::fit(&hint.action, HINT_STYLE, ACTION_MAX), HINT_STYLE)
 }
 
-const SLAB_RADIUS: f32 = 5.0;
-const SLAB_HIGHLIGHT: f32 = 0.24;
-
-/// A leaning accent slab, the mark of what is chosen.
+/// A rounded accent pill, the mark of what is chosen.
 pub fn accent_slab(canvas: &mut Canvas, theme: &Theme, rect: Rect) {
-    canvas.slab(rect, SLAB_RADIUS, theme.accent.mix(WHITE, SLAB_HIGHLIGHT), theme.accent);
+    canvas.rounded(rect, rect.height / 2.0, theme.accent);
 }
 
 const STEP_ARROW: f32 = 34.0;
 const STEP_STYLE: TextStyle = TextStyle::new(Face::SemiBold, 15.0);
 const CHEVRON_SCALE: f32 = 14.0 / 16.0;
-const PIP_WIDTH: f32 = 12.0;
-const PIP_HEIGHT: f32 = 3.0;
-const PIP_GAP: f32 = 3.0;
-const PIP_BOTTOM: f32 = 5.0;
+const PIP_RADIUS: f32 = 2.2;
+const PIP_GAP: f32 = 5.0;
+const PIP_BOTTOM: f32 = 6.0;
 const PIP_LIMIT: usize = 7;
 
 /// The parts of a stepper, shared by drawing and hit testing.
@@ -152,16 +153,20 @@ pub struct Stepper<'a> {
 
 pub fn stepper(canvas: &mut Canvas, theme: &Theme, rect: Rect, stepper: &Stepper) {
     let parts = stepper_parts(rect);
+    let pill = rect.height.max(0.0) / 2.0;
     let bg = if stepper.selected { theme.bg } else { theme.surface };
-    canvas.rounded(rect, CONTROL_RADIUS, bg);
+    canvas.rounded(rect, pill, bg);
+    let edge = if stepper.selected { theme.line_strong } else { theme.line };
+    canvas.outline(rect, pill, BORDER, edge);
     for (part, enabled, direction) in [(parts.previous, stepper.previous, -1), (parts.next, stepper.next, 1)] {
         let colour = if !enabled {
             bg.mix(theme.muted, 0.28)
-        } else if stepper.hover == direction {
-            canvas.rounded(part, CONTROL_RADIUS, theme.hover);
-            theme.fg
         } else {
-            theme.muted
+            if stepper.hover == direction {
+                let radius = (part.height / 2.0 - 4.0).min(part.width / 2.0).max(0.0);
+                canvas.circle(part.center(), radius, theme.hover);
+            }
+            theme.fg
         };
         let c = part.center();
         let dx = CHEVRON_SCALE * f32::from(direction);
@@ -181,14 +186,14 @@ pub fn stepper(canvas: &mut Canvas, theme: &Theme, rect: Rect, stepper: &Stepper
     label.height = (label.height - if pips { 7.0 } else { 1.0 }).max(0.0);
     centered(canvas, label, stepper.value, STEP_STYLE, theme.fg);
     if pips {
-        let pitch = PIP_WIDTH + PIP_GAP;
+        let pitch = PIP_RADIUS * 2.0 + PIP_GAP;
         let start = rect.center().x - (count as f32 * pitch - PIP_GAP) / 2.0;
-        let y = rect.bottom() - PIP_BOTTOM - PIP_HEIGHT;
+        let y = rect.bottom() - PIP_BOTTOM;
         canvas.clipped(parts.value, |canvas| {
             for i in 0..count {
-                let pip = Rect::new(start + i as f32 * pitch, y, PIP_WIDTH, PIP_HEIGHT);
+                let x = start + i as f32 * pitch + PIP_RADIUS;
                 let colour = if i == index { theme.accent } else { theme.line_strong };
-                canvas.rounded(pip, PIP_HEIGHT / 2.0, colour);
+                canvas.circle(Point::new(x, y), PIP_RADIUS, colour);
             }
         });
     }
@@ -205,7 +210,7 @@ pub fn switch(canvas: &mut Canvas, theme: &Theme, rect: Rect, on: bool) {
 }
 
 const THUMB_RADIUS: f32 = 9.0;
-const TRACK_HEIGHT: f32 = 5.0;
+const TRACK_HEIGHT: f32 = 4.0;
 
 fn unit(fraction: f32) -> f32 {
     fraction.max(0.0).min(1.0)
@@ -227,7 +232,9 @@ pub fn slider(canvas: &mut Canvas, theme: &Theme, rect: Rect, fraction: f32) {
     canvas.rounded(track, height / 2.0, theme.line_strong);
     let filled = Rect { width: x - rect.x, ..track };
     canvas.rounded(filled, height / 2.0, theme.accent);
-    canvas.circle(Point::new(x, middle), THUMB_RADIUS.min(rect.width.min(rect.height).max(0.0) / 2.0), theme.fg);
+    let radius = THUMB_RADIUS.min(rect.width.min(rect.height).max(0.0) / 2.0);
+    canvas.circle(Point::new(x, middle), radius, theme.accent);
+    canvas.circle(Point::new(x, middle), (radius * 0.52).max(0.0), theme.bg);
 }
 
 /// The fraction a pointer at `x` means on the slider in `rect`.
@@ -246,51 +253,47 @@ pub enum ButtonLook {
     Listening,
 }
 
-const BUTTON_STYLE: TextStyle = TextStyle::new(Face::SemiBold, 15.5);
+const BUTTON_STYLE: TextStyle = TextStyle::new(Face::SemiBold, 15.0);
 const BUTTON_PADDING: f32 = 14.0;
 const KEY_PADDING: f32 = 12.0;
-const SLAB_STOP: f32 = 0.6;
-
-fn listening(canvas: &mut Canvas, theme: &Theme, rect: Rect) {
-    // The listening key has the same highlight as a tab, without the lean.
-    let scale = canvas.scale();
-    let top = theme.accent.mix(WHITE, SLAB_HIGHLIGHT);
-    let first = (rect.y * scale).floor() as i32;
-    let last = (rect.bottom() * scale).ceil() as i32;
-    for row in first..last {
-        let y = row as f32 / scale;
-        let t = (y + 0.5 / scale - rect.y) / (rect.height * SLAB_STOP);
-        let strip = Rect::new(rect.x, y, rect.width, 1.0 / scale);
-        canvas.clipped(strip, |canvas| canvas.rounded(rect, CONTROL_RADIUS, top.mix(theme.accent, unit(t))));
-    }
-}
 
 pub fn button(
     canvas: &mut Canvas, theme: &Theme, rect: Rect, label: &str, look: ButtonLook, hover: bool, selected: bool,
 ) {
-    let colour = if look == ButtonLook::Listening {
-        listening(canvas, theme, rect);
-        theme.on_accent
-    } else {
-        let bg = if hover { theme.hover } else if selected { theme.bg } else { theme.surface };
-        canvas.rounded(rect, CONTROL_RADIUS, bg);
-        if look == ButtonLook::Key {
-            canvas.outline(rect, CONTROL_RADIUS, BORDER, theme.line_strong);
+    let pill = rect.height.max(0.0) / 2.0;
+    let colour = match look {
+        ButtonLook::Plain => {
+            let fill = if hover { theme.accent.mix(WHITE, 0.14) } else { theme.accent };
+            canvas.rounded(rect, pill, fill);
+            theme.on_accent
         }
-        theme.fg
+        ButtonLook::Key => {
+            let bg = if hover { theme.hover } else if selected { theme.bg } else { theme.surface };
+            canvas.rounded(rect, pill, bg);
+            canvas.outline(rect, pill, BORDER, theme.line_strong);
+            theme.fg
+        }
+        ButtonLook::Listening => {
+            canvas.rounded(rect, pill, theme.accent.mix(WHITE, 0.24));
+            canvas.outline(rect, pill, BORDER, theme.accent);
+            theme.on_accent
+        }
     };
     let padding = if look == ButtonLook::Plain { BUTTON_PADDING } else { KEY_PADDING };
     let inner = Rect::new(rect.x + padding, rect.y, (rect.width - padding * 2.0).max(0.0), rect.height);
     centered(canvas, inner, label, BUTTON_STYLE, colour);
 }
 
-const METER_RADIUS: f32 = 2.5;
+const METER_RADIUS: f32 = 3.0;
 
 /// A thin bar filled to `fraction`.
 pub fn meter(canvas: &mut Canvas, theme: &Theme, rect: Rect, fraction: f32, accent: bool) {
-    canvas.rounded(rect, METER_RADIUS, theme.line_strong);
-    let filled = Rect { width: rect.width * unit(fraction), ..rect };
-    canvas.rounded(filled, METER_RADIUS, if accent { theme.accent } else { theme.fg });
+    let radius = METER_RADIUS.min(rect.height.max(0.0) / 2.0).min(rect.width.max(0.0) / 2.0);
+    canvas.rounded(rect, radius, theme.line_strong);
+    if fraction > 0.0 {
+        let filled = Rect { width: rect.width * unit(fraction), ..rect };
+        canvas.rounded(filled, radius, if accent { theme.accent } else { theme.fg });
+    }
 }
 
 const SEGMENT_RADIUS: f32 = 3.0;

@@ -1,11 +1,13 @@
 //! What shows at the top of the picture: a warning, the limiter bar and the
 //! shaders' progress.
 
-use crate::canvas::{Canvas, Picture, SLANT};
+use crate::canvas::{Canvas, Picture};
 use crate::geometry::{Point, Rect, Size};
 use crate::text::{self, Face, TextStyle};
 use crate::theme::Theme;
 use crate::{KeyHint, Limiter, count, widgets};
+
+const CORNER: f32 = 14.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Notice {
@@ -32,7 +34,7 @@ impl Notice {
         let layout = self.layout(most);
         let Size { width, height } = layout.size;
         let mut canvas = Canvas::panel(layout.size, scale, theme.bg, opacity);
-        canvas.outline(Rect::new(0.0, 0.0, width, height), 10.0, 1.0, theme.line);
+        canvas.outline(Rect::new(0.0, 0.0, width, height), CORNER, 1.0, theme.line);
         if matches!(self, Self::Warning { .. }) {
             warning_icon(&mut canvas, theme, height);
         }
@@ -50,7 +52,7 @@ impl Notice {
         if let Some((rect, fraction)) = layout.meter {
             widgets::meter(&mut canvas, theme, rect, fraction, true);
         }
-        canvas.finish(10.0)
+        canvas.finish(CORNER)
     }
 
     fn layout(&self, most: f32) -> Layout<'_> {
@@ -99,19 +101,17 @@ const BODY: TextStyle = TextStyle::new(Face::Regular, 14.5);
 
 fn warning_icon(canvas: &mut Canvas, theme: &Theme, height: f32) {
     let middle = height / 2.0;
-    // On taller, wrapped notices keep the tip clear of the headline.
-    let lean = (middle * SLANT).min(10.0);
-    canvas.polygon(&[
-        Point::new(0.0, 0.0), Point::new(ICON_WIDTH + lean, 0.0),
-        Point::new(ICON_WIDTH - lean, height), Point::new(0.0, height),
-    ], theme.warn);
+    // Pivo's own amber badge: a rounded disc with the warning triangle.
+    let radius = (height / 2.0 - 8.0).clamp(12.0, 19.0);
+    let centre = Point::new(ICON_WIDTH / 2.0 + 2.0, middle);
+    canvas.circle(centre, radius, theme.warn);
 
-    let unit = 28.0 / 24.0;
-    let point = |x: f32, y: f32| Point::new(ICON_WIDTH / 2.0 + (x - 12.0) * unit, middle + (y - 12.0) * unit);
-    let top = point(12.0, 4.0);
-    canvas.line(&[top, point(2.8, 20.0), point(21.2, 20.0), top], 2.6 * unit, theme.on_warn);
-    canvas.line(&[point(12.0, 10.5), point(12.0, 14.5)], 2.6 * unit, theme.on_warn);
-    canvas.circle(point(12.0, 17.25), 1.3 * unit, theme.on_warn);
+    let unit = radius / 17.0;
+    let point = |x: f32, y: f32| Point::new(centre.x + x * unit, centre.y + y * unit);
+    let top = point(0.0, -9.0);
+    canvas.line(&[top, point(-8.2, 5.4), point(8.2, 5.4), top], 1.9 * unit, theme.on_warn);
+    canvas.line(&[point(0.0, -3.6), point(0.0, 0.6)], 1.9 * unit, theme.on_warn);
+    canvas.circle(point(0.0, 3.4), 1.05 * unit, theme.on_warn);
 }
 
 fn warning<'a>(headline: &str, detail: &str, keys: &'a [KeyHint], most: f32) -> Layout<'a> {

@@ -1,5 +1,16 @@
 # Pivo Changelog
 
+## 1.7.4 — 2026-12-24
+
+### Changed
+- **New Pivo in-game interface (F9 performance overlay, F10 settings menu, notices):** the menus were drawn in VODKA's old visual language (slanted slabs, italic figures, flat strips) and are now rebuilt in Pivo's own style:
+  - round amber Pivo mark with an inner ring; `PIVO` wordmark with the version in a rounded pill;
+  - upright headline figures (Heading face), amber `FPS` caption, right-aligned `real FPS` column, arrow `→` between render and output resolutions, frame-generation badge as an outlined pill;
+  - graph caption with an accent bullet and a millisecond pill, low-frame stats in a soft card, limiter card with an amber (or warning) rail, resource meters filled with the accent colour;
+  - F10: rounded pill tabs (no leaning slabs), uppercase group headings, accent marker on the selected row, pill steppers with dot pips, ringed slider knobs, amber primary buttons, filled key caps, rounded cards (12 px) and 14 px panel corners;
+  - notices: amber round warning badge instead of the slanted tab, 14 px corners.
+- Hit-testing geometry, opacity handling, keyboard/scroll behaviour and all overlay APIs are unchanged; `cargo test --release -p larp-overlay` — 46/46.
+
 ## 1.7.3 — 2026-12-24
 
 ### Fixed
