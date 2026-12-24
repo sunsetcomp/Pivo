@@ -1,5 +1,11 @@
 # Pivo Changelog
 
+## 1.7.5 — 2026-12-24
+
+### Fixed
+- **In-game version showed VODKA 0.8.1:** the F9 header pill and F10 footer (`PIVO 0.8.1`) read the runtime package version (`apps/larp` = 0.8.1). The runtime package version is now aligned with Pivo: **1.7.5**, so the in-game overlay, `pivo --version` and the startup log all report 1.7.5.
+- Preview screenshots (`crates/larp-overlay/examples/preview.rs`) now also render version 1.7.5 instead of 0.7.8-beta.4.
+
 ## 1.7.4 — 2026-12-24
 
 ### Changed
