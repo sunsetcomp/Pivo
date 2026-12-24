@@ -490,7 +490,10 @@ foreach ($source in $sources) {
 # Verify launcher/src-tauri/src/pcsetup.rs SHADER_PACK_SHA256 matches the compiled
 # shader pack (name, NUL, raw file SHA-256 in ordinal byte order) so a release can
 # never ship with a stale fingerprint that flags healthy installs as "Fix needed".
+# The Pivo launcher does not carry the pcsetup module, so the check only runs when
+# the file exists.
 $pcsetupPath = Join-Path $launcherDir 'src-tauri\src\pcsetup.rs'
+if (Test-Path -LiteralPath $pcsetupPath -PathType Leaf) {
 $pcsetupMatches = [regex]::Matches(
     (Get-Content -Raw -LiteralPath $pcsetupPath),
     '(?m)^[ \t]*const SHADER_PACK_SHA256:\s*&str\s*=\s*"([0-9a-f]{64})";'
@@ -520,6 +523,7 @@ try {
 }
 if ($actualShaderPack -cne $pinnedShaderPack) {
     throw "SHADER_PACK_SHA256 in '$pcsetupPath' ($pinnedShaderPack) disagrees with compiled shader-replace ($actualShaderPack). Update SHADER_PACK_SHA256 before packaging."
+}
 }
 
  $package = "Pivo-$version-win64"
