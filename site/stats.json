@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T19:15:52.873Z",
+  "generatedAt": "2026-12-25T21:30:03.789Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-25T19:15:34Z"
+    "pushedAt": "2026-12-25T19:15:55Z"
   },
   "releaseCount": 17,
   "latestRelease": {
@@ -20,47 +20,47 @@
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.7.7",
     "publishedAt": "2026-12-25T19:10:02Z",
     "prerelease": false,
-    "downloads": 0,
-    "packageDownloads": 0,
-    "installerDownloads": 0,
-    "sourceDownloads": 0,
+    "downloads": 28,
+    "packageDownloads": 23,
+    "installerDownloads": 19,
+    "sourceDownloads": 4,
     "assetsCount": 4,
     "packageAssetsCount": 2,
     "assets": [
       {
         "name": "banner.png",
         "kind": "image",
-        "downloads": 0,
+        "downloads": 2,
         "sizeMb": 0.5,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.7/banner.png"
       },
       {
         "name": "Pivo-1.7.7-win64.zip",
         "kind": "installer",
-        "downloads": 0,
+        "downloads": 19,
         "sizeMb": 328.3,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.7/Pivo-1.7.7-win64.zip"
       },
       {
         "name": "Pivo-Source-1.7.7.zip",
         "kind": "source",
-        "downloads": 0,
+        "downloads": 4,
         "sizeMb": 22.9,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.7/Pivo-Source-1.7.7.zip"
       },
       {
         "name": "SHA256SUMS.txt",
         "kind": "checksum",
-        "downloads": 0,
+        "downloads": 3,
         "sizeMb": 0,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.7/SHA256SUMS.txt"
       }
     ]
   },
-  "totalDownloads": 1531,
-  "packageDownloads": 240,
-  "installerDownloads": 155,
-  "sourceDownloads": 85,
+  "totalDownloads": 1576,
+  "packageDownloads": 265,
+  "installerDownloads": 175,
+  "sourceDownloads": 90,
   "releases": [
     {
       "tag": "v1.7.7",
@@ -68,38 +68,38 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.7.7",
       "publishedAt": "2026-12-25T19:10:02Z",
       "prerelease": false,
-      "downloads": 0,
-      "packageDownloads": 0,
-      "installerDownloads": 0,
-      "sourceDownloads": 0,
+      "downloads": 28,
+      "packageDownloads": 23,
+      "installerDownloads": 19,
+      "sourceDownloads": 4,
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
         {
           "name": "banner.png",
           "kind": "image",
-          "downloads": 0,
+          "downloads": 2,
           "sizeMb": 0.5,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.7/banner.png"
         },
         {
           "name": "Pivo-1.7.7-win64.zip",
           "kind": "installer",
-          "downloads": 0,
+          "downloads": 19,
           "sizeMb": 328.3,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.7/Pivo-1.7.7-win64.zip"
         },
         {
           "name": "Pivo-Source-1.7.7.zip",
           "kind": "source",
-          "downloads": 0,
+          "downloads": 4,
           "sizeMb": 22.9,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.7/Pivo-Source-1.7.7.zip"
         },
         {
           "name": "SHA256SUMS.txt",
           "kind": "checksum",
-          "downloads": 0,
+          "downloads": 3,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.7/SHA256SUMS.txt"
         }
@@ -111,10 +111,10 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.7.6",
       "publishedAt": "2026-12-24T20:24:17Z",
       "prerelease": false,
-      "downloads": 57,
-      "packageDownloads": 39,
-      "installerDownloads": 36,
-      "sourceDownloads": 3,
+      "downloads": 60,
+      "packageDownloads": 41,
+      "installerDownloads": 37,
+      "sourceDownloads": 4,
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
@@ -128,21 +128,21 @@
         {
           "name": "Pivo-1.7.6-win64.zip",
           "kind": "installer",
-          "downloads": 36,
+          "downloads": 37,
           "sizeMb": 327.9,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.6/Pivo-1.7.6-win64.zip"
         },
         {
           "name": "Pivo-Source-1.7.6.zip",
           "kind": "source",
-          "downloads": 3,
+          "downloads": 4,
           "sizeMb": 22.8,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.6/Pivo-Source-1.7.6.zip"
         },
         {
           "name": "SHA256SUMS.txt",
           "kind": "checksum",
-          "downloads": 15,
+          "downloads": 16,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.7.6/SHA256SUMS.txt"
         }
@@ -455,7 +455,7 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.5.0",
       "publishedAt": "2026-12-21T10:45:05Z",
       "prerelease": false,
-      "downloads": 189,
+      "downloads": 203,
       "packageDownloads": 9,
       "installerDownloads": 5,
       "sourceDownloads": 4,
@@ -465,7 +465,7 @@
         {
           "name": "banner.png",
           "kind": "image",
-          "downloads": 176,
+          "downloads": 190,
           "sizeMb": 0.5,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.5.0/banner.png"
         },
@@ -802,7 +802,7 @@
     },
     {
       "name": "Rust",
-      "bytes": 19142760,
+      "bytes": 19154656,
       "pct": 29
     },
     {
@@ -822,7 +822,7 @@
     },
     {
       "name": "PowerShell",
-      "bytes": 233591,
+      "bytes": 234533,
       "pct": 0.4
     },
     {
