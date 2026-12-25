@@ -742,6 +742,52 @@ impl Pending {
         !asked
     }
 
+    /// Passes over a listed warming pipeline before it is queued when the
+    /// warm manifest already has its blob on disk and preloading is not
+    /// allowed right now. Mirrors the manifest skip in [`Pending::make`]
+    /// (`warm_decision`, then `release_if_unasked(true)`) without a queue
+    /// round trip for each of the tens of thousands of listed PSOs; the
+    /// title's later creation still does not queue it (`warmed`), and its
+    /// first draw requests it as usual.
+    fn pre_skip_manifest(&self) -> bool {
+        if self.computes()
+            || self.asked.load(Ordering::Relaxed) != u64::MAX
+            || self.shaders.is_empty()
+            || super::pso_observer().is_some()
+            || super::skipped_shader(&self.shaders).is_some()
+        {
+            return false;
+        }
+        let Some(expected) = super::manifest::expected(&self.key) else { return false };
+        if !super::blobs::on_disk(&expected) {
+            return false;
+        }
+        if super::manifest::warm_decision(super::manifest::mode(), true, true, true)
+            != super::manifest::Warm::Skip
+        {
+            return false;
+        }
+        if self.should_preload_keep() {
+            return false;
+        }
+        // Same choice under the queue lock as `release_if_unasked`: a draw
+        // that asked meanwhile (or a job already queued) wins.
+        let queue = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
+        if self.asked.load(Ordering::Relaxed) != u64::MAX
+            || self.queue_state.load(Ordering::Relaxed) != NOT_QUEUED
+        {
+            return false;
+        }
+        #[cfg(feature = "diagnostics")]
+        self.evidence.make_kind.store(DropEvidence::UNDECIDED, Ordering::Relaxed);
+        self.warmed.store(true, Ordering::Relaxed);
+        self.queue_state.store(NOT_QUEUED, Ordering::Relaxed);
+        drop(queue);
+        super::blobs::PASSED_OVER.fetch_add(1, Ordering::Relaxed);
+        super::manifest::SKIPPED.fetch_add(1, Ordering::Relaxed);
+        true
+    }
+
     /// What the host driver compiles for it, one key per shader ([`Queue::pop_any`]):
     /// the shared container (never freed), and the low bit for a quad mask
     /// variant's pixel stage, which is a program of its own.
@@ -2092,6 +2138,7 @@ fn listed(lazy: bool, replay_drawn: bool, plan: Predictions, baseline: ProgressC
             Some(shared(p))
         });
         let mut related_preloads = 0;
+        let mut pre_skipped = 0u64;
         let mut enqueue = |p: Arc<Pending>, variant: bool| {
             if (lazy && variant) || drawn_keys.contains(p.key()) {
                 p.mark_preload_drawn();
@@ -2106,14 +2153,25 @@ fn listed(lazy: bool, replay_drawn: bool, plan: Predictions, baseline: ProgressC
             if !preload_on_creation(lazy, p.computes(), p.preload_tier()) {
                 return;
             }
-            queued += u64::from(queue(&p));
+            // Most listed PSOs on a warm start have a manifest entry and blob
+            // on disk. When RAM does not allow keeping them now, passing them
+            // over here avoids queueing a no-op job for each of them.
+            if p.pre_skip_manifest() {
+                pre_skipped += 1;
+            } else {
+                queued += u64::from(queue(&p));
+            }
             if variant {
                 let q = shared(Pending::quad_of(&p));
                 if lazy || drawn_keys.contains(q.key()) {
                     q.mark_preload_drawn();
                     drawn_marked += 1;
                 }
-                variants += u64::from(queue(&q));
+                if q.pre_skip_manifest() {
+                    pre_skipped += 1;
+                } else {
+                    variants += u64::from(queue(&q));
+                }
             }
         };
         if lazy {
@@ -2141,6 +2199,7 @@ fn listed(lazy: bool, replay_drawn: bool, plan: Predictions, baseline: ProgressC
             selected,
             stored_shaders,
             queued,
+            pre_skipped,
             quad_mask_variants = variants,
             drawn_preloads = drawn_marked,
             their_target_sets = target_sets.len(),
@@ -2782,7 +2841,11 @@ impl Queue {
     }
 
     fn retire_worker(&mut self, worker: usize, plan: &WorkerPlan, holding: bool) -> bool {
-        if leaves(worker, plan.steady, holding) || (self.reserves_retired && worker >= plan.initial) {
+        // Extra workers beyond both the steady pool and the startup burst are
+        // reserves; steady workers between `initial` and `steady` stay for
+        // gameplay (they sleep during bulk building, `next`).
+        let first_reserve = plan.initial.max(plan.steady);
+        if leaves(worker, plan.steady, holding) || (self.reserves_retired && worker >= first_reserve) {
             self.done(worker);
             return true;
         }
@@ -3083,20 +3146,30 @@ fn start(p: &Arc<Pending>, priority: u8) {
     }
 }
 
+/// Default in-world pipeline concurrency: one per three logical processors,
+/// 1..=8, capped by the same installed-RAM table as the worker pool. The old
+/// `(logical / 6).clamp(1, 3)` left a 32-thread host at three workers and a
+/// warm start fitted to low free RAM at only two, so a burst of first-use
+/// PSOs queued up for seconds during gameplay.
+fn in_world_worker_default(logical: usize, ram_gib: Option<u64>) -> usize {
+    (logical / 3).clamp(1, 8).min(memory_cap(ram_gib))
+}
+
 /// How many pipeline workers may run concurrently during active gameplay
-/// (`!bulk_building()`): `(logical / 6).clamp(1, 3)` (MiniXS #501, 2 on 6C/12T),
-/// overrideable via `LARP_IN_WORLD_PIPELINE_WORKERS`.
+/// (`!bulk_building()`): [`in_world_worker_default`], overrideable via
+/// `LARP_IN_WORLD_PIPELINE_WORKERS`.
 fn in_world_worker_cap() -> usize {
     static CAP: OnceLock<usize> = OnceLock::new();
     *CAP.get_or_init(|| {
         let logical = std::thread::available_parallelism().map_or(4, |n| n.get());
-        let default = (logical / 6).clamp(1, 3);
+        let ram_gib = total_ram_gib();
+        let default = in_world_worker_default(logical, ram_gib);
         let cap = std::env::var("LARP_IN_WORLD_PIPELINE_WORKERS")
             .ok()
             .and_then(|s| s.trim().parse::<usize>().ok())
             .map(|n| n.max(1))
             .unwrap_or(default);
-        tracing::info!(in_world_cap = cap, logical, "host pipeline workers: in-world concurrency cap");
+        tracing::info!(in_world_cap = cap, logical, ram_gib = ?ram_gib, "host pipeline workers: in-world concurrency cap");
         cap
     })
 }
@@ -3221,6 +3294,19 @@ fn next<'a>(
             // Hand the wake to another eligible worker before parking. Worker
             // zero always drains, even if this was the only job enqueued.
             Work::Any.signal().notify_one();
+            queue = Work::Parked.signal().wait_timeout(queue, Duration::from_millis(100))
+                .unwrap_or_else(|e| e.into_inner()).0;
+            continue;
+        }
+        // Steady workers past the startup RAM-fitted burst sleep through
+        // bulk building, so a tight start spawns no more compilers than
+        // before. `set_worker_phase` wakes them when the hold/phase ends and
+        // they join gameplay up to the in-world cap. Warm-start workers
+        // (`warm_extra`) were added by `warm_target` only after checking real
+        // headroom and are meant to drain the blob-loading startup queue, so
+        // they are not parked here.
+        if bulk && !warm_extra && worker >= plan.initial {
+            queue.done(worker);
             queue = Work::Parked.signal().wait_timeout(queue, Duration::from_millis(100))
                 .unwrap_or_else(|e| e.into_inner()).0;
             continue;
@@ -3354,9 +3440,16 @@ fn fit_to_free_ram(counts: (usize, usize), avail_phys: Option<u64>) -> (usize, u
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct WorkerPlan {
+    /// Workers that remain after startup (the in-world concurrency cap still
+    /// decides how many of them may run at once outside bulk building).
     steady: usize,
+    /// Startup burst fitted to the free RAM at the start: only these run
+    /// while bulk building is active.
     initial: usize,
+    /// Threads actually spawned at start: all steady workers plus any burst
+    /// workers above them (which leave when the startup hold ends).
     spawn: usize,
+    recover: bool,
 }
 
 fn worker_plan(
@@ -3369,13 +3462,18 @@ fn worker_plan(
     recover: bool,
 ) -> WorkerPlan {
     let limits = worker_limits(logical, ram_gib, asked, cap);
-    let (steady, initial) = if asked.is_some() { limits } else { fit_to_free_ram(limits, avail_phys) };
-    WorkerPlan {
-        // Never let reserve threads raise the retirement threshold.
-        steady: in_world.map_or(steady, |n| n.clamp(1, initial.max(1))),
-        initial,
-        spawn: if recover && asked.is_none() { limits.1 } else { initial },
-    }
+    let (fitted_steady, initial) = if asked.is_some() { limits } else { fit_to_free_ram(limits, avail_phys) };
+    // The steady pool is sized by the CPU and installed RAM, not by the
+    // transient free RAM at start. When the startup burst is fitted below it
+    // (a busy PC, 313 MB free in the 24.12. log), the extra steady workers
+    // are spawned but sleep while bulk building is active (`next`), then join
+    // gameplay up to the in-world cap instead of leaving the game with only
+    // the burst count. Explicit counts and the opt-in recovery keep their old
+    // retirement threshold.
+    let steady = if asked.is_some() || recover { fitted_steady } else { limits.0 };
+    let steady = in_world.map_or(steady, |n| n.clamp(1, initial.max(1)));
+    let spawn = if recover && asked.is_none() { limits.1 } else { initial.max(steady) };
+    WorkerPlan { steady, initial, spawn, recover: recover && asked.is_none() }
 }
 
 /// `LARP_PIPELINE_WORKERS` (or `LARP_PRELOAD_THREADS` / `LARP_PRELOAD_CPU`:
@@ -3405,7 +3503,7 @@ fn worker_count() -> (WorkerPlan, Option<usize>) {
     let cap = crate::vendor::policy().pipeline_worker_cap;
     let plan = worker_plan(logical, ram_gib, asked, cap, avail_phys, in_world, recover);
     tracing::info!(
-        workers = plan.steady, while_held = plan.initial, logical,
+        workers = plan.steady, while_held = plan.initial, spawn = plan.spawn, logical,
         ram_gib = ?ram_gib, avail_phys_mb = ?avail_phys.map(|b| b >> 20),
         "host pipeline workers: started"
     );
@@ -3907,7 +4005,7 @@ fn workers() -> bool {
         }
         // start() cannot enqueue until this OnceLock returns. Use the
         // actual contiguous pool size in case some spawns failed.
-        if plan.spawn > plan.initial {
+        if plan.recover {
             QUEUE.lock().unwrap_or_else(|e| e.into_inner()).finish_spawning(plan.initial, started);
         }
         let pool = Pool { plan, ceiling, started, prebind };
@@ -5025,10 +5123,13 @@ mod tests {
         let plan = |asked, in_world, recover| {
             worker_plan(12, Some(31), asked, None, Some(5 * GIB), in_world, recover)
         };
-        assert_eq!(plan(None, None, false), WorkerPlan { steady: 3, initial: 3, spawn: 3 });
-        assert_eq!(plan(None, None, true), WorkerPlan { steady: 3, initial: 3, spawn: 8 });
+        // Default: the 3-worker burst fitted to 5 GiB free starts at once,
+        // while the 8 CPU/RAM-sized steady workers are spawned; the five
+        // above the burst sleep during bulk building and join gameplay.
+        assert_eq!(plan(None, None, false), WorkerPlan { steady: 8, initial: 3, spawn: 8, recover: false });
+        assert_eq!(plan(None, None, true), WorkerPlan { steady: 3, initial: 3, spawn: 8, recover: true });
         for n in [1, 4, 12] {
-            assert_eq!(plan(Some(n), None, true), WorkerPlan { steady: n, initial: n, spawn: n });
+            assert_eq!(plan(Some(n), None, true), WorkerPlan { steady: n, initial: n, spawn: n, recover: false });
         }
         assert_eq!(plan(None, Some(12), true).steady, 3);
         let limited = plan(None, Some(2), true);
@@ -5037,7 +5138,43 @@ mod tests {
             assert_eq!(leaves(i, limited.steady, false), i >= 2);
         }
         let amd = worker_plan(32, Some(128), None, Some(8), Some(6 * GIB), None, true);
-        assert_eq!(amd, WorkerPlan { steady: 4, initial: 4, spawn: 8 });
+        assert_eq!(amd, WorkerPlan { steady: 4, initial: 4, spawn: 8, recover: true });
+        // The 24.12 log: 32 threads, 15 GiB installed, 313 MiB free at start.
+        // The old plan left the whole run at two workers; now four are steady.
+        let busy = worker_plan(32, Some(15), None, None, Some(313 << 20), None, false);
+        assert_eq!(busy, WorkerPlan { steady: 4, initial: 2, spawn: 4, recover: false });
+    }
+
+    #[test]
+    fn steady_workers_above_the_startup_burst_stay_for_gameplay() {
+        let plan = WorkerPlan { steady: 4, initial: 2, spawn: 4, recover: false };
+        let mut queue = Queue::new();
+        for worker in 0..4 {
+            assert!(!queue.retire_worker(worker, &plan, true));
+        }
+        // HOLD ends: all four steady workers remain, including the two that
+        // slept through bulk building (indices 2 and 3).
+        queue.end_phase(false);
+        for worker in 0..4 {
+            assert!(!queue.retire_worker(worker, &plan, false), "worker {worker}");
+        }
+        assert!(queue.retire_worker(4, &plan, false));
+    }
+
+    #[test]
+    fn in_world_worker_default_scales_with_cpu_and_ram() {
+        assert_eq!(in_world_worker_default(4, Some(16)), 1);
+        assert_eq!(in_world_worker_default(8, Some(16)), 2);
+        assert_eq!(in_world_worker_default(12, Some(16)), 4);
+        assert_eq!(in_world_worker_default(16, Some(16)), 4); // RAM cap on 16 GiB
+        assert_eq!(in_world_worker_default(16, Some(32)), 5);
+        assert_eq!(in_world_worker_default(32, Some(15)), 4);
+        assert_eq!(in_world_worker_default(32, Some(32)), 8);
+        assert_eq!(in_world_worker_default(64, Some(128)), 8);
+        for logical in [4, 6, 8, 12, 16, 24, 32, 64] {
+            let cap = in_world_worker_default(logical, Some(32));
+            assert!((1..=8).contains(&cap), "{logical}: {cap}");
+        }
     }
 
     #[test]
@@ -5081,7 +5218,7 @@ mod tests {
 
     #[test]
     fn startup_recovery_fence_retires_only_reserves_while_hold_continues() {
-        let plan = WorkerPlan { steady: 2, initial: 3, spawn: 8 };
+        let plan = WorkerPlan { steady: 2, initial: 3, spawn: 8, recover: true };
         let mut queue = Queue::new();
         queue.finish_spawning(plan.initial, 5);
         let recovery = queue.recovery.as_mut().unwrap();
@@ -5117,7 +5254,7 @@ mod tests {
 
     #[test]
     fn startup_recovery_partial_spawn_cannot_reopen_a_finished_fence() {
-        let plan = WorkerPlan { steady: 2, initial: 3, spawn: 8 };
+        let plan = WorkerPlan { steady: 2, initial: 3, spawn: 8, recover: true };
         for started in 0..=plan.initial {
             let mut queue = Queue::new();
             queue.finish_spawning(plan.initial, started);
@@ -5380,7 +5517,7 @@ mod tests {
         // between the check and the spawn.
         assert!(!startup_active());
         let slots = PIPELINE_WORKER_SLOTS.get_or_init(|| (0..24).map(|_| WorkerSlot::new()).collect());
-        let plan = WorkerPlan { steady: 1, initial: 1, spawn: 1 };
+        let plan = WorkerPlan { steady: 1, initial: 1, spawn: 1, recover: false };
         for i in 1..slots.len() {
             spawn_worker(i, plan, false, true).expect("a thread").join().unwrap();
         }

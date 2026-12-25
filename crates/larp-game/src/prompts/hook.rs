@@ -587,9 +587,13 @@ fn own_movie(original: &[u8]) -> &'static [u8] {
         return movie;
     }
     let movie: &'static [u8] = Box::leak(original.into());
-    if own.len() < MOST_DRAWN {
-        own.push(movie);
+    // Evict the oldest instead of leaking every distinct movie without
+    // remembering it: past MOST_DRAWN the old code re-leaked the same movie
+    // on every call because it was never found in `own`.
+    if own.len() >= MOST_DRAWN {
+        own.remove(0);
     }
+    own.push(movie);
     movie
 }
 

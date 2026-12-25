@@ -149,12 +149,23 @@ impl Figures {
 
     /// The free space the streamed textures' heaps are held at while the
     /// use is near the target (`crate::mips` `Store::trim`): what the
-    /// textures of the next frames take with no heap made. A twelfth of
-    /// the budget, between [`RESERVE_LEAST`] and [`RESERVE_MOST`]. Pivo
-    /// widened this from a sixteenth after profiling showed 8 GB cards at
-    /// 90-95% VRAM with the compositor (dwm) sharing the same budget.
+    /// textures of the next frames take with no heap made.
+    ///
+    /// From 6 GiB up: a twelfth of the budget, between [`RESERVE_LEAST`] and
+    /// [`RESERVE_MOST`]. Pivo widened this from a sixteenth after profiling
+    /// showed 8 GB cards at 90-95% VRAM with the compositor (dwm) sharing the
+    /// same budget.
+    ///
+    /// Below 6 GiB: a sixteenth, between [`SMALL_RESERVE_LEAST`] and
+    /// [`SMALL_RESERVE_MOST`] (the original VODKA figures). A twelfth with
+    /// the wider floor would hold more than a tenth of a 3-4 GB card's budget
+    /// back from textures for no measured benefit on those cards.
     pub(crate) fn reserve(&self) -> u64 {
-        (self.budget / 12).clamp(RESERVE_LEAST, RESERVE_MOST)
+        if self.budget >= RESERVE_WIDENED_FROM {
+            (self.budget / 12).clamp(RESERVE_LEAST, RESERVE_MOST)
+        } else {
+            (self.budget / 16).clamp(SMALL_RESERVE_LEAST, SMALL_RESERVE_MOST)
+        }
     }
 }
 
@@ -164,9 +175,14 @@ impl Figures {
 /// room.)
 /// (LarpCity PR #5691.)
 const MARGIN_LEAST: u64 = 160 << 20;
-/// The bounds of [`Figures::reserve`].
+/// The budget at which [`Figures::reserve`] uses the wider Pivo share.
+const RESERVE_WIDENED_FROM: u64 = 6 << 30;
+/// The bounds of [`Figures::reserve`] from [`RESERVE_WIDENED_FROM`] up.
 const RESERVE_LEAST: u64 = 320 << 20;
 const RESERVE_MOST: u64 = 1280 << 20;
+/// The bounds of [`Figures::reserve`] below [`RESERVE_WIDENED_FROM`].
+const SMALL_RESERVE_LEAST: u64 = 256 << 20;
+const SMALL_RESERVE_MOST: u64 = 1024 << 20;
 
 /// How long figures are held when no frame begins (a load).
 const HELD: Duration = Duration::from_millis(50);
@@ -1269,6 +1285,37 @@ mod tests {
                 assert_eq!(p.step(sample(used)), Some(level));
                 assert_eq!(adaptive_drop(p.level, 3), near_drop);
             }
+        }
+    }
+
+    #[test]
+    fn reserve_is_wider_on_cards_of_six_gib_and_more() {
+        let reserve = |budget: u64| Figures { budget, system: budget, used: 0 }.reserve();
+        let mib = |n: u64| n << 20;
+        // Below 6 GiB: a sixteenth, 256-1024 MiB (original VODKA figures).
+        assert_eq!(reserve(0), mib(256));
+        assert_eq!(reserve(2 << 30), mib(256));
+        assert_eq!(reserve(4 << 30), mib(256));
+        assert_eq!(reserve(5 << 30), mib(320));
+        assert_eq!(reserve((6 << 30) - 1), mib(384) - 1);
+        // From 6 GiB up: a twelfth, 320-1280 MiB (Pivo's wider headroom).
+        assert_eq!(reserve(6 << 30), mib(512));
+        assert_eq!(reserve(6813 << 20), mib(6813) / 12);
+        assert_eq!(reserve(8 << 30), (8 << 30) / 12);
+        assert_eq!(reserve(12 << 30), mib(1024));
+        assert_eq!(reserve(16 << 30), mib(1280));
+        assert_eq!(reserve(24 << 30), mib(1280));
+        // From 6 GiB up the reserve stays strictly wider than VODKA's; below
+        // 6 GiB it matches VODKA (no wider Pivo reserve, no regression).
+        for gib in [6_u64, 8, 12, 16, 24] {
+            let budget = gib << 30;
+            let vodka = (budget / 16).clamp(mib(256), mib(1024));
+            assert!(reserve(budget) > vodka, "{gib} GiB");
+        }
+        for gib in [2_u64, 4, 5] {
+            let budget = gib << 30;
+            let vodka = (budget / 16).clamp(mib(256), mib(1024));
+            assert_eq!(reserve(budget), vodka, "{gib} GiB");
         }
     }
 

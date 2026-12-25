@@ -1,5 +1,18 @@
 # Pivo Changelog
 
+## 1.7.7 — 2026-12-25
+
+### Improved
+- **GPU pipeline preparation (warm start):** listed pipelines whose manifest blob is already on disk are now passed over before queueing when preload is not allowed right now (`Pending::pre_skip_manifest`), so a warm start no longer queues tens of thousands of no-op jobs (they are counted separately as `pre_skipped`).
+- **Pipeline workers:** the steady worker pool is now sized by CPU and installed RAM instead of the transient free RAM at start; workers above the startup burst sleep during bulk building and join gameplay up to the in-world cap (previously they could retire early, leaving the game with only the burst count — e.g. 2 workers on a busy 32-thread PC). Reserve workers in `retire_worker` are counted from `max(initial, steady)`.
+- **In-world pipeline concurrency:** the default is raised from `(logical / 6).clamp(1, 3)` to `(logical / 3).clamp(1, 8)`, capped by the installed-RAM table (still overrideable via `LARP_IN_WORLD_PIPELINE_WORKERS`).
+- **Root signature cache:** bounded to 1024 entries (`root_cache_trim`): entries of other devices are dropped first when full, then the cache is cleared — no unbounded retention after a recreated device.
+- **VRAM reserve on small cards:** the texture-heap reserve uses the original VODKA figures (budget/16, 256–1024 MiB) below 6 GiB of VRAM; from 6 GiB up Pivo's wider budget/12 (320–1280 MiB) is kept.
+- **Movie prompt cache:** `own_movie` now evicts the oldest entry instead of leaking a new copy of the same movie on every call once `MOST_DRAWN` is reached.
+
+### Changed
+- **Build:** `.cargo/config.toml` enables `-Ctarget-cpu=native` for local builds; `scripts/build-pivo-pgo.ps1` repeats it in both PGO builds, builds the training pass with LTO off and 16 codegen units, and restores `RUSTFLAGS` afterwards. The published win64 archive keeps the generic x86-64 baseline (rustflags override) so it runs on any CPU.
+
 ## 1.7.6 — 2026-12-24
 
 ### Fixed

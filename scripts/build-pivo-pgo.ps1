@@ -46,26 +46,43 @@ if (-not (Test-Path -LiteralPath $profdata)) {
 }
 
 $profForward = ($ProfDir -replace '\\', '/')
-Write-Host "[1/4] Building instrumented runtime (LTO off for faster training build)..."
-$env:RUSTFLAGS = "-Cprofile-generate=$profForward"
-& cargo build --release -p larp --target-dir $TargetDir
-if ($LASTEXITCODE -ne 0) { throw "instrumented build failed" }
+$oldRustFlags = $env:RUSTFLAGS
+try {
+    Write-Host "[1/4] Building instrumented runtime (LTO off, 16 codegen units for a faster training build)..."
+    # RUSTFLAGS replaces .cargo/config.toml's target rustflags, so repeat
+    # -Ctarget-cpu=native here for both builds.
+    $env:RUSTFLAGS = "-Cprofile-generate=$profForward -Ctarget-cpu=native"
+    $env:CARGO_PROFILE_RELEASE_LTO = "off"
+    $env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16"
+    & cargo build --release -p larp --target-dir $TargetDir
+    if ($LASTEXITCODE -ne 0) { throw "instrumented build failed" }
 
-Write-Host "[2/4] Training run: $TrainCommand"
-Push-Location $root
-try { Invoke-Expression $TrainCommand } finally { Pop-Location }
-$raw = @(Get-ChildItem -LiteralPath $ProfDir -Filter "*.profraw" -ErrorAction SilentlyContinue)
-if ($raw.Count -eq 0) { throw "No .profraw files in $ProfDir. The instrumented runtime did not run or wrote profiles elsewhere." }
+    Write-Host "[2/4] Training run: $TrainCommand"
+    Push-Location $root
+    try { Invoke-Expression $TrainCommand } finally { Pop-Location }
+    $raw = @(Get-ChildItem -LiteralPath $ProfDir -Filter "*.profraw" -ErrorAction SilentlyContinue)
+    if ($raw.Count -eq 0) { throw "No .profraw files in $ProfDir. The instrumented runtime did not run or wrote profiles elsewhere." }
 
-Write-Host "[3/4] Merging $($raw.Count) profile file(s)..."
-$merged = Join-Path $ProfDir "pivo.profdata"
-& $profdata merge -output=$merged @($raw | ForEach-Object { $_.FullName })
-if ($LASTEXITCODE -ne 0) { throw "llvm-profdata merge failed" }
+    Write-Host "[3/4] Merging $($raw.Count) profile file(s)..."
+    $merged = Join-Path $ProfDir "pivo.profdata"
+    & $profdata merge -output=$merged @($raw | ForEach-Object { $_.FullName })
+    if ($LASTEXITCODE -ne 0) { throw "llvm-profdata merge failed" }
 
-Write-Host "[4/4] Building final LTO release runtime with profile data..."
-$profUse = ($merged -replace '\\', '/')
-$env:RUSTFLAGS = "-Cprofile-use=$profUse -Cllvm-args=-pgo-warn-missing-function"
-& cargo build --release -p larp
-if ($LASTEXITCODE -ne 0) { throw "PGO release build failed" }
-$env:RUSTFLAGS = ""
-Write-Host "Done. Optimized runtime: $root\target\release\pivo.exe"
+    Write-Host "[4/4] Building final LTO release runtime with profile data..."
+    # The final build must use the repository's Fat LTO + codegen-units = 1.
+    Remove-Item Env:CARGO_PROFILE_RELEASE_LTO -ErrorAction SilentlyContinue
+    Remove-Item Env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS -ErrorAction SilentlyContinue
+    $profUse = ($merged -replace '\\', '/')
+    $env:RUSTFLAGS = "-Cprofile-use=$profUse -Cllvm-args=-pgo-warn-missing-function -Ctarget-cpu=native"
+    & cargo build --release -p larp
+    if ($LASTEXITCODE -ne 0) { throw "PGO release build failed" }
+    Write-Host "Done. Optimized runtime: $root\target\release\pivo.exe"
+} finally {
+    if ($null -eq $oldRustFlags) {
+        Remove-Item Env:RUSTFLAGS -ErrorAction SilentlyContinue
+    } else {
+        $env:RUSTFLAGS = $oldRustFlags
+    }
+    Remove-Item Env:CARGO_PROFILE_RELEASE_LTO -ErrorAction SilentlyContinue
+    Remove-Item Env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS -ErrorAction SilentlyContinue
+}

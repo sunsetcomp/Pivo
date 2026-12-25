@@ -2392,6 +2392,25 @@ unsafe impl Sync for CachedRoot {}
 
 static ROOT_CACHE: RwLock<Option<HashMap<RootKey, CachedRoot>>> = RwLock::new(None);
 
+/// Most root signatures kept per process. The title uses far fewer distinct
+/// layouts; the cap only stops a long session with a recreated device or
+/// unusual dynamic layouts from retaining every signature ever serialized.
+const ROOT_CACHE_MOST: usize = 1024;
+
+/// Makes room in `map` for `key` when it is full: first drops entries of
+/// other devices (their root signatures belong to a destroyed device), then
+/// clears the cache if this device alone filled it.
+fn root_cache_trim<V>(map: &mut HashMap<RootKey, V>, key: &RootKey) {
+    if map.len() < ROOT_CACHE_MOST || map.contains_key(key) {
+        return;
+    }
+    let device = key.device;
+    map.retain(|k, _| k.device == device);
+    if map.len() >= ROOT_CACHE_MOST {
+        map.clear();
+    }
+}
+
 fn root_key(
     device: &ID3D12Device,
     params: &[D3D12_ROOT_PARAMETER1],
@@ -2522,7 +2541,9 @@ fn root_signature(
         (device.CreateRootSignature(0, bytes)?, Arc::<[u8]>::from(bytes))
     };
     let mut cache = ROOT_CACHE.write().unwrap_or_else(|e| e.into_inner());
-    let entry = cache.get_or_insert_with(HashMap::new).entry(key).or_insert_with(|| CachedRoot(root, bytes));
+    let map = cache.get_or_insert_with(HashMap::new);
+    root_cache_trim(map, &key);
+    let entry = map.entry(key).or_insert_with(|| CachedRoot(root, bytes));
     Ok((entry.0.clone(), entry.1.clone()))
 }
 
@@ -2542,6 +2563,38 @@ mod tests {
             unreplaced: OnceLock::new(),
             quad: OnceLock::new(),
         })
+    }
+
+    fn root_key_for(device: usize, flags: i32) -> RootKey {
+        RootKey { device, flags, params: Vec::new(), samplers: Vec::new() }
+    }
+
+    #[test]
+    fn root_cache_is_bounded_and_drops_old_device_entries() {
+        let mut map: HashMap<RootKey, u32> = HashMap::new();
+        for i in 0..ROOT_CACHE_MOST {
+            map.insert(root_key_for(1, i as i32), i as u32);
+        }
+        // Other devices' signatures go first (they belong to a destroyed device).
+        let key = root_key_for(2, 0);
+        root_cache_trim(&mut map, &key);
+        assert!(map.is_empty());
+        // A cache filled by the current device alone is cleared for the new key.
+        for i in 0..ROOT_CACHE_MOST {
+            map.insert(root_key_for(2, i as i32), i as u32);
+        }
+        let extra = root_key_for(2, ROOT_CACHE_MOST as i32);
+        root_cache_trim(&mut map, &extra);
+        assert!(map.is_empty());
+        // An existing key does not trigger trimming.
+        map.insert(root_key_for(2, 1), 1);
+        root_cache_trim(&mut map, &root_key_for(2, 1));
+        assert_eq!(map.len(), 1);
+        // Below the cap nothing is removed.
+        let mut small = HashMap::new();
+        small.insert(root_key_for(3, 1), 1);
+        root_cache_trim(&mut small, &root_key_for(4, 1));
+        assert_eq!(small.len(), 1);
     }
 
     fn binding_stage(stores: bool) -> Stage {

@@ -3,3 +3,9 @@
 # layer asks for none, and on Windows their set-up loads every module's
 # symbols through DbgHelp and changes `_NT_SYMBOL_PATH`.
 TRACY_CLIENT_SYS_CXXFLAGS = "-DTRACY_NO_CALLSTACK"
+
+[target.x86_64-pc-windows-msvc]
+# Pivo is built locally for this machine: let LLVM emit AVX2/AVX-512/FMA and
+# the host's tuning model instead of the generic x86-64 baseline. Remove this
+# table (or override RUSTFLAGS) when building a binary for other PCs.
+rustflags = ["-C", "target-cpu=native"]

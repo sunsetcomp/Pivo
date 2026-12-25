@@ -48,16 +48,18 @@
 
 | ⬇️ Pivo Launcher | 🧱 Source code | ✅ Checksums |
 | :---: | :---: | :---: |
-| [![Download Pivo 1.7.6](https://img.shields.io/badge/⬇_Pivo--1.7.6-win64-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![Source 1.7.6](https://img.shields.io/badge/⬇_Source--1.7.6-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![SHA256SUMS](https://img.shields.io/badge/SHA256SUMS-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) |
+| [![Download Pivo 1.7.7](https://img.shields.io/badge/⬇_Pivo--1.7.7-win64-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![Source 1.7.7](https://img.shields.io/badge/⬇_Source--1.7.7-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) | [![SHA256SUMS](https://img.shields.io/badge/SHA256SUMS-f2b02a?style=for-the-badge&labelColor=1a1206)](https://github.com/sunsetcomp/Pivo/releases/latest) |
 
 > No game files or prebuilt runtime binaries are bundled. GPL-3.0-or-later.
 
 ---
 
-## What's new in 1.7.6
+## What's new in 1.7.7
 
-- **Fixed crash on launch (`GAME CLOSED` / `0x887E0003`):** the win64 archive now ships the full verified runtime set next to `pivo.exe` — `D3D12\D3D12Core.dll` (Agility SDK 1.620.2, required by the D3D12 loader), `dlss\` (DLSS 310.9.16 + Ray Reconstruction), `dlss-int8\`, `streamline\`, `mfg\`, `fsr\`, `xess\`, `SDL3.dll`.
-- The launcher now also reads `logs/play.log.err` so the real error line is shown when the game exits.
+- **Faster GPU pipeline startup:** on a warm start, listed pipelines whose manifest blob is already on disk are skipped before queueing when preload is not allowed — no more tens of thousands of no-op jobs.
+- **Pipeline worker pool fixed:** steady workers are sized by CPU and installed RAM and now sleep during bulk building, then join gameplay up to the in-world cap (previously a busy PC could be left with only the startup-burst count, e.g. 2 workers). In-world pipeline concurrency default raised to `logical / 3` (1–8) capped by RAM.
+- **Memory:** root signature cache is bounded to 1024 entries (old-device entries dropped first); VRAM texture-heap reserve below 6 GiB returns to VODKA's 1/16 (256–1024 MiB); the movie prompt cache no longer leaks a duplicate entry on every call past its limit.
+- **Build:** local builds get `-Ctarget-cpu=native` via `.cargo/config.toml`; the PGO script restores `RUSTFLAGS` and builds its training pass with LTO off / 16 codegen units. The published win64 archive keeps the generic x86-64 baseline so it runs on any CPU.
 
 ---
 
@@ -93,7 +95,7 @@ node scripts/update-stats.mjs
 
 ## 🚀 Quick start
 
-1. Download **`Pivo-1.7.6-win64.zip`** from [Releases](https://github.com/sunsetcomp/Pivo/releases/latest) and unpack it.
+1. Download **`Pivo-1.7.7-win64.zip`** from [Releases](https://github.com/sunsetcomp/Pivo/releases/latest) and unpack it.
 2. Build the Pivo runtime from source (`cargo build --release -p larp` → `pivo.exe`) or use an existing VODKA runtime folder (`vodka.exe`).
 3. Start **Pivo Launcher.exe** — the honey window opens; use **Add Port / Build** to select the runtime folder and the game folder (`game_scarlett_master.exe`).
 4. Pick a profile or press **✨ Auto-optimize**, choose an in-game menu theme, and press **Play**.
