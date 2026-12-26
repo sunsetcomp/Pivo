@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T08:28:38.838Z",
+  "generatedAt": "2026-12-26T15:12:53.425Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-26T01:41:59Z"
+    "pushedAt": "2026-12-26T08:28:41Z"
   },
   "releaseCount": 18,
   "latestRelease": {
@@ -20,10 +20,10 @@
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.8.0",
     "publishedAt": "2026-12-26T00:42:33Z",
     "prerelease": false,
-    "downloads": 38,
-    "packageDownloads": 24,
-    "installerDownloads": 15,
-    "sourceDownloads": 9,
+    "downloads": 74,
+    "packageDownloads": 53,
+    "installerDownloads": 41,
+    "sourceDownloads": 12,
     "assetsCount": 4,
     "packageAssetsCount": 2,
     "assets": [
@@ -37,30 +37,30 @@
       {
         "name": "Pivo-1.8.0-win64.zip",
         "kind": "installer",
-        "downloads": 15,
+        "downloads": 41,
         "sizeMb": 330.2,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.8.0/Pivo-1.8.0-win64.zip"
       },
       {
         "name": "Pivo-Source-1.8.0.zip",
         "kind": "source",
-        "downloads": 9,
+        "downloads": 12,
         "sizeMb": 23.7,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.8.0/Pivo-Source-1.8.0.zip"
       },
       {
         "name": "SHA256SUMS.txt",
         "kind": "checksum",
-        "downloads": 11,
+        "downloads": 18,
         "sizeMb": 0,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.8.0/SHA256SUMS.txt"
       }
     ]
   },
-  "totalDownloads": 1660,
-  "packageDownloads": 309,
-  "installerDownloads": 201,
-  "sourceDownloads": 108,
+  "totalDownloads": 1698,
+  "packageDownloads": 338,
+  "installerDownloads": 227,
+  "sourceDownloads": 111,
   "releases": [
     {
       "tag": "v1.8.0",
@@ -68,10 +68,10 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.8.0",
       "publishedAt": "2026-12-26T00:42:33Z",
       "prerelease": false,
-      "downloads": 38,
-      "packageDownloads": 24,
-      "installerDownloads": 15,
-      "sourceDownloads": 9,
+      "downloads": 74,
+      "packageDownloads": 53,
+      "installerDownloads": 41,
+      "sourceDownloads": 12,
       "assetsCount": 4,
       "packageAssetsCount": 2,
       "assets": [
@@ -85,21 +85,21 @@
         {
           "name": "Pivo-1.8.0-win64.zip",
           "kind": "installer",
-          "downloads": 15,
+          "downloads": 41,
           "sizeMb": 330.2,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.8.0/Pivo-1.8.0-win64.zip"
         },
         {
           "name": "Pivo-Source-1.8.0.zip",
           "kind": "source",
-          "downloads": 9,
+          "downloads": 12,
           "sizeMb": 23.7,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.8.0/Pivo-Source-1.8.0.zip"
         },
         {
           "name": "SHA256SUMS.txt",
           "kind": "checksum",
-          "downloads": 11,
+          "downloads": 18,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.8.0/SHA256SUMS.txt"
         }
@@ -584,7 +584,7 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.3.0",
       "publishedAt": "2026-12-21T07:44:21Z",
       "prerelease": false,
-      "downloads": 158,
+      "downloads": 160,
       "packageDownloads": 8,
       "installerDownloads": 4,
       "sourceDownloads": 4,
@@ -594,7 +594,7 @@
         {
           "name": "banner.png",
           "kind": "image",
-          "downloads": 145,
+          "downloads": 147,
           "sizeMb": 0.2,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.3.0/banner.png"
         },
