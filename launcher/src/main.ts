@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { t, setLang, getLang, LANG_ORDER, LANG_SHORT, LANG_NAMES, type Lang } from "./i18n";
 import "./style.css";
 import "./vodka.css";
@@ -53,6 +53,9 @@ let runtime = "";
 let runtimeKind = "none";
 let gameDir = "";
 let profile: Any = { profile: "s", fps: "60", budget: 0, upscaler: "dlss", mode: "quality", fg: "2x", gen: "dlss", reflex: "boost", tex: "full", res: "default", extra: { rt: "off", vsync: "off" } };
+// Named settings profiles (VODKA 0.9.2 style): stored in <data>\profiles.json.
+let savedProfiles: Record<string, Any> = {};
+let activeProfileName = "Default";
 let gameState = "ready";
 let running = false;
 let page = "home";
@@ -1259,11 +1262,46 @@ async function preload(p: string) {
   }
 }
 
+async function loadProfilesStore() {
+  try {
+    const r = await invite<Any>("profiles_get");
+    if (r && typeof r === "object") {
+      savedProfiles = (r.profiles && typeof r.profiles === "object" && !Array.isArray(r.profiles)) ? r.profiles : {};
+      activeProfileName = (typeof r.active === "string" && r.active) ? r.active : "Default";
+      if (activeProfileName !== "Default" && !savedProfiles[activeProfileName]) activeProfileName = "Default";
+    }
+  } catch { /* ignore */ }
+}
+
+async function persistProfilesStore() {
+  try {
+    const r = await invite<Any>("profiles_save", { active: activeProfileName, profiles: savedProfiles });
+    if (r && r.ok) {
+      savedProfiles = (r.profiles && typeof r.profiles === "object") ? r.profiles : savedProfiles;
+      activeProfileName = typeof r.active === "string" ? r.active : activeProfileName;
+    }
+  } catch { /* ignore */ }
+}
+
+function snapshotProfile(): Any {
+  try { return JSON.parse(JSON.stringify(profile || {})); } catch { return { ...profile }; }
+}
+
+function loadProfileSnapshot(p: Any) {
+  if (!p || typeof p !== "object") return;
+  let copy: Any = {};
+  try { copy = JSON.parse(JSON.stringify(p)); } catch { copy = { ...p }; }
+  for (const k of Object.keys(profile)) delete profile[k];
+  Object.assign(profile, { profile: "s", fps: "60", budget: 0, upscaler: "dlss", mode: "quality", fg: "2x", gen: "dlss", reflex: "boost", tex: "full", res: "default", extra: {} }, copy);
+  if (!profile.extra || typeof profile.extra !== "object") profile.extra = {};
+}
+
 async function loadProfileFromBackend() {
   try {
     const p = await invite<any>("get_profile");
     if (p) profile = { ...profile, ...p };
     if (!profile.extra || typeof profile.extra !== "object") profile.extra = {};
+    await loadProfilesStore();
   } catch { /* ignore */ }
 }
 
@@ -2339,8 +2377,30 @@ function renderSettings(): string {
        <button type="button" class="settings-tab ${settingsSection === "look" ? "active" : ""}" data-settings-tab="look"><span class="settings-tab-ic">${stIcon("look")}</span><span>${esc(L("Интерфейс", "Interface", "Oberfläche", "Interfaz"))}</span></button>
        <button type="button" class="settings-tab ${settingsSection === "folders" ? "active" : ""}" data-settings-tab="folders"><span class="settings-tab-ic">${stIcon("folders")}</span><span>${esc(L("Папки", "Folders", "Ordner", "Carpetas"))}</span></button>
        <button type="button" class="settings-tab ${settingsSection === "extra" ? "active" : ""}" data-settings-tab="extra"><span class="settings-tab-ic">${stIcon("extra")}</span><span>${esc(L("Дополнительно", "Extra settings", "Erweiterte Einstellungen", "Ajustes extra"))}</span></button>`;
+  const profileNames = Object.keys(savedProfiles).filter((n) => n !== "Default").sort((a, b) => a.localeCompare(b));
+  const profileBar = `<div class="pivo-profiles" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line,#2a2a2a)">
+        <label style="display:block;font-weight:600;margin-bottom:6px">${esc(L("Профиль настроек", "Settings profile", "Einstellungsprofil", "Perfil de ajustes"))}</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="pivoProfileSel" class="input select" style="max-width:240px" aria-label="${esc(L("Профиль настроек", "Settings profile", "Einstellungsprofil", "Perfil de ajustes"))}">
+            <option value="Default"${activeProfileName === "Default" ? " selected" : ""}>${esc(L("Стандартный", "Default", "Standard", "Predeterminado"))}</option>
+            ${profileNames.map((n) => `<option value="${esc(n)}"${activeProfileName === n ? " selected" : ""}>${esc(n)}</option>`).join("")}
+            <option value="">${esc(L("Новый профиль…", "New profile…", "Neues Profil…", "Nuevo perfil…"))}</option>
+          </select>
+          <button type="button" class="btn small ghost" id="pivoProfileImport" title="${esc(L("Импортировать профиль из JSON (Pivo или VODKA 0.9.2)", "Import profile from JSON (Pivo or VODKA 0.9.2)", "Profil aus JSON importieren (Pivo oder VODKA 0.9.2)", "Importar perfil desde JSON (Pivo o VODKA 0.9.2)"))}">${esc(L("Импорт", "Import", "Importieren", "Importar"))}</button>
+          <button type="button" class="btn small ghost" id="pivoProfileExport" title="${esc(L("Экспортировать профиль в JSON", "Export profile to JSON", "Profil als JSON exportieren", "Exportar perfil a JSON"))}">${esc(L("Экспорт", "Export", "Exportieren", "Exportar"))}</button>
+          <button type="button" class="btn small ghost" id="pivoProfileRename" ${activeProfileName === "Default" ? "disabled" : ""}>${esc(L("Переименовать", "Rename", "Umbenennen", "Renombrar"))}</button>
+          <button type="button" class="btn small ghost" id="pivoProfileDelete" ${activeProfileName === "Default" ? "disabled" : ""}>${esc(L("Удалить", "Delete", "Löschen", "Eliminar"))}</button>
+        </div>
+        <form id="pivoProfileNew" style="display:none;gap:8px;margin-top:8px;align-items:center">
+          <input class="input" id="pivoProfileName" maxlength="40" autocomplete="off" placeholder="${esc(L("Имя профиля", "Profile name", "Profilname", "Nombre del perfil"))}" />
+          <button type="submit" class="btn small primary">OK</button>
+          <button type="button" class="btn small ghost" id="pivoProfileCancel">${esc(L("Отмена", "Cancel", "Abbrechen", "Cancelar"))}</button>
+        </form>
+        <div class="hint" style="margin-top:6px">${esc(L("Настройки сохраняются в выбранный профиль. Профиль экспортируется в JSON и импортируется на другом ПК; поддерживается и формат профилей VODKA 0.9.2.", "Settings save into the selected profile. A profile can be exported to JSON and imported on another PC; the VODKA 0.9.2 profile format is supported too.", "Einstellungen werden im gewählten Profil gespeichert. Ein Profil wird als JSON exportiert und auf einem anderen PC importiert; das VODKA-0.9.2-Profilformat wird ebenfalls unterstützt.", "Los ajustes se guardan en el perfil seleccionado. El perfil se exporta a JSON y se importa en otro PC; también se admite el formato de perfiles de VODKA 0.9.2."))}</div>
+      </div>`;
   const gameCard = `<div class="card">
         <div class="card-head"><h3>${esc(t("set.profile"))}</h3></div>
+        ${profileBar}
         ${seg("profile", pr.profile, [["s", "Series S"], ["x", "Series X"], ["pro", "PS5 Pro"]])}
         <div class="field"><label>${esc(t("set.fps"))}</label>${seg("fps", pr.fps, fpsOpts)}</div>
         <div class="field"><label>${esc(t("set.budget"))}</label>
@@ -2448,6 +2508,10 @@ async function saveProfileFlow(silent = false) {
     const res = await invite("save_profile", { profile: copy });
     if (res && res.ok) {
       await persist({ profile: copy.profile, runtime } as Any);
+      if (activeProfileName !== "Default" && savedProfiles[activeProfileName]) {
+        savedProfiles[activeProfileName] = snapshotProfile();
+        await persistProfilesStore();
+      }
       if (!silent) {
         const files: string[] = [];
         if (res.settings) files.push("settings.ini");
@@ -2601,6 +2665,101 @@ function bindSettings() {
       profile.extra[sel.dataset.xfield || ""] = sel.value;
       playCue("click");
     });
+  });
+  const profSel = $("#pivoProfileSel") as HTMLSelectElement | null;
+  const profForm = $("#pivoProfileNew") as HTMLFormElement | null;
+  const profNameInput = $("#pivoProfileName") as HTMLInputElement | null;
+  let profileFormMode: "create" | "rename" = "create";
+  const hideProfileForm = () => { if (profForm) profForm.style.display = "none"; };
+  const showProfileForm = (mode: "create" | "rename") => {
+    if (!profForm || !profNameInput) return;
+    profileFormMode = mode;
+    profForm.style.display = "flex";
+    profNameInput.value = mode === "rename" ? activeProfileName : "";
+    profNameInput.focus();
+    profNameInput.select();
+  };
+  profSel?.addEventListener("change", async () => {
+    const val = profSel.value;
+    if (val === "") {
+      if (profSel) profSel.value = activeProfileName;
+      showProfileForm("create");
+      return;
+    }
+    if (val === activeProfileName) return;
+    if (val !== "Default" && savedProfiles[val]) {
+      activeProfileName = val;
+      loadProfileSnapshot(savedProfiles[val]);
+      await saveProfileFlow(true);
+    } else {
+      activeProfileName = "Default";
+    }
+    await persistProfilesStore();
+    playCue("ok");
+    paint(false);
+  });
+  $("#pivoProfileRename")?.addEventListener("click", () => { if (activeProfileName !== "Default") showProfileForm("rename"); });
+  $("#pivoProfileCancel")?.addEventListener("click", hideProfileForm);
+  profForm?.addEventListener("submit", async (e: Event) => {
+    e.preventDefault();
+    const raw = (profNameInput?.value || "").trim().slice(0, 40);
+    if (!raw) { toast(L("Введите имя профиля", "Enter a profile name", "Gib einen Profilnamen ein", "Escribe un nombre de perfil"), "warn"); return; }
+    const renaming = profileFormMode === "rename" && activeProfileName !== "Default";
+    if (savedProfiles[raw] && !(renaming && raw === activeProfileName)) {
+      toast(L("Профиль с таким именем уже есть", "A profile with that name already exists", "Ein Profil mit diesem Namen existiert bereits", "Ya existe un perfil con ese nombre"), "warn");
+      return;
+    }
+    if (renaming) delete savedProfiles[activeProfileName];
+    activeProfileName = raw;
+    savedProfiles[raw] = snapshotProfile();
+    await persistProfilesStore();
+    hideProfileForm();
+    toast(L("Профиль сохранён: ", "Profile saved: ", "Profil gespeichert: ", "Perfil guardado: ") + raw, "ok");
+    playCue("ok");
+    paint(false);
+  });
+  $("#pivoProfileExport")?.addEventListener("click", async () => {
+    try {
+      const target = await saveDialog({ defaultPath: `${activeProfileName || "Default"}.json`, filters: [{ name: "Pivo profile", extensions: ["json"] }] });
+      if (!target || Array.isArray(target)) return;
+      const res = await invite<Any>("profile_export", { path: target, name: activeProfileName, profile: snapshotProfile() });
+      if (res && res.ok) toast(L("Профиль экспортирован: ", "Profile exported: ", "Profil exportiert: ", "Perfil exportado: ") + res.path, "ok");
+      else toast(L("Не удалось экспортировать профиль", "Could not export the profile", "Profil konnte nicht exportiert werden", "No se pudo exportar el perfil"), "error");
+      playCue("ok");
+    } catch (err) { toast(String(err), "error"); }
+  });
+  $("#pivoProfileImport")?.addEventListener("click", async () => {
+    try {
+      const sel = await openDialog({ multiple: false, filters: [{ name: "Pivo profile", extensions: ["json"] }] });
+      if (!sel || Array.isArray(sel)) return;
+      const res = await invite<Any>("profile_import", { path: sel });
+      if (!res || !res.ok) {
+        toast(L("Не удалось импортировать профиль: неподходящий файл", "Could not import the profile: unsuitable file", "Profil konnte nicht importiert werden: ungeeignete Datei", "No se pudo importar el perfil: archivo no válido"), "error");
+        return;
+      }
+      let name = String(res.name || "Imported").trim().slice(0, 40) || "Imported";
+      let n = 2;
+      const base = name;
+      while (savedProfiles[name]) { name = `${base} (${n})`; n++; }
+      savedProfiles[name] = JSON.parse(JSON.stringify(res.profile));
+      activeProfileName = name;
+      loadProfileSnapshot(res.profile);
+      await saveProfileFlow(true);
+      await persistProfilesStore();
+      toast(L("Профиль импортирован: ", "Profile imported: ", "Profil importiert: ", "Perfil importado: ") + name, "ok");
+      playCue("ok");
+      paint(false);
+    } catch (err) { toast(String(err), "error"); }
+  });
+  $("#pivoProfileDelete")?.addEventListener("click", async () => {
+    if (activeProfileName === "Default") return;
+    const gone = activeProfileName;
+    delete savedProfiles[gone];
+    activeProfileName = "Default";
+    await persistProfilesStore();
+    toast(L("Профиль удалён: ", "Profile deleted: ", "Profil gelöscht: ", "Perfil eliminado: ") + gone, "ok");
+    playCue("ok");
+    paint(false);
   });
   document.querySelectorAll<HTMLElement>(".qbtn").forEach((b) => {
     b.addEventListener("click", async () => {

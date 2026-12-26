@@ -1805,3 +1805,192 @@ mod tests {
         assert!(!valid_res("9999x500"));
     }
 }
+
+
+// ---------- Settings profiles (import / export, VODKA 0.9.2 style) ----------
+
+const MAX_PROFILE_FILE_BYTES: u64 = 256 * 1024;
+
+fn profiles_store_path(state: &AppState) -> PathBuf {
+    state.data.join("profiles.json")
+}
+
+fn clean_profile_name(name: &str) -> String {
+    name.trim().chars().take(40).collect()
+}
+
+/// Named settings profiles stored in `<data>\profiles.json`:
+/// `{ "active": "Name", "profiles": { "Name": { profile object } } }`.
+#[tauri::command]
+pub fn profiles_get(state: tauri::State<'_, AppState>) -> Value {
+    let text = fs::read_to_string(profiles_store_path(&state)).unwrap_or_default();
+    let text = text.trim_start_matches('\u{feff}');
+    let v: Value = serde_json::from_str(text).unwrap_or_else(|_| json!({}));
+    let active = v["active"].as_str().unwrap_or("Default").trim().to_string();
+    let mut profiles = serde_json::Map::new();
+    if let Some(map) = v["profiles"].as_object() {
+        for (k, val) in map.iter() {
+            let name = clean_profile_name(k);
+            if !name.is_empty() && name != "Default" && val.is_object() {
+                profiles.insert(name, val.clone());
+            }
+        }
+    }
+    let active = if active == "Default" || profiles.contains_key(&active) { active } else { "Default".to_string() };
+    json!({ "active": active, "profiles": profiles })
+}
+
+#[tauri::command]
+pub fn profiles_save(state: tauri::State<'_, AppState>, active: String, profiles: Value) -> Value {
+    let mut clean = serde_json::Map::new();
+    if let Some(map) = profiles.as_object() {
+        for (k, val) in map.iter() {
+            let name = clean_profile_name(k);
+            if !name.is_empty() && name != "Default" && val.is_object() {
+                clean.insert(name, val.clone());
+            }
+        }
+    }
+    let active = clean_profile_name(&active);
+    let active = if active == "Default" || clean.contains_key(&active) { active } else { "Default".to_string() };
+    let out = json!({ "active": active, "profiles": clean });
+    let ok = serde_json::to_string_pretty(&out)
+        .ok()
+        .map(|s| fs::create_dir_all(state.data.as_path()).is_ok() && fs::write(profiles_store_path(&state), s).is_ok())
+        .unwrap_or(false);
+    json!({ "ok": ok, "active": active, "profiles": clean })
+}
+
+/// Writes the profile as a shareable JSON file (same idea as VODKA 0.9.2 export).
+#[tauri::command]
+pub fn profile_export(path: String, name: String, profile: Value) -> Value {
+    let mut p = PathBuf::from(path.trim());
+    if p.as_os_str().is_empty() {
+        return json!({ "ok": false, "error": "empty_path" });
+    }
+    if p.extension().is_none() {
+        p.set_extension("json");
+    }
+    let name = clean_profile_name(&name);
+    let body = json!({
+        "app": "Pivo",
+        "kind": "pivo-profile",
+        "version": 1,
+        "name": if name.is_empty() { "Default".to_string() } else { name },
+        "profile": profile,
+    });
+    let Ok(text) = serde_json::to_string_pretty(&body) else {
+        return json!({ "ok": false, "error": "serialize" });
+    };
+    match fs::write(&p, text) {
+        Ok(_) => json!({ "ok": true, "path": p.to_string_lossy() }),
+        Err(e) => json!({ "ok": false, "error": e.to_string() }),
+    }
+}
+
+/// Converts an exported VODKA 0.9.2 profile (`{ "name", "launch", "settings" }`)
+/// into a Pivo profile object.
+fn profile_from_vodka(v: &Value) -> Option<Value> {
+    let launch = v.get("launch")?.as_object()?;
+    let settings = v.get("settings").and_then(|s| s.as_object());
+    let mut p = json!({
+        "profile": if launch.get("console").and_then(|x| x.as_str()) == Some("series-x") { "x" } else { "s" },
+        "fps": "60", "budget": 0, "upscaler": "dlss", "mode": "quality",
+        "fg": "2x", "gen": "dlss", "reflex": "boost", "tex": "full", "res": "default",
+        "extra": {}
+    });
+    if let Some(b) = launch.get("streamBudget").and_then(|x| x.as_i64()) {
+        if (512..=16384).contains(&b) {
+            p["budget"] = json!(b);
+        }
+    }
+    if let Some(r) = launch.get("resolution").and_then(|x| x.as_str()) {
+        if valid_res(r) {
+            p["res"] = json!(r);
+        }
+    }
+    let mut extra = serde_json::Map::new();
+    if let Some(rt) = launch.get("rt").and_then(|x| x.as_str()) {
+        extra.insert("rt".into(), json!(rt));
+    }
+    if let Some(vs) = launch.get("vsync").and_then(|x| x.as_bool()) {
+        extra.insert("vsync".into(), json!(if vs { "on" } else { "off" }));
+    }
+    if let Some(st) = settings {
+        for (ini_key, field) in [
+            ("upscaler", "upscaler"),
+            ("upscaler_mode", "mode"),
+            ("frame_generation", "fg"),
+            ("frame_generator", "gen"),
+            ("reflex", "reflex"),
+            ("texture_detail", "tex"),
+        ] {
+            if let Some(val) = st.get(ini_key).and_then(|x| x.as_str()) {
+                if !val.is_empty() && val != "default" {
+                    p[field] = json!(val);
+                }
+            }
+        }
+        if let Some(fr) = st.get("frame_rate").and_then(|x| x.as_str()) {
+            if ["30", "40", "60"].contains(&fr) {
+                p["fps"] = json!(fr);
+            }
+        }
+        for (ini_key, field) in EXTRA_KEYS {
+            if let Some(val) = st.get(*ini_key).and_then(|x| x.as_str()) {
+                if !val.is_empty() && val != "default" {
+                    extra.insert((*field).to_string(), json!(val));
+                }
+            }
+        }
+    }
+    p["extra"] = Value::Object(extra);
+    Some(p)
+}
+
+/// Reads a Pivo profile JSON (or a VODKA 0.9.2 exported profile) for import.
+#[tauri::command]
+pub fn profile_import(path: String) -> Value {
+    let p = PathBuf::from(path.trim());
+    let Ok(meta) = fs::metadata(&p) else {
+        return json!({ "ok": false, "error": "not_found" });
+    };
+    if !meta.is_file() || meta.len() > MAX_PROFILE_FILE_BYTES {
+        return json!({ "ok": false, "error": "too_large" });
+    }
+    let Ok(bytes) = fs::read(&p) else {
+        return json!({ "ok": false, "error": "read" });
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    let text = text.trim_start_matches('\u{feff}').trim();
+    let Ok(v) = serde_json::from_str::<Value>(text) else {
+        return json!({ "ok": false, "error": "invalid_json" });
+    };
+    if !v.is_object() {
+        return json!({ "ok": false, "error": "invalid_profile" });
+    }
+    let (name_hint, mut prof) = if v.get("profile").is_some_and(|x| x.is_object()) {
+        (v["name"].as_str().unwrap_or("").to_string(), v["profile"].clone())
+    } else if v.get("launch").is_some_and(|x| x.is_object()) && v.get("settings").is_some_and(|x| x.is_object()) {
+        (v["name"].as_str().unwrap_or("").to_string(), match profile_from_vodka(&v) {
+            Some(conv) => conv,
+            None => return json!({ "ok": false, "error": "invalid_profile" }),
+        })
+    } else if v.get("fps").is_some() || v.get("extra").is_some() || v.get("upscaler").is_some() {
+        ("".to_string(), v.clone())
+    } else {
+        return json!({ "ok": false, "error": "invalid_profile" });
+    };
+    if !prof.is_object() {
+        return json!({ "ok": false, "error": "invalid_profile" });
+    }
+    if let Some(pr) = prof.get("profile").and_then(|x| x.as_str()) {
+        if !matches!(pr, "s" | "x" | "pro") {
+            prof["profile"] = json!("s");
+        }
+    }
+    let fallback = p.file_stem().and_then(|s| s.to_str()).unwrap_or("Imported").to_string();
+    let name = clean_profile_name(if name_hint.trim().is_empty() { &fallback } else { &name_hint });
+    let name = if name.is_empty() { "Imported".to_string() } else { name };
+    json!({ "ok": true, "name": name, "profile": prof })
+}

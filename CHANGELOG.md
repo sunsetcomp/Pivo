@@ -7,6 +7,7 @@
 - **Pivo additions kept on top of 0.9.2:** warm-start manifest pre-skip (`pre_skip_manifest`), borrowed-key pipeline lookup and bounded pipeline-name index, cut-PSO predictions on by default, wider 6 GiB+ VRAM reserve, bounded root signature cache, CPU/RAM-scaled in-world pipeline concurrency, and the Pivo in-game look (Honey default theme, PIVO branding and version in the F9/F10 menus).
 - **Launcher — PS5 Pro profile:** the console profile selector now offers Series S, Series X and PS5 Pro. PS5 Pro applies Series X plus the VODKA 0.9.2 Pro detail overrides (Ray Reconstruction on NVIDIA, Reflex Boost on NVIDIA); switching away removes the overrides still at their Pro values.
 - **Launcher — VODKA 0.9.2 settings:** the Pivo launcher profile now also covers smooth frame pacing, ray reconstruction, raw and full reflections, the Neural Rendering options, frame warp and reach, texture sharpness, anisotropic filtering and the Pro detail settings, written into `settings.ini`.
+- **Launcher — settings profiles:** the Settings → Game profile page has a settings profile bar (VODKA 0.9.2 style): pick a named profile, create / rename / delete it, import a profile from JSON and export it to JSON; named profiles are stored in `<data>\profiles.json`, import accepts Pivo and VODKA 0.9.2 profile files.
 - **Version:** runtime and launcher report 1.8.0.
 
 ## 1.7.7 — 2026-12-25
