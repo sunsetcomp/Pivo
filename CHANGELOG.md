@@ -1,5 +1,14 @@
 # Pivo Changelog
 
+## 1.8.0 — 2026-12-26
+
+### Changed
+- **VODKA 0.9.2 base:** the runtime is rebased from VODKA 0.8.1 onto VODKA 0.9.2. This brings the upstream 0.9.2 feature set: Ray Reconstruction and raw reflections, Neural Rendering (DLSS 5) with its resolution/passes/style/strength/detail/auto-mask/preset controls, Reflex 2 Frame Warp, smooth frame pacing, texture sharpness, 16x anisotropic filtering, full-detail reflections, DualSense controller settings and remapping, mod profiles, and the reworked GPU pipeline admission model (the PC decides the worker count, free memory only moves admission).
+- **Pivo additions kept on top of 0.9.2:** warm-start manifest pre-skip (`pre_skip_manifest`), borrowed-key pipeline lookup and bounded pipeline-name index, cut-PSO predictions on by default, wider 6 GiB+ VRAM reserve, bounded root signature cache, CPU/RAM-scaled in-world pipeline concurrency, and the Pivo in-game look (Honey default theme, PIVO branding and version in the F9/F10 menus).
+- **Launcher — PS5 Pro profile:** the console profile selector now offers Series S, Series X and PS5 Pro. PS5 Pro applies Series X plus the VODKA 0.9.2 Pro detail overrides (Ray Reconstruction on NVIDIA, Reflex Boost on NVIDIA); switching away removes the overrides still at their Pro values.
+- **Launcher — VODKA 0.9.2 settings:** the Pivo launcher profile now also covers smooth frame pacing, ray reconstruction, raw and full reflections, the Neural Rendering options, frame warp and reach, texture sharpness, anisotropic filtering and the Pro detail settings, written into `settings.ini`.
+- **Version:** runtime and launcher report 1.8.0.
+
 ## 1.7.7 — 2026-12-25
 
 ### Improved
@@ -68,159 +77,159 @@
 - `cargo test` (29 launcher tests).
 - `npm run tauri build` produced `pivo-launcher.exe` 1.7.0.
 
-## 1.6.0 — 2026-12-21
-
-### Changed
-- **Standalone launcher:** removed the Runners section, third-party launcher selection and alternate skins. Pivo Launcher finds the Pivo runtime (`pivo.exe`), detects the GTA VI folder and starts the game directly.
-- **New Pivo Dark interface:** sidebar (Play / Tools / System), hero banner, charcoal cards with amber accents and a bottom launch dock. Removed General chat, AI chat, News and the startup popup.
-- **Pivo in-game menus:** F9 performance overlay and F10 settings use the Pivo mark and `PIVO <version>`; the game window title is `PIVO`; Honey is the default palette.
-
-### Added
-- **Launcher star reminder:** after the second successful game launch, Pivo asks once (RU/EN/DE/ES) to star the repository. "Later" waits 7 days; state is stored in `ui.json`.
-- README: star request near the top and a link in the footer.
-
-### Fixed
-- **DLSS NR model paths with 8.3 short names:** short path components are expanded before the folder is compared with the handle-resolved path.
-- **Runtime test build:** `shader_output` tests use `CARGO_BIN_EXE_pivo`.
-
-### Verified
-- `cargo build --release -p larp` produced `pivo.exe`.
-- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys), launcher `cargo test` (29 tests).
-- `npm run tauri build` produced `pivo-launcher.exe` 1.6.0.
-- Game launch verified: launcher -> Pivo runtime -> GTA VI rendered frames.
-
-## 1.5.0 — 2026-12-21
-
-### Changed
-- **Runtime PSO prediction:** exact cutscene PSO pairs (`LARP_CUT_PSO_PRELOAD`) are now on by default on native Windows in Auto preload mode, bounded by the existing 64-key limit and memory-headroom checks; set `LARP_CUT_PSO_PRELOAD=0` to disable. The broader `LARP_WARM_SIBLINGS` prediction stays opt-in.
-- **Runtime submission release:** non-blocking held-list release (`LARP_OPT_RELEASE_HELD`) is now on by default; queue calls, the helper and the value watcher no longer wait for another drain pass at a held lock. Set `LARP_OPT_RELEASE_HELD=0` for the old behaviour.
-
-### Verified
-- `cargo test --locked -p larp-gpu --lib`: 1850 passed (2 unrelated DLSS model-path tests fail in this environment).
-- `cargo check --locked -p larp` succeeds; version **1.5.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
-
-## 1.4.0 — 2026-12-21
-
-### Changed
-- **FPS-first defaults from profiling:** VRAM budget now defaults to **Auto** (0) in the launcher, all presets and the Rust profile defaults. Pivo writes `streamBudget` / `--stream-budget` only when a manual 512–16384 MB value is selected and removes the old `stream_budget` key at Auto. Profiling on 2026-12-14 showed forced `streamBudget 3800` and `cardBudget 7200` increased VRAM and lowered GPU utilization versus Auto.
-- **RT and VSync off by default** for new/reset profiles and for older profiles missing those keys; Auto-Optimize already disabled RT.
-- Budget slider, descriptions and What's New now explain Auto VRAM in all four launcher languages.
-- Version **1.4.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
-
-### Verified
-- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
-- `cargo test` (28 launcher tests) and `cargo clippy -- -D warnings`.
-- `npm run tauri build` rebuilt `pivo-launcher.exe` 1.4.0 with the Pivo icon.
-
-## 1.3.0 — 2026-12-21
-
-### Fixed
-- **Unique users counter:** `register_user` now sends `{ userId }` (Tauri camelCase) instead of `user_id`, so the backend accepts the device ID and updates the shared counter.
-- **Overlay language/theme sync:** the overlay now defaults to English (matching the launcher default) instead of Russian when `pivo.lang` is missing. Changing language, theme, custom palette or skin reloads an open overlay, so it never stays on stale labels/colors.
-
-### Code quality
-- Removed unused imports, dead variables and dead UI helpers from `main.ts` and `overlay.ts`.
-- Enabled `noUnusedLocals` and `noUnusedParameters` in `launcher/tsconfig.json` — TypeScript now rejects dead code in builds and CI.
-- Version **1.3.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
-
-### Verified
-- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
-- `cargo test` (28 launcher tests) and `cargo clippy -- -D warnings`.
-- `npm run tauri build` rebuilt `pivo-launcher.exe` 1.3.0 with the Pivo icon.
-
-## 1.2.0 — 2026-12-21
-
-### Changed
-- **New Pivo identity:** introduced the beer-mug logo across the project — site, README/banner, launcher header, splash, overlay, port icons, favicon, avatars and the embedded `Pivo Launcher.exe` icon.
-- **Rebuilt website:** new responsive design with a clear hero, latest-release card, release history and separate Launcher UI languages vs GitHub Linguist code composition panels.
-- **Verified statistics:** the site and README now show only public GitHub data. Removed device/install telemetry, contributors/commit charts and stale claims; downloads are split into total release downloads (all assets) and package zips (launcher + source archives), with auto-updated badges and overview card.
-- **Launcher icon tracking:** `launcher/src-tauri/build.rs` now tracks `icons/icon.ico`, so rebuilding always embeds the current application icon.
-- **Version reporting:** `pivo_upstream_info` now takes the launcher version from `APP_VERSION` instead of a hardcoded string.
-- Updated README, banner, site fallbacks and release metadata for 1.2.0.
-
-### Verified
-- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
-- `cargo test` and `cargo clippy -- -D warnings` in `launcher/src-tauri`; `npm run tauri build` rebuilt `pivo-launcher.exe` 1.2.0 with the new icon.
-
-## 1.1.2 — 2026-12-20
-
-### Fixed
-- **Pivo Launcher did not open (hidden window).** The previous release binary was built with plain `cargo build --release`, so Tauri compiled without the embedded frontend (`custom-protocol`) and WebView2 tried to load `http://127.0.0.1:1430`, where no Vite server was running. The main window therefore stayed hidden behind `visible: false` forever.
-- Launcher is now built with `npm run tauri build` (Tauri CLI, embedded assets + custom protocol) — verified: window opens with title **Pivo**, `Responding=True`, `data/game-dir.txt` and `ui.json` are created on a clean folder.
-- README build instructions updated to `npm run tauri build` so future builds cannot repeat the mistake.
-
-### Added
-- **Pivo is now a standalone runtime:** `apps/larp` builds `pivo.exe` (renamed from `vodka.exe`). Pivo Launcher detects Pivo runtime folders, `pivo.exe` and `vodka.exe`, and launches the game directly with `pivo.exe run <game_scarlett_master.exe> --execute --console series-s|series-x --stream-budget N -- -skipToIIS` — no second VODKA launcher window needed.
-- Runtime kind `pivo` in the launcher (labels, scanning, priority, maintenance, warm-up, logs); legacy `vodka-launcher.exe`-only folders still work as fallback.
-- Site rewrite: Pivo is presented as a standalone GTA VI recomp runtime, version comes from the latest Pivo release, legacy `0.x`/`larp` telemetry rows are hidden, copy and spacing polished.
-
-### Changed
-- Version bumped to 1.1.2; launcher and runtime changes from 1.1.1 are included.
-- README, banner and site copy present Pivo as a standalone runtime (VODKA is the upstream base, not Pivo's version).
-
-## 1.1.1 — 2026-12-20
-
-### Runtime code optimizations (crates/larp-gpu, crates/larp-overlay)
-- **Texture LOD policy (`mip_bias.rs`):** Pivo now defaults to a mild `+0.5` sampler LOD bias when `LARP_MIP_BIAS` is unset. Based on saved profiling (`pivo-profiling-20261216`) where the game held 90–95% of 8 GB VRAM while the GPU was not pegged, this trades a touch of texture sharpness for lower texture bandwidth and working set. Opt out with `LARP_MIP_BIAS=off` or `LARP_MIP_BIAS=0`; explicit values and `auto` / `auto-soft` work as before.
-- **VRAM headroom (`cardmem.rs`):** texture-heap reserve widened from 1/16 to 1/12 of the budget, bounds raised to 320 MB – 1280 MB. On 8 GB cards this keeps more free VRAM for the compositor (dwm/video wallpaper) and reduces thrash under pressure.
-- **Honey by default (`larp-overlay/src/theme.rs`):** the runtime's default overlay palette is now Honey even when launched without `LARP_OVERLAY_THEME`.
-- **PGO build script (`scripts/build-pivo-pgo.ps1`):** profile-guided optimization workflow for the runtime (`-Cprofile-generate` → training run → `llvm-profdata merge` → `-Cprofile-use`) on top of the existing Fat LTO + codegen-units=1 release profile.
-- Runtime verification: `cargo check -p larp-gpu`, `cargo test -p larp-overlay`, unit tests for the new default bias.
-
-### Launcher
-- Pivo Launcher 1.1.1 version bump; UI and features from 1.1.0 unchanged.
-
-## 1.1.0 — 2026-12-20
-
-### Added
-- **In-game overlay theme picker:** choose Honey, Ember, Vice, Ocean, Leonida, Obsidian or Zinc in the launcher; the choice is stored in `ui.json` as `overlay_theme` and passed to the runtime via `LARP_OVERLAY_THEME` on launch (and on shader warm-up).
-- **Pivo Auto-Optimize:** one click picks a profile from the detected GPU and VRAM (Quality for 15+ GB / high-end cards, Balance for 10+ GB, Speed for 8 GB and below) and turns RT and VSync off for steadier frame times.
-- **What's New screen:** appears once after each version change and can be reopened from the side panel; lists the release highlights and links to the GitHub release.
-
-### Changed
-- Pivo version line bumped to 1.1.0 (launcher, Rust backend, Tauri config, Cargo manifests, README, banner, release notes).
-- Overlay theme fallback keeps full honey tokens so stock VODKA 0.8.1 runtimes show the same palette as Pivo runtimes.
-
-### Verified
-- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
-- `cargo test` (launcher, including new overlay theme spec test), `cargo clippy -- -D warnings`.
-- `cargo test -p larp-overlay` (46 tests), `cargo check -p larp-gpu`.
-
-## 1.0.1 — 2026-12-20
-
-### Added
-- **Honey in-game overlay theme:** new `honey` preset in `larp-overlay` — the F10 settings menu, performance HUD and notifications now open in Pivo's warm honey palette.
-- Pivo Launcher passes `LARP_OVERLAY_THEME` on every launch (VODKA launcher, direct runtimes and legacy branches) with a full token fallback so even an unmodified VODKA 0.8.1 runtime picks up the colours.
-- **Honey Glass launcher design pass:** warm radial glow background, glass header, gradient active tabs, gradient heading, rounded cards with amber borders, tactile hover states, honey scrollbar and focus rings.
-- `launcher/src/theme.css` design tokens with the `honey` palette, matched by the overlay CSS-parity test.
-
-### Changed
-- Pivo version line bumped to 1.0.1 (launcher, Rust backend, Tauri config, Cargo manifests, README, banner, release notes).
-
-### Verified
-- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
-- `cargo test` (25 launcher tests), `cargo clippy -- -D warnings`, `cargo test -p larp-overlay` (theme parity + contrast tests including `honey`).
-- `pivo-launcher.exe` rebuilt with the honey `P` icon; runtime crates built in debug check.
-
-## 1.0.0 — 2026-12-20
-
-First public Pivo release, built on VODKA 0.8.1.
-
-### Added
-- Pivo Launcher 1.0.0 — rebuilt Tauri 2 desktop front-end with runner auto-detection, hero dashboard, profiles, presets, save import, tweaks with backup/rollback, logs and diagnostics.
-- Honey theme accent layer (`launcher/src/pivo.css`): amber `#f2b02a` accents, gradient play button, cream-ink active tabs.
-- New Pivo identity: Pivo SVG wordmark, avatar, favicon, 1280×640 project banner and a honey `P` application icon embedded in `pivo-launcher.exe`.
-- `PIVOPROF` profile fallback (`data\PIVOPROF\settings.ini`) for FPS, upscaler, frame generation and quality keys when no runtime `settings.ini` is present.
-- Runner list now prioritises Pivo folders.
-- `pivo_upstream_info` command reporting upstream version, license and launcher build.
-- One-time backup `launcher-config.json.pivo-original` before Pivo edits an existing launcher config.
-- Upstream VODKA docs archive in `docs/upstream/` and upstream changelog in `docs/UPSTREAM-CHANGELOG.md`.
-
-### Changed
-- Launcher product name, identifier (`app.pivo.next`), data directory prefix (`PIVO_BASE_DIR`) and repository links are Pivo-branded.
-- Version alignment: launcher and runtime package version 1.0.0; upstream runtime remains VODKA 0.8.1.
-- Launcher default language set remains 15 locales; stale LarpX strings removed from de/es/uk language packs and the example Lua plugin.
-
-### Verified
-- Frontend: `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys, 194 static keys, no duplicates).
+## 1.6.0 — 2026-12-21
+
+### Changed
+- **Standalone launcher:** removed the Runners section, third-party launcher selection and alternate skins. Pivo Launcher finds the Pivo runtime (`pivo.exe`), detects the GTA VI folder and starts the game directly.
+- **New Pivo Dark interface:** sidebar (Play / Tools / System), hero banner, charcoal cards with amber accents and a bottom launch dock. Removed General chat, AI chat, News and the startup popup.
+- **Pivo in-game menus:** F9 performance overlay and F10 settings use the Pivo mark and `PIVO <version>`; the game window title is `PIVO`; Honey is the default palette.
+
+### Added
+- **Launcher star reminder:** after the second successful game launch, Pivo asks once (RU/EN/DE/ES) to star the repository. "Later" waits 7 days; state is stored in `ui.json`.
+- README: star request near the top and a link in the footer.
+
+### Fixed
+- **DLSS NR model paths with 8.3 short names:** short path components are expanded before the folder is compared with the handle-resolved path.
+- **Runtime test build:** `shader_output` tests use `CARGO_BIN_EXE_pivo`.
+
+### Verified
+- `cargo build --release -p larp` produced `pivo.exe`.
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys), launcher `cargo test` (29 tests).
+- `npm run tauri build` produced `pivo-launcher.exe` 1.6.0.
+- Game launch verified: launcher -> Pivo runtime -> GTA VI rendered frames.
+
+## 1.5.0 — 2026-12-21
+
+### Changed
+- **Runtime PSO prediction:** exact cutscene PSO pairs (`LARP_CUT_PSO_PRELOAD`) are now on by default on native Windows in Auto preload mode, bounded by the existing 64-key limit and memory-headroom checks; set `LARP_CUT_PSO_PRELOAD=0` to disable. The broader `LARP_WARM_SIBLINGS` prediction stays opt-in.
+- **Runtime submission release:** non-blocking held-list release (`LARP_OPT_RELEASE_HELD`) is now on by default; queue calls, the helper and the value watcher no longer wait for another drain pass at a held lock. Set `LARP_OPT_RELEASE_HELD=0` for the old behaviour.
+
+### Verified
+- `cargo test --locked -p larp-gpu --lib`: 1850 passed (2 unrelated DLSS model-path tests fail in this environment).
+- `cargo check --locked -p larp` succeeds; version **1.5.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
+
+## 1.4.0 — 2026-12-21
+
+### Changed
+- **FPS-first defaults from profiling:** VRAM budget now defaults to **Auto** (0) in the launcher, all presets and the Rust profile defaults. Pivo writes `streamBudget` / `--stream-budget` only when a manual 512–16384 MB value is selected and removes the old `stream_budget` key at Auto. Profiling on 2026-12-14 showed forced `streamBudget 3800` and `cardBudget 7200` increased VRAM and lowered GPU utilization versus Auto.
+- **RT and VSync off by default** for new/reset profiles and for older profiles missing those keys; Auto-Optimize already disabled RT.
+- Budget slider, descriptions and What's New now explain Auto VRAM in all four launcher languages.
+- Version **1.4.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` (28 launcher tests) and `cargo clippy -- -D warnings`.
+- `npm run tauri build` rebuilt `pivo-launcher.exe` 1.4.0 with the Pivo icon.
+
+## 1.3.0 — 2026-12-21
+
+### Fixed
+- **Unique users counter:** `register_user` now sends `{ userId }` (Tauri camelCase) instead of `user_id`, so the backend accepts the device ID and updates the shared counter.
+- **Overlay language/theme sync:** the overlay now defaults to English (matching the launcher default) instead of Russian when `pivo.lang` is missing. Changing language, theme, custom palette or skin reloads an open overlay, so it never stays on stale labels/colors.
+
+### Code quality
+- Removed unused imports, dead variables and dead UI helpers from `main.ts` and `overlay.ts`.
+- Enabled `noUnusedLocals` and `noUnusedParameters` in `launcher/tsconfig.json` — TypeScript now rejects dead code in builds and CI.
+- Version **1.3.0** across launcher, Rust backend, Tauri config, package manifest, README, banner and site.
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` (28 launcher tests) and `cargo clippy -- -D warnings`.
+- `npm run tauri build` rebuilt `pivo-launcher.exe` 1.3.0 with the Pivo icon.
+
+## 1.2.0 — 2026-12-21
+
+### Changed
+- **New Pivo identity:** introduced the beer-mug logo across the project — site, README/banner, launcher header, splash, overlay, port icons, favicon, avatars and the embedded `Pivo Launcher.exe` icon.
+- **Rebuilt website:** new responsive design with a clear hero, latest-release card, release history and separate Launcher UI languages vs GitHub Linguist code composition panels.
+- **Verified statistics:** the site and README now show only public GitHub data. Removed device/install telemetry, contributors/commit charts and stale claims; downloads are split into total release downloads (all assets) and package zips (launcher + source archives), with auto-updated badges and overview card.
+- **Launcher icon tracking:** `launcher/src-tauri/build.rs` now tracks `icons/icon.ico`, so rebuilding always embeds the current application icon.
+- **Version reporting:** `pivo_upstream_info` now takes the launcher version from `APP_VERSION` instead of a hardcoded string.
+- Updated README, banner, site fallbacks and release metadata for 1.2.0.
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` and `cargo clippy -- -D warnings` in `launcher/src-tauri`; `npm run tauri build` rebuilt `pivo-launcher.exe` 1.2.0 with the new icon.
+
+## 1.1.2 — 2026-12-20
+
+### Fixed
+- **Pivo Launcher did not open (hidden window).** The previous release binary was built with plain `cargo build --release`, so Tauri compiled without the embedded frontend (`custom-protocol`) and WebView2 tried to load `http://127.0.0.1:1430`, where no Vite server was running. The main window therefore stayed hidden behind `visible: false` forever.
+- Launcher is now built with `npm run tauri build` (Tauri CLI, embedded assets + custom protocol) — verified: window opens with title **Pivo**, `Responding=True`, `data/game-dir.txt` and `ui.json` are created on a clean folder.
+- README build instructions updated to `npm run tauri build` so future builds cannot repeat the mistake.
+
+### Added
+- **Pivo is now a standalone runtime:** `apps/larp` builds `pivo.exe` (renamed from `vodka.exe`). Pivo Launcher detects Pivo runtime folders, `pivo.exe` and `vodka.exe`, and launches the game directly with `pivo.exe run <game_scarlett_master.exe> --execute --console series-s|series-x --stream-budget N -- -skipToIIS` — no second VODKA launcher window needed.
+- Runtime kind `pivo` in the launcher (labels, scanning, priority, maintenance, warm-up, logs); legacy `vodka-launcher.exe`-only folders still work as fallback.
+- Site rewrite: Pivo is presented as a standalone GTA VI recomp runtime, version comes from the latest Pivo release, legacy `0.x`/`larp` telemetry rows are hidden, copy and spacing polished.
+
+### Changed
+- Version bumped to 1.1.2; launcher and runtime changes from 1.1.1 are included.
+- README, banner and site copy present Pivo as a standalone runtime (VODKA is the upstream base, not Pivo's version).
+
+## 1.1.1 — 2026-12-20
+
+### Runtime code optimizations (crates/larp-gpu, crates/larp-overlay)
+- **Texture LOD policy (`mip_bias.rs`):** Pivo now defaults to a mild `+0.5` sampler LOD bias when `LARP_MIP_BIAS` is unset. Based on saved profiling (`pivo-profiling-20261216`) where the game held 90–95% of 8 GB VRAM while the GPU was not pegged, this trades a touch of texture sharpness for lower texture bandwidth and working set. Opt out with `LARP_MIP_BIAS=off` or `LARP_MIP_BIAS=0`; explicit values and `auto` / `auto-soft` work as before.
+- **VRAM headroom (`cardmem.rs`):** texture-heap reserve widened from 1/16 to 1/12 of the budget, bounds raised to 320 MB – 1280 MB. On 8 GB cards this keeps more free VRAM for the compositor (dwm/video wallpaper) and reduces thrash under pressure.
+- **Honey by default (`larp-overlay/src/theme.rs`):** the runtime's default overlay palette is now Honey even when launched without `LARP_OVERLAY_THEME`.
+- **PGO build script (`scripts/build-pivo-pgo.ps1`):** profile-guided optimization workflow for the runtime (`-Cprofile-generate` → training run → `llvm-profdata merge` → `-Cprofile-use`) on top of the existing Fat LTO + codegen-units=1 release profile.
+- Runtime verification: `cargo check -p larp-gpu`, `cargo test -p larp-overlay`, unit tests for the new default bias.
+
+### Launcher
+- Pivo Launcher 1.1.1 version bump; UI and features from 1.1.0 unchanged.
+
+## 1.1.0 — 2026-12-20
+
+### Added
+- **In-game overlay theme picker:** choose Honey, Ember, Vice, Ocean, Leonida, Obsidian or Zinc in the launcher; the choice is stored in `ui.json` as `overlay_theme` and passed to the runtime via `LARP_OVERLAY_THEME` on launch (and on shader warm-up).
+- **Pivo Auto-Optimize:** one click picks a profile from the detected GPU and VRAM (Quality for 15+ GB / high-end cards, Balance for 10+ GB, Speed for 8 GB and below) and turns RT and VSync off for steadier frame times.
+- **What's New screen:** appears once after each version change and can be reopened from the side panel; lists the release highlights and links to the GitHub release.
+
+### Changed
+- Pivo version line bumped to 1.1.0 (launcher, Rust backend, Tauri config, Cargo manifests, README, banner, release notes).
+- Overlay theme fallback keeps full honey tokens so stock VODKA 0.8.1 runtimes show the same palette as Pivo runtimes.
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` (launcher, including new overlay theme spec test), `cargo clippy -- -D warnings`.
+- `cargo test -p larp-overlay` (46 tests), `cargo check -p larp-gpu`.
+
+## 1.0.1 — 2026-12-20
+
+### Added
+- **Honey in-game overlay theme:** new `honey` preset in `larp-overlay` — the F10 settings menu, performance HUD and notifications now open in Pivo's warm honey palette.
+- Pivo Launcher passes `LARP_OVERLAY_THEME` on every launch (VODKA launcher, direct runtimes and legacy branches) with a full token fallback so even an unmodified VODKA 0.8.1 runtime picks up the colours.
+- **Honey Glass launcher design pass:** warm radial glow background, glass header, gradient active tabs, gradient heading, rounded cards with amber borders, tactile hover states, honey scrollbar and focus rings.
+- `launcher/src/theme.css` design tokens with the `honey` palette, matched by the overlay CSS-parity test.
+
+### Changed
+- Pivo version line bumped to 1.0.1 (launcher, Rust backend, Tauri config, Cargo manifests, README, banner, release notes).
+
+### Verified
+- `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys).
+- `cargo test` (25 launcher tests), `cargo clippy -- -D warnings`, `cargo test -p larp-overlay` (theme parity + contrast tests including `honey`).
+- `pivo-launcher.exe` rebuilt with the honey `P` icon; runtime crates built in debug check.
+
+## 1.0.0 — 2026-12-20
+
+First public Pivo release, built on VODKA 0.8.1.
+
+### Added
+- Pivo Launcher 1.0.0 — rebuilt Tauri 2 desktop front-end with runner auto-detection, hero dashboard, profiles, presets, save import, tweaks with backup/rollback, logs and diagnostics.
+- Honey theme accent layer (`launcher/src/pivo.css`): amber `#f2b02a` accents, gradient play button, cream-ink active tabs.
+- New Pivo identity: Pivo SVG wordmark, avatar, favicon, 1280×640 project banner and a honey `P` application icon embedded in `pivo-launcher.exe`.
+- `PIVOPROF` profile fallback (`data\PIVOPROF\settings.ini`) for FPS, upscaler, frame generation and quality keys when no runtime `settings.ini` is present.
+- Runner list now prioritises Pivo folders.
+- `pivo_upstream_info` command reporting upstream version, license and launcher build.
+- One-time backup `launcher-config.json.pivo-original` before Pivo edits an existing launcher config.
+- Upstream VODKA docs archive in `docs/upstream/` and upstream changelog in `docs/UPSTREAM-CHANGELOG.md`.
+
+### Changed
+- Launcher product name, identifier (`app.pivo.next`), data directory prefix (`PIVO_BASE_DIR`) and repository links are Pivo-branded.
+- Version alignment: launcher and runtime package version 1.0.0; upstream runtime remains VODKA 0.8.1.
+- Launcher default language set remains 15 locales; stale LarpX strings removed from de/es/uk language packs and the example Lua plugin.
+
+### Verified
+- Frontend: `npm run build`, `npm test` (8 tests), `npm run check:i18n` (359 keys, 194 static keys, no duplicates).
 - Backend: `cargo test` (25 tests), `cargo clippy -- -D warnings`, release build of `pivo-launcher.exe`.

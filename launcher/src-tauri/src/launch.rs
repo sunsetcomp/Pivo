@@ -568,6 +568,58 @@ const EXTRA_KEYS: &[(&str, &str)] = &[
     ("hair_gpu_memory_budget", "hair"),
     ("vehicle_lod_bias", "lod_bias"),
     ("vehicle_hd_count", "hd_count"),
+    ("frame_pacing", "frame_pacing"),
+    ("ray_reconstruction", "ray_reconstruction"),
+    ("raw_reflections", "raw_reflections"),
+    ("full_reflections", "full_reflections"),
+    ("neural_rendering", "neural_rendering"),
+    ("neural_rendering_scale", "neural_rendering_scale"),
+    ("neural_rendering_passes", "neural_rendering_passes"),
+    ("neural_rendering_style", "neural_rendering_style"),
+    ("neural_rendering_strength", "neural_rendering_strength"),
+    ("neural_rendering_detail", "neural_rendering_detail"),
+    ("neural_rendering_local_tone", "neural_rendering_local_tone"),
+    ("neural_rendering_skin_detail", "neural_rendering_skin_detail"),
+    ("neural_rendering_auto_mask", "neural_rendering_auto_mask"),
+    ("neural_rendering_preset", "neural_rendering_preset"),
+    ("frame_warp", "frame_warp"),
+    ("frame_warp_reach", "frame_warp_reach"),
+    ("texture_sharpness", "texture_sharpness"),
+    ("anisotropic_filtering", "anisotropic_filtering"),
+    ("ray_directional_shadows", "ray_directional_shadows"),
+    ("rt_lod_light_shadows", "rt_lod_light_shadows"),
+    ("rt_dynamic_shadows", "rt_dynamic_shadows"),
+    ("shadow_soft_shadows", "shadow_soft_shadows"),
+    ("directional_screen_space_shadow_quality", "directional_screen_space_shadow_quality"),
+    ("subsurface_scatter_quality", "subsurface_scatter_quality"),
+    ("tessellation", "tessellation"),
+    ("async_compute_enabled", "async_compute_enabled"),
+    ("damage_models_enabled", "damage_models_enabled"),
+    ("decal_quality", "decal_quality"),
+    ("decoration_resolution_shift", "decoration_resolution_shift"),
+    ("deepsurface_quality", "deepsurface_quality"),
+    ("fur_display_quality", "fur_display_quality"),
+    ("hair_simulation_quality", "hair_simulation_quality"),
+    ("texture_streaming_quality", "texture_streaming_quality"),
+    ("ped_max_texture_quality", "ped_max_texture_quality"),
+    ("ped_prop_max_texture_quality", "ped_prop_max_texture_quality"),
+    ("pom_quality", "pom_quality"),
+    ("shadow_alpha_shadow_quality", "shadow_alpha_shadow_quality"),
+    ("shadow_alpha_tinted_shadows", "shadow_alpha_tinted_shadows"),
+    ("shadow_grass_shadows", "shadow_grass_shadows"),
+    ("shadow_long_shadows", "shadow_long_shadows"),
+    ("shadow_particle_shadows", "shadow_particle_shadows"),
+    ("tree_tessellation_enabled", "tree_tessellation_enabled"),
+    ("vehicle_max_texture_quality", "vehicle_max_texture_quality"),
+    ("volumetrics_lighting_quality", "volumetrics_lighting_quality"),
+    ("volumetrics_raymarch_resolution_unclamped", "volumetrics_raymarch_resolution_unclamped"),
+    ("water_lighting_quality", "water_lighting_quality"),
+    ("water_simulation_quality", "water_simulation_quality"),
+    ("water_surface_wave_sim_quality", "water_surface_wave_sim_quality"),
+    ("weapon_max_texture_quality", "weapon_max_texture_quality"),
+    ("map_msaa", "map_msaa"),
+    ("vrs_enabled", "vrs_enabled"),
+    ("timecycle_quality", "timecycle_quality"),
 ];
 
 fn profile_draft_path(state: &AppState) -> PathBuf {
@@ -581,7 +633,11 @@ fn read_profile_draft(state: &AppState) -> Option<Value> {
 }
 
 fn save_profile_draft(state: &AppState, v: &Value) -> Value {
-    let profile = if v["profile"].as_str() == Some("x") { "x" } else { "s" };
+    let profile = match v["profile"].as_str() {
+        Some("x") => "x",
+        Some("pro") => "pro",
+        _ => "s",
+    };
     if let Ok(mut c) = state.cfg.lock() {
         c.profile = profile.to_string();
     }
@@ -720,7 +776,7 @@ fn apply_vodka_launch_config(runtime: &str, v: &Value) -> bool {
     let mut changed = false;
     let launch = j["launch"].as_object_mut().unwrap();
     if let Some(profile) = v["profile"].as_str() {
-        let want = if profile == "x" { "series-x" } else { "series-s" };
+        let want = if profile == "x" || profile == "pro" { "series-x" } else { "series-s" };
         if launch.get("console").and_then(|x| x.as_str()) != Some(want) {
             launch.insert("console".into(), json!(want));
             changed = true;
@@ -775,7 +831,11 @@ fn apply_vodka_launch_config(runtime: &str, v: &Value) -> bool {
 pub fn write_profile_impl(state: &AppState, runtime: &str, v: &Value) -> Value {
     let fps = v["fps"].as_str().unwrap_or("60");
     let budget = v["budget"].as_i64().unwrap_or(0);
-    let profile = v["profile"].as_str().unwrap_or("s");
+    let profile = match v["profile"].as_str() {
+        Some("x") => "x",
+        Some("pro") => "pro",
+        _ => "s",
+    };
     if let Ok(mut c) = state.cfg.lock() {
         c.profile = profile.to_string();
     }
@@ -842,7 +902,7 @@ pub fn write_profile_impl(state: &AppState, runtime: &str, v: &Value) -> Value {
 
 pub fn pivo_upstream_info() -> Value {
     json!({
-        "upstream": "VODKA 0.8.1",
+        "upstream": "VODKA 0.9.2",
         "license": "GPL-3.0-or-later",
         "profile_ini": "data\\PIVOPROF\\settings.ini",
         "launcher": format!("Pivo Launcher {}", crate::state::APP_VERSION)

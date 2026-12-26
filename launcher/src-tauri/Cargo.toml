@@ -1,6 +1,6 @@
 [package]
 name = "pivo-launcher"
-version = "1.7.7"
+version = "1.8.0"
 edition = "2021"
 
 [workspace]

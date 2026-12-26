@@ -11,12 +11,12 @@ import "./vodka8.css";
 import "./pivo.css";
 import "./pivo-dark.css";
 import { PAID_MODELS, DAILY_PAID_LIMIT, MODEL_LABELS, AUTO_ANY_MODELS, resolveAiProvider, paidDailyKey } from "./aiConfig";
-import { PRESET_ORDER, PRESET_MATCH_KEYS, V8_DEFAULTS, matchPreset, presetProfile, type PresetKey } from "./presets";
+import { PRESET_ORDER, PRESET_MATCH_KEYS, V8_DEFAULTS, PRO_CONSOLE_EXTRA, matchPreset, presetProfile, type PresetKey } from "./presets";
 import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, sameRunnerPath, sleep } from "./helpers";
 
 type Any = Record<string, any>;
 
-const VERSION_FALLBACK = "1.7.7";
+const VERSION_FALLBACK = "1.8.0";
 const URL_DLSS5 = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 const URL_Pivo = "https://github.com/sunsetcomp/Pivo";
 const URL_STAR = "https://github.com/sunsetcomp/Pivo/stargazers";
@@ -567,7 +567,7 @@ function v8SubNavHtml(grp: string): string {
 function v8SummaryText(): string {
   const pr = profile || {};
   const preset = presetDisplayLabel(matchPreset(pr, PRESET_MATCH_KEYS));
-  const consoleName = pr.profile === "x" ? "Series X" : "Series S";
+  const consoleName = pr.profile === "pro" ? "PS5 Pro" : pr.profile === "x" ? "Series X" : "Series S";
   const fps = String(pr.fps || "60");
   const up = String(pr.upscaler || "dlss") === "off" ? "Native" : String(pr.upscaler || "dlss").toUpperCase();
   const modeRaw = String(pr.mode || "quality");
@@ -1161,6 +1161,30 @@ async function checkUpdates(showToast = false) {
   renderSideUpdate();
 }
 
+function isNvidiaGpuName(): boolean {
+  const gpu = `${sysGpuName || ""} ${sysChipCache || ""}`.toLowerCase();
+  return /nvidia|geforce|rtx|gtx/.test(gpu);
+}
+
+// Console profile from VODKA 0.9.2: Series S / Series X / PS5 Pro.
+// PS5 Pro = Series X + the Pro detail overrides; leaving Pro removes the
+// overrides it still owns at the Pro values.
+function applyConsoleProfile(id: string) {
+  const want = id === "pro" ? "pro" : id === "x" ? "x" : "s";
+  profile.profile = want;
+  if (!profile.extra || typeof profile.extra !== "object") profile.extra = {};
+  for (const [k, v] of Object.entries(PRO_CONSOLE_EXTRA)) {
+    if (want === "pro") profile.extra[k] = v;
+    else if (profile.extra[k] === v) delete profile.extra[k];
+  }
+  if (want === "pro") {
+    profile.extra.ray_reconstruction = isNvidiaGpuName() ? "on" : "off";
+    if (isNvidiaGpuName()) profile.reflex = "boost";
+  } else if (profile.extra.ray_reconstruction === "on" || profile.extra.ray_reconstruction === "off") {
+    delete profile.extra.ray_reconstruction;
+  }
+}
+
 function presetDisplayLabel(key: string): string {
   if (key === "max") return L("Макс. FPS", "Max FPS", "Max. FPS", "Máx. FPS");
   if (key === "speed") return L("Производительность", "Performance", "Leistung", "Rendimiento");
@@ -1546,7 +1570,7 @@ function renderPlayAmericas(): string {
         <p class="am-detail-desc">${esc(desc)}</p>
         <div class="am-console-line">
           <span class="am-lbl">Console</span>
-          <div class="am-seg"><button type="button" class="${profile.profile === "s" ? "on" : ""}" data-am-console="s">Series S</button><button type="button" class="${profile.profile === "x" ? "on" : ""}" data-am-console="x">Series X</button></div>
+          <div class="am-seg"><button type="button" class="${profile.profile === "s" ? "on" : ""}" data-am-console="s">Series S</button><button type="button" class="${profile.profile === "x" ? "on" : ""}" data-am-console="x">Series X</button><button type="button" class="${profile.profile === "pro" ? "on" : ""}" data-am-console="pro">PS5 Pro</button></div>
           <button type="button" class="am-link" data-am-goto="settings">Game Settings</button>
         </div>
         <button type="button" class="am-launch-game ${sel.installed ? "" : "disabled"}" id="amLaunchGame" ${sel.installed ? "" : "disabled"}>${running ? esc(L("Остановить игру", "Stop Game", "Spiel stoppen", "Detener juego")) : esc(L("Запустить игру", "Launch Game", "Spiel starten", "Iniciar juego"))}</button>
@@ -1597,7 +1621,7 @@ function bindPlayAmericas() {
     const card = tgt.closest("[data-am-runner]") as HTMLElement | null;
     if (card) { amRunnerSel = card.dataset.amRunner || ""; playCue("click"); paint(false); return; }
     const cons = tgt.closest("[data-am-console]") as HTMLElement | null;
-    if (cons) { profile.profile = cons.dataset.amConsole === "x" ? "x" : "s"; playCue("click"); await saveProfileFlow(true); paint(false); return; }
+    if (cons) { applyConsoleProfile(cons.dataset.amConsole || "s"); playCue("click"); await saveProfileFlow(true); paint(false); return; }
     const goto = tgt.closest("[data-am-goto]") as HTMLElement | null;
     if (goto) { playCue("click"); await navigate(goto.dataset.amGoto || "settings"); return; }
     if (tgt.closest("[data-am-url='repo']")) { playCue("click"); openUrl("https://github.com/sunsetcomp/Pivo"); return; }
@@ -1730,6 +1754,7 @@ function renderHomeVodka8(): string {
           <div class="v8-seg" role="group">
             <button type="button" class="${String(pr.profile || "s") === "s" ? "on" : ""}" data-v8-opt="profile" data-v8-val="s">Series S</button>
             <button type="button" class="${String(pr.profile || "s") === "x" ? "on" : ""}" data-v8-opt="profile" data-v8-val="x">Series X</button>
+            <button type="button" class="${String(pr.profile || "s") === "pro" ? "on" : ""}" data-v8-opt="profile" data-v8-val="pro">PS5 Pro</button>
           </div>
         </div>
 
@@ -1771,10 +1796,10 @@ function renderHomeVodka8(): string {
         </section>
         <section class="v8-info-card">
           <h3>${esc(L("Профиль консоли", "Console profile", "Konsolenprofil", "Perfil de consola"))}</h3>
-          <p>${esc(String(pr.profile || "s") === "x" ? L("Series X повышает детализацию и качество графики — видеокарта нагружается сильнее.", "Series X raises detail and graphics quality — the GPU works harder.", "Series X erhöht Detail und Grafikqualität — die GPU wird stärker belastet.", "Series X aumenta el detalle y la calidad gráfica — la GPU trabaja más.") : L("Series S экономит видеопамять и щадяще относится к видеокарте. Series X повышает детализацию.", "Series S saves VRAM and is lighter on the GPU. Series X raises detail.", "Series S spart VRAM und ist leichter für die GPU. Series X erhöht die Details.", "Series S ahorra VRAM y es más ligero para la GPU. Series X aumenta el detalle."))}</p>
+          <p>${esc(String(pr.profile || "s") !== "s" ? L("Series X повышает детализацию и качество графики — видеокарта нагружается сильнее.", "Series X raises detail and graphics quality — the GPU works harder.", "Series X erhöht Detail und Grafikqualität — die GPU wird stärker belastet.", "Series X aumenta el detalle y la calidad gráfica — la GPU trabaja más.") : L("Series S экономит видеопамять и щадяще относится к видеокарте. Series X повышает детализацию.", "Series S saves VRAM and is lighter on the GPU. Series X raises detail.", "Series S spart VRAM und ist leichter für die GPU. Series X erhöht die Details.", "Series S ahorra VRAM y es más ligero para la GPU. Series X aumenta el detalle."))}</p>
           <div class="v8-info-rows">
             <div class="v8-info-row"><span>${esc(L("Апскейлер", "Upscaler", "Upscaler", "Escalador"))}</span><b>${esc(upLabel)} ${esc(modeLabel)}</b></div>
-            <div class="v8-info-row"><span>${esc(L("Нагрузка на GPU", "GPU load", "GPU-Last", "Carga de GPU"))}</span><b>${esc(String(pr.profile || "s") === "x" ? L("Выше", "Higher", "Höher", "Mayor") : L("Умеренная", "Moderate", "Mäßig", "Moderada"))}</b></div>
+            <div class="v8-info-row"><span>${esc(L("Нагрузка на GPU", "GPU load", "GPU-Last", "Carga de GPU"))}</span><b>${esc(String(pr.profile || "s") !== "s" ? L("Выше", "Higher", "Höher", "Mayor") : L("Умеренная", "Moderate", "Mäßig", "Moderada"))}</b></div>
             <div class="v8-info-row"><span>${esc(L("Бюджет VRAM", "VRAM budget", "VRAM-Budget", "Presupuesto VRAM"))}</span><b>${esc(budgetText)}</b></div>
             <div class="v8-info-row"><span>${esc(L("Профиль", "Preset", "Profil", "Perfil"))}</span><b>${esc(presetLabel)}</b></div>
           </div>
@@ -1872,7 +1897,8 @@ function bindVodka8Home() {
     return [];
   };
   const apply = async (field: string, val: string | number) => {
-    profile[field] = val;
+    if (field === "profile") applyConsoleProfile(String(val));
+    else profile[field] = val;
     playCue("click");
     await saveProfileFlow(true);
     paint(false);
@@ -2226,6 +2252,28 @@ function extraDefs(): { field: string; label: string; opts: [string, string][] }
     { field: "aim_vignette", label: "set.x.aimvig", opts: onoff },
     { field: "first_person", label: "set.x.fpv", opts: [["off", t("opt.off")], ["on", t("opt.on")]] },
     { field: "sharpening", label: "set.x.sharp", opts: [["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"]] },
+    { field: "frame_pacing", label: L("Плавный пейсинг кадров", "Smooth frame pacing", "Sanftes Frame-Pacing", "Ritmo de fotogramas suave"), opts: onoff },
+    { field: "ray_reconstruction", label: "Ray Reconstruction", opts: onoff },
+    { field: "raw_reflections", label: L("Сырые отражения", "Raw reflections", "Rohe Reflexionen", "Reflejos sin filtrar"), opts: onoff },
+    { field: "full_reflections", label: L("Полные отражения", "Full-detail reflections", "Volle Reflexionen", "Reflejos completos"), opts: onoff },
+    { field: "texture_sharpness", label: L("Чёткость текстур", "Texture sharpness", "Texturschärfe", "Nitidez de texturas"), opts: [["sharp", L("Чётко", "Sharp", "Scharf", "Nítido")], ["soft", L("Мягко", "Soft", "Weich", "Suave")], ["off", L("Выкл", "Off", "Aus", "Apagado")]] },
+    { field: "anisotropic_filtering", label: "16x AF", opts: onoff },
+    { field: "neural_rendering", label: "Neural Rendering (DLSS 5)", opts: onoff },
+    { field: "neural_rendering_preset", label: "NR preset", opts: [["auto", "Auto"], ["A", "A"], ["B", "B"]] },
+    { field: "neural_rendering_style", label: "NR style", opts: [["natural", "Natural"], ["standard", "Standard"], ["cinematic", "Cinematic"]] },
+    { field: "neural_rendering_scale", label: "NR resolution", opts: [["100%", "100%"], ["75%", "75%"], ["50%", "50%"], ["25%", "25%"]] },
+    { field: "neural_rendering_passes", label: "NR passes", opts: [["1x", "1x"], ["2x", "2x"], ["3x", "3x"]] },
+    { field: "neural_rendering_strength", label: "NR strength", opts: [["100%", "100%"], ["80%", "80%"], ["60%", "60%"], ["40%", "40%"], ["20%", "20%"]] },
+    { field: "neural_rendering_detail", label: "NR detail", opts: [["100%", "100%"], ["75%", "75%"], ["50%", "50%"], ["25%", "25%"], ["0%", "0%"]] },
+    { field: "neural_rendering_local_tone", label: "NR local tone", opts: [["0%", "0%"], ["25%", "25%"], ["50%", "50%"], ["75%", "75%"], ["100%", "100%"]] },
+    { field: "neural_rendering_skin_detail", label: "NR skin detail", opts: [["auto", "Auto"], ["0%", "0%"], ["25%", "25%"], ["50%", "50%"], ["75%", "75%"], ["100%", "100%"]] },
+    { field: "neural_rendering_auto_mask", label: "NR auto mask", opts: onoff },
+    { field: "frame_warp", label: "Reflex 2 Frame Warp", opts: onoff },
+    { field: "frame_warp_reach", label: "Frame Warp reach", opts: [["1.0", "1.0"], ["1.5", "1.5"], ["1.9", "1.9"], ["2.5", "2.5"], ["3.0", "3.0"], ["4.0", "4.0"]] },
+    { field: "texture_streaming_quality", label: "set.x.tex_stream", opts: q },
+    { field: "map_msaa", label: "Map MSAA", opts: onoff },
+    { field: "vrs_enabled", label: "VRS", opts: onoff },
+    { field: "timecycle_quality", label: "Timecycle", opts: q3 },
   ];
   if (runtimeKind === "vodka") {
     defs.unshift(
@@ -2293,7 +2341,7 @@ function renderSettings(): string {
        <button type="button" class="settings-tab ${settingsSection === "extra" ? "active" : ""}" data-settings-tab="extra"><span class="settings-tab-ic">${stIcon("extra")}</span><span>${esc(L("Дополнительно", "Extra settings", "Erweiterte Einstellungen", "Ajustes extra"))}</span></button>`;
   const gameCard = `<div class="card">
         <div class="card-head"><h3>${esc(t("set.profile"))}</h3></div>
-        ${seg("profile", pr.profile, [["s", "Series S"], ["x", "Series X"]])}
+        ${seg("profile", pr.profile, [["s", "Series S"], ["x", "Series X"], ["pro", "PS5 Pro"]])}
         <div class="field"><label>${esc(t("set.fps"))}</label>${seg("fps", pr.fps, fpsOpts)}</div>
         <div class="field"><label>${esc(t("set.budget"))}</label>
           <div class="range-row"><input type="range" id="budgetRange" min="0" max="8000" step="100" value="${esc(Number(pr.budget ?? 0))}" /><span class="range-val" id="budgetVal">${esc(pivoBudgetLabel(pr.budget))}</span></div>
@@ -2426,7 +2474,8 @@ function bindSettings() {
     b.addEventListener("click", () => {
       const segEl = b.closest(".seg") as HTMLElement;
       const f = segEl.dataset.field || "";
-      profile[f] = b.dataset.val || "";
+      if (f === "profile") applyConsoleProfile(b.dataset.val || "");
+      else profile[f] = b.dataset.val || "";
       syncSegUI();
       playCue("click");
     });
