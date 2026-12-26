@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sunsetcomp.github.io/Pivo/sitemap.xml
