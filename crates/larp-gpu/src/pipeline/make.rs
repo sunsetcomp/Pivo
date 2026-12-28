@@ -1790,6 +1790,22 @@ fn quad_key(key: &str) -> String {
 /// the same.
 static SHARED: Mutex<Option<HashMap<String, Arc<Pending>>>> = Mutex::new(None);
 
+/// How often an insertion sweeps [`SHARED`] of entries nothing else refers to.
+const SHARED_SWEEP_EVERY: u64 = 256;
+
+/// Evicts the entries only the table still holds: made, warmed (made with
+/// nothing asking for it and released, so the title's next creation queues
+/// it again) and with no pipeline variant base. `strong_count == 1` means no
+/// host pipeline, draw, waiter or variant refers to it any more.
+fn sweep_shared(shared: &mut HashMap<String, Arc<Pending>>) {
+    shared.retain(|_, p| {
+        Arc::strong_count(p) > 1
+            || !p.warmed.load(Ordering::Relaxed)
+            || p.made.get().is_none()
+            || p.base.is_some()
+    });
+}
+
 /// The one pipeline with `p`'s key.
 pub(crate) fn shared(mut p: Pending) -> Arc<Pending> {
     let mut shared = SHARED.lock().unwrap_or_else(|e| e.into_inner());
@@ -1803,6 +1819,10 @@ pub(crate) fn shared(mut p: Pending) -> Arc<Pending> {
     p.drawn = super::Published::new(super::hot_flags_cache());
     let entry = Arc::new(p);
     shared.insert(entry.key.clone(), entry.clone());
+    static INSERTED: AtomicU64 = AtomicU64::new(0);
+    if (INSERTED.fetch_add(1, Ordering::Relaxed) + 1) % SHARED_SWEEP_EVERY == 0 {
+        sweep_shared(shared);
+    }
     entry
 }
 
@@ -4454,6 +4474,33 @@ fn say_drained() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sweep_shared_drops_only_released_warm_held_pipelines() {
+        let mut map = HashMap::new();
+        let p = Arc::new(Pending::new(vec![test_shader("compute", "ee0055ab502f8dd3")], None));
+        map.insert(p.key.clone(), p.clone());
+        // Still referenced elsewhere: kept.
+        sweep_shared(&mut map);
+        assert_eq!(map.len(), 1);
+        // Not warmed yet: kept even when nothing else refers to it.
+        drop(p);
+        sweep_shared(&mut map);
+        assert_eq!(map.len(), 1);
+        // Warmed, but not made (still queued): kept.
+        map.values().next().unwrap().warmed.store(true, Ordering::Relaxed);
+        sweep_shared(&mut map);
+        assert_eq!(map.len(), 1);
+        // Warmed and made, still referenced by a draw: kept.
+        let p = map.values().next().unwrap().clone();
+        p.made.set(None).ok().unwrap();
+        sweep_shared(&mut map);
+        assert_eq!(map.len(), 1);
+        // Made, warmed and only the table holds it: evicted.
+        drop(p);
+        sweep_shared(&mut map);
+        assert!(map.is_empty());
+    }
 
     #[test]
     fn startup_hold_covers_the_clamp_with_trim_disabled_or_warm_skipped_or_completed() {

@@ -1,5 +1,12 @@
 # Pivo Changelog
 
+## 1.8.1 — 2026-12-28
+
+### Fixed
+- **Memory — shed lean-path shader translations:** the DXIL of the lean-path ("unpromoted fallback", no binding promoted) translations was kept for the whole session because `shed_dxil` walked only the slots on `Shader` and never the side table. It now sheds that DXIL too, under the same cache-check as the other slots (reloaded from the shader cache on demand). New test `shed_unpromoted_slot_frees_dxil_only_when_reloadable`.
+- **Memory — bounded pipeline map:** the title-pipeline map (`SHARED`) kept every `Arc<Pending>` it ever created. Entries that were made, warmed (released unasked) and are no longer referenced by any pipeline, draw, waiter or variant are now swept on every 256th insertion. New test `sweep_shared_drops_only_released_warm_held_pipelines`.
+- **Shader fingerprint test:** updated the legacy pipeline fingerprint after the `pipeline.rs` change.
+
 ## 1.8.0 — 2026-12-26
 
 ### Changed

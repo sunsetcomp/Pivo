@@ -138,6 +138,14 @@ impl std::fmt::Debug for Shader {
 /// Every container seen, by full content hash.
 static SHADERS: Mutex<Option<HashMap<[u8; 32], Arc<Shader>>>> = Mutex::new(None);
 
+/// The lean-path (no binding promoted, no replacement) translations, keyed
+/// like `Shader::hash` then `(stage, quad)`. Kept apart from `Shader` so its
+/// layout stays unchanged across parallel workers. `shed_dxil` walks this
+/// table too: its DXIL is shed exactly like the promoted slots' DXIL.
+type UnpromotedSlot = &'static OnceLock<Option<Translated>>;
+static UNPROMOTED: std::sync::LazyLock<Mutex<HashMap<String, HashMap<(&'static str, bool), UnpromotedSlot>>>> =
+    std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
+
 /// For the memory lines: containers kept and their bytes, translations
 /// kept and the bytes of their host code. None of them is ever let go.
 static KEPT: [std::sync::atomic::AtomicU64; 4] = [const { std::sync::atomic::AtomicU64::new(0) }; 4];
@@ -204,6 +212,12 @@ pub(crate) fn shed_dxil() {
         if let Some(bytes) = s.shed_unreplaced_if_safe() {
             count += 1;
             freed += bytes;
+        }
+        for quad in [false, true] {
+            if let Some(bytes) = s.shed_unpromoted_if_safe(quad) {
+                count += 1;
+                freed += bytes;
+            }
         }
     }
     if count > 0 {
@@ -1770,6 +1784,32 @@ impl Shader {
         }
         shed_slot(&self.unreplaced, &self.container, false, probe)
     }
+    /// Sheds the DXIL of this shader's lean-path (`unpromoted_translated`)
+    /// slot when it can be reloaded from the shader cache. [`shed_dxil`] used
+    /// to walk only the three slots on `Shader`; the side table's DXIL then
+    /// stayed for the whole session.
+    pub(crate) fn shed_unpromoted_if_safe(&self, quad: bool) -> Option<u64> {
+        self.shed_unpromoted_if_safe_with(quad, shed_dxil_enabled(), &|container, quad| {
+            crate::shader_cache::cached_dxil_variant(container, quad, true)
+        })
+    }
+    fn shed_unpromoted_if_safe_with(
+        &self,
+        quad: bool,
+        enabled: bool,
+        probe: &dyn Fn(&[u8], bool) -> Option<Vec<u8>>,
+    ) -> Option<u64> {
+        if !enabled || self.container.is_empty() {
+            return None;
+        }
+        let slot = {
+            let map = UNPROMOTED.lock().unwrap_or_else(|e| e.into_inner());
+            map.get(self.hash.as_str())
+                .and_then(|by_stage| by_stage.get(&(self.stage, quad)))
+                .copied()
+        }?;
+        shed_slot(slot, &self.container, quad, probe)
+    }
     /// The translation, made on first use; a shader that does not
     /// translate is logged once.
     #[inline(always)]
@@ -1955,16 +1995,13 @@ impl Shader {
         // quad) is created on first use only; shaders that never take the
         // lean path (the sun-tile guard or the root-signature budget
         // fallback) hold nothing here.
-        type Slot = &'static OnceLock<Option<Translated>>;
-        static UNPROMOTED: std::sync::LazyLock<Mutex<HashMap<String, HashMap<(&'static str, bool), Slot>>>> =
-            std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
-        let slot: Slot = {
+        let slot: UnpromotedSlot = {
             let mut map = UNPROMOTED.lock().unwrap_or_else(|e| e.into_inner());
             let key = (self.stage, quad);
             match map.get(self.hash.as_str()).and_then(|by_stage| by_stage.get(&key)) {
                 Some(slot) => *slot,
                 None => {
-                    let slot: Slot = Box::leak(Box::new(OnceLock::new()));
+                    let slot: UnpromotedSlot = Box::leak(Box::new(OnceLock::new()));
                     map.entry(self.hash.clone()).or_default().insert(key, slot);
                     slot
                 }
@@ -3198,6 +3235,39 @@ mod shed_tests {
             KEPT[2].fetch_sub(1, std::sync::atomic::Ordering::Relaxed);
             KEPT[3].fetch_sub(bytes.len() as u64, std::sync::atomic::Ordering::Relaxed);
         }
+    }
+    #[test]
+    fn shed_unpromoted_slot_frees_dxil_only_when_reloadable() {
+        let _fixture = DXIL_FIXTURES.lock().unwrap_or_else(|e| e.into_inner());
+        let mut s = shader("pixel", b"fake-unpromoted-shed", Some(translated(vec![7, 8, 9], false)), None);
+        s.hash = "fedcba9876543210".to_owned();
+        let slot: UnpromotedSlot = Box::leak(Box::new(OnceLock::new()));
+        slot.set(Some(translated(vec![4, 5, 6], false))).ok().unwrap();
+        UNPROMOTED.lock().unwrap_or_else(|e| e.into_inner())
+            .entry(s.hash.clone())
+            .or_default()
+            .insert((s.stage, false), slot);
+        // A probe that reloads other bytes keeps the held DXIL.
+        let stale = |_: &[u8], quad: bool| {
+            assert!(!quad);
+            Some(vec![9])
+        };
+        assert_eq!(s.shed_unpromoted_if_safe_with(false, true, &stale), None);
+        assert!(slot.get().unwrap().as_ref().unwrap().dxil.lock().unwrap().is_some());
+        // Disabled shedding leaves it too.
+        let probe = |_: &[u8], quad: bool| {
+            assert!(!quad);
+            Some(vec![4, 5, 6])
+        };
+        assert_eq!(s.shed_unpromoted_if_safe_with(false, false, &probe), None);
+        assert!(slot.get().unwrap().as_ref().unwrap().dxil.lock().unwrap().is_some());
+        // The persisted variant matches: only the side table's DXIL goes.
+        assert_eq!(s.shed_unpromoted_if_safe_with(false, true, &probe), Some(3));
+        assert!(slot.get().unwrap().as_ref().unwrap().dxil.lock().unwrap().is_none());
+        assert!(s.translated().unwrap().dxil.lock().unwrap().is_some());
+        assert_eq!(s.container.len(), "fake-unpromoted-shed".len());
+        UNPROMOTED.lock().unwrap_or_else(|e| e.into_inner()).remove(&s.hash);
+        rebalance(s.translated().unwrap());
     }
     #[test]
     fn shared_translation_keeps_one_identity_across_readers_and_shedding() {
