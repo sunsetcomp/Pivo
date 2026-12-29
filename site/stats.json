@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:53:24.138Z",
+  "generatedAt": "2026-12-29T13:54:03.907Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-29T13:53:07Z"
+    "pushedAt": "2026-12-29T13:53:27Z"
   },
   "releaseCount": 20,
   "latestRelease": {
@@ -24,7 +24,7 @@
     "packageDownloads": 0,
     "installerDownloads": 0,
     "sourceDownloads": 0,
-    "assetsCount": 2,
+    "assetsCount": 3,
     "packageAssetsCount": 1,
     "assets": [
       {
@@ -40,6 +40,13 @@
         "downloads": 0,
         "sizeMb": 24.8,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.9.0/Pivo-Source-1.9.0.zip"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "kind": "checksum",
+        "downloads": 0,
+        "sizeMb": 0,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.9.0/SHA256SUMS.txt"
       }
     ]
   },
@@ -58,7 +65,7 @@
       "packageDownloads": 0,
       "installerDownloads": 0,
       "sourceDownloads": 0,
-      "assetsCount": 2,
+      "assetsCount": 3,
       "packageAssetsCount": 1,
       "assets": [
         {
@@ -74,6 +81,13 @@
           "downloads": 0,
           "sizeMb": 24.8,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.9.0/Pivo-Source-1.9.0.zip"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "kind": "checksum",
+          "downloads": 0,
+          "sizeMb": 0,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.9.0/SHA256SUMS.txt"
         }
       ]
     },
