@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:54:03.907Z",
+  "generatedAt": "2026-12-29T13:55:21.191Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-29T13:53:27Z"
+    "pushedAt": "2026-12-29T13:54:06Z"
   },
   "releaseCount": 20,
   "latestRelease": {
@@ -24,8 +24,8 @@
     "packageDownloads": 0,
     "installerDownloads": 0,
     "sourceDownloads": 0,
-    "assetsCount": 3,
-    "packageAssetsCount": 1,
+    "assetsCount": 4,
+    "packageAssetsCount": 2,
     "assets": [
       {
         "name": "banner.png",
@@ -47,6 +47,13 @@
         "downloads": 0,
         "sizeMb": 0,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.9.0/SHA256SUMS.txt"
+      },
+      {
+        "name": "Pivo-1.9.0-win64.zip",
+        "kind": "installer",
+        "downloads": 0,
+        "sizeMb": 331.2,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.9.0/Pivo-1.9.0-win64.zip"
       }
     ]
   },
@@ -65,8 +72,8 @@
       "packageDownloads": 0,
       "installerDownloads": 0,
       "sourceDownloads": 0,
-      "assetsCount": 3,
-      "packageAssetsCount": 1,
+      "assetsCount": 4,
+      "packageAssetsCount": 2,
       "assets": [
         {
           "name": "banner.png",
@@ -88,6 +95,13 @@
           "downloads": 0,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.9.0/SHA256SUMS.txt"
+        },
+        {
+          "name": "Pivo-1.9.0-win64.zip",
+          "kind": "installer",
+          "downloads": 0,
+          "sizeMb": 331.2,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.9.0/Pivo-1.9.0-win64.zip"
         }
       ]
     },
