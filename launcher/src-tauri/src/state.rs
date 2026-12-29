@@ -4,13 +4,17 @@ use std::path::PathBuf;
 use std::process::Child;
 use std::sync::{Arc, Mutex};
 
-pub const APP_VERSION: &str = "1.8.1";
+pub const APP_VERSION: &str = "1.9.0";
 pub const REPO: &str = "sunsetcomp/Pivo";
 pub const FLUXER_DEFAULT: &str = "https://fluxer.gg/lwgea7Sl";
 pub const DLSS5_URL: &str = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 
 pub const VALID_LANGS: &[&str] = &["ru", "en", "de", "es"];
-pub const VALID_THEMES: &[&str] = &["vice", "ember", "violet", "ice", "custom"];
+pub const VALID_THEMES: &[&str] = &["honey", "vice", "ember", "violet", "ice", "winter", "custom"];
+pub const VALID_WALLPAPERS: &[&str] = &["honey", "vice", "violet", "ice", "ember", "winter"];
+pub const VALID_WALLPAPER_ROTATE: &[&str] = &["off", "1", "5", "15"];
+pub const VALID_SOUND_PACKS: &[&str] = &["honey", "crystal", "vice", "retro"];
+pub const VALID_SCREENSAVER: &[&str] = &["off", "1", "5", "10"];
 pub const VALID_SKINS: &[&str] = &["pivo", "vodka", "americas"];
 pub const VALID_OVERLAY_THEMES: &[&str] = &["honey", "ember", "obsidian", "vice", "ocean", "leonida", "zinc"];
 pub const VALID_PROFILES: &[&str] = &["s", "x"];
@@ -55,13 +59,18 @@ pub struct UiConfig {
     pub telemetry: bool,
     pub skin: String,
     pub overlay_theme: String,
+    pub wallpaper: String,
+    pub wallpaper_rotate: String,
+    pub sound_pack: String,
+    pub sound_vol: i64,
+    pub screensaver: String,
 }
 impl Default for UiConfig {
     fn default() -> Self {
         Self {
             lang: "en".into(),
             lang_migrated: false,
-            theme: "vice".into(),
+            theme: "honey".into(),
             sound: true,
             video: true,
             notify: true,
@@ -80,6 +89,11 @@ impl Default for UiConfig {
             telemetry: true,
             skin: "pivo".into(),
             overlay_theme: "honey".into(),
+            wallpaper: "honey".into(),
+            wallpaper_rotate: "off".into(),
+            sound_pack: "honey".into(),
+            sound_vol: 80,
+            screensaver: "off".into(),
         }
     }
 }
@@ -90,6 +104,8 @@ pub struct AppState {
     pub data: Arc<PathBuf>,
     pub cfg: Arc<Mutex<UiConfig>>,
     pub child: Arc<Mutex<Option<Child>>>,
+    /// When the current game session was started (backend clock for the overlay timer).
+    pub started: Arc<Mutex<Option<std::time::Instant>>>,
     #[allow(dead_code)]
     pub log: Arc<Mutex<Vec<String>>>,
 }
@@ -122,7 +138,20 @@ impl AppState {
             cfg.lang_migrated = true;
         }
         if !is_valid_option(&cfg.theme, VALID_THEMES) {
-            cfg.theme = "vice".into();
+            cfg.theme = "honey".into();
+        }
+        if !is_valid_option(&cfg.wallpaper, VALID_WALLPAPERS) {
+            cfg.wallpaper = "honey".into();
+        }
+        if !is_valid_option(&cfg.wallpaper_rotate, VALID_WALLPAPER_ROTATE) {
+            cfg.wallpaper_rotate = "off".into();
+        }
+        if !is_valid_option(&cfg.sound_pack, VALID_SOUND_PACKS) {
+            cfg.sound_pack = "honey".into();
+        }
+        cfg.sound_vol = cfg.sound_vol.clamp(0, 100);
+        if !is_valid_option(&cfg.screensaver, VALID_SCREENSAVER) {
+            cfg.screensaver = "off".into();
         }
         if !is_valid_option(&cfg.profile, VALID_PROFILES) {
             cfg.profile = "s".into();
@@ -141,10 +170,32 @@ impl AppState {
             data: Arc::new(data),
             cfg: Arc::new(Mutex::new(cfg)),
             child: Arc::new(Mutex::new(None)),
+            started: Arc::new(Mutex::new(None)),
             log: Arc::new(Mutex::new(Vec::new())),
         };
         st.save_cfg();
         st
+    }
+
+    pub fn mark_started(&self) {
+        if let Ok(mut g) = self.started.lock() {
+            *g = Some(std::time::Instant::now());
+        }
+    }
+
+    pub fn clear_started(&self) {
+        if let Ok(mut g) = self.started.lock() {
+            *g = None;
+        }
+    }
+
+    pub fn game_elapsed_secs(&self) -> u64 {
+        self.started
+            .lock()
+            .ok()
+            .and_then(|g| *g)
+            .map(|t| t.elapsed().as_secs())
+            .unwrap_or(0)
     }
 
     pub fn save_cfg(&self) {

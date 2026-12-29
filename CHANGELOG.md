@@ -1,4 +1,15 @@
-# Pivo Changelog
+## 1.9.0 — 2026-12-29
+
+### Added
+- **Launcher — Appearance (Оформление) page:** the Interface tab is now a full appearance screen: colour-theme cards with live preview swatches, quick accent palette swatches, palette editor and a reset to Honey.
+- **Themes:** Honey (new default, amber), Vice City (pink), Ember (orange), Violet, Ice (cyan) and Winter (frosty blue + gold) now really recolour the whole launcher (pivo design tokens, panels, dock, buttons, accents); custom palette works there too.
+- **Wallpapers:** six built-in 16:9 wallpapers (Honey sunset, Neon City, Dusk, Ice city, Warm traffic, Holiday) behind translucent glass panels, with a rotation timer (off / 1 / 5 / 15 min).
+- **Winter background effects:** animated garlands with glowing swags across the top of the launcher and falling snowflakes on a canvas layer over the wallpaper; respects `prefers-reduced-motion` (static snow).
+- **Interface sounds:** four sound packs (Honey, Crystal, Vice, Retro) with toggle/back cues and a volume slider; persisted settings (`sound_pack`, `sound_vol`).
+- **Settings:** new persisted fields `wallpaper`, `wallpaper_rotate`, `sound_pack`, `sound_vol` (validated in the Rust config). Launcher music player removed.
+
+- **Overlay (ported from LarpX):** the in-game overlay now reads the session timer from the backend (`elapsed_secs`), polls CPU/RAM through the lightweight `quick_metrics` command, chains its poll loops with `setTimeout` (no overlapping ticks), resets the chart on game state changes and draws a first-sample dot.
+- **Runtime in-game menus (F9/F10):** show Pivo 1.9.0.
 
 ## 1.8.1 — 2026-12-28
 

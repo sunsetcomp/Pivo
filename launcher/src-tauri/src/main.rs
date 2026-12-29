@@ -16,8 +16,9 @@ mod users;
 mod util;
 
 use crate::state::{
-    AppState, APP_VERSION, DLSS5_URL, VALID_AI_PROVIDERS, VALID_LANGS, VALID_OVERLAY_THEMES, VALID_PROFILES,
-    VALID_SKINS, VALID_THEMES,
+    AppState, APP_VERSION, DLSS5_URL, VALID_AI_PROVIDERS, VALID_LANGS, VALID_OVERLAY_THEMES,
+    VALID_PROFILES, VALID_SCREENSAVER, VALID_SKINS, VALID_SOUND_PACKS, VALID_THEMES, VALID_WALLPAPERS,
+    VALID_WALLPAPER_ROTATE,
 };
 use serde_json::{json, Value};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -333,6 +334,19 @@ fn save_settings(state: tauri::State<'_, AppState>, patch: Value) -> Value {
         }
         if let Some(v) = patch["overlay"].as_bool() { c.overlay = v; }
         if let Some(v) = patch["overlay_autostart"].as_bool() { c.overlay_autostart = v; }
+        if let Some(v) = patch["wallpaper"].as_str() {
+            if VALID_WALLPAPERS.contains(&v) { c.wallpaper = v.to_string(); }
+        }
+        if let Some(v) = patch["wallpaper_rotate"].as_str() {
+            if VALID_WALLPAPER_ROTATE.contains(&v) { c.wallpaper_rotate = v.to_string(); }
+        }
+        if let Some(v) = patch["sound_pack"].as_str() {
+            if VALID_SOUND_PACKS.contains(&v) { c.sound_pack = v.to_string(); }
+        }
+        if let Some(v) = patch["sound_vol"].as_i64() { c.sound_vol = v.clamp(0, 100); }
+        if let Some(v) = patch["screensaver"].as_str() {
+            if VALID_SCREENSAVER.contains(&v) { c.screensaver = v.to_string(); }
+        }
         if let Some(v) = patch["launch_priority"].as_bool() { c.launch_priority = v; }
         if let Some(v) = patch["auto_trim"].as_bool() { c.auto_trim = v; }
         if let Some(v) = patch["telemetry"].as_bool() { c.telemetry = v; }

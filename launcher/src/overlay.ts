@@ -102,6 +102,7 @@ root.innerHTML = `
       <line x1="0" y1="62" x2="320" y2="62" class="ov-grid-line" />
       <polygon id="ovFillPath" points="" fill="url(#ovFill)" />
       <polyline id="ovLine" points="" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+      <circle id="ovDot" cx="0" cy="0" r="2.4" fill="var(--accent)" style="display:none" />
     </svg>
     <div class="ov-chart-stats">
       <div><span>${tx().avg}</span><b id="ovAvg">—</b></div>
@@ -162,10 +163,16 @@ const hist: number[] = [];
 function drawGraph() {
   const line = el("ovLine");
   const fill = el("ovFillPath");
+  const dot = el("ovDot");
   if (!line || !fill) return;
   const W = 320, top = 6, bottom = 76;
   const data = hist.length ? hist : [];
-  if (data.length === 0) { line.setAttribute("points", ""); fill.setAttribute("points", ""); return; }
+  if (data.length === 0) {
+    line.setAttribute("points", "");
+    fill.setAttribute("points", "");
+    if (dot) dot.style.display = "none";
+    return;
+  }
   const pts = data.map((v, i) => {
     const x = data.length > 1 ? (i / (data.length - 1)) * W : W;
     const y = bottom - (Math.max(0, Math.min(100, v)) / 100) * (bottom - top);
@@ -173,9 +180,27 @@ function drawGraph() {
   });
   line.setAttribute("points", pts.join(" "));
   fill.setAttribute("points", pts.length > 1 ? `0,${bottom} ${pts.join(" ")} ${W},${bottom}` : "");
+  if (dot) {
+    if (data.length === 1) {
+      const y = bottom - (Math.max(0, Math.min(100, data[0])) / 100) * (bottom - top);
+      dot.setAttribute("cx", (W - 3).toFixed(1));
+      dot.setAttribute("cy", y.toFixed(1));
+      dot.style.display = "";
+    } else {
+      dot.style.display = "none";
+    }
+  }
 }
 
 let gameStart: number | null = null;
+let gameRunning = false;
+function resetHistory() {
+  hist.length = 0;
+  drawGraph();
+  setText("ovAvg", "—");
+  setText("ovPeak", "—");
+  setText("ovLow", "—");
+}
 function fmtTime(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
@@ -187,17 +212,20 @@ async function tickGame() {
   try {
     const gs: Any = await invoke("game_status");
     const on = !!gs?.running;
-    if (on && gameStart === null) gameStart = Date.now();
+    const wasOn = gameRunning;
+    gameRunning = on;
+    if (on && gameStart === null) {
+      const elapsedSec = Number(gs?.elapsed_secs);
+      gameStart = Number.isFinite(elapsedSec) && elapsedSec >= 0 ? Date.now() - elapsedSec * 1000 : Date.now();
+    }
     if (!on) gameStart = null;
+    if (on !== wasOn) resetHistory();
     const st = el("ovState");
     if (st) st.dataset.on = on ? "1" : "0";
     setText("ovStateTxt", on ? tx().live : tx().idle);
   } catch { /* ignore */ }
   setText("ovTimer", gameStart ? fmtTime(Date.now() - gameStart) : tx().ready);
 }
-
-let utValue = -1;
-let cpuValue = -1;
 
 function updateVerdict(util: number, cpu: number) {
   const title = el("ovVerdict");
@@ -225,9 +253,22 @@ function updateVerdict(util: number, cpu: number) {
   }
 }
 
+let ovGpuInfo: Any | null = null;
+let ovGpuAt = 0;
+
 async function tickSys() {
   try {
-    const info: Any = await invoke("system_info");
+    const nowMs = Date.now();
+    if (!ovGpuInfo || nowMs - ovGpuAt > 2500) {
+      try { ovGpuInfo = await invoke("system_info"); ovGpuAt = nowMs; } catch { /* keep last */ }
+    }
+    let quick: Any | null = null;
+    try { quick = await invoke("quick_metrics"); } catch { /* ignore */ }
+    const info: Any = Object.assign({}, ovGpuInfo || {}, quick ? {
+      cpu_pct: quick.cpu,
+      ram_used_gb: quick.ram_used,
+      ram_total_gb: quick.ram_total,
+    } : {});
     const g: Any = info?.gpu || {};
     const gpuOk = !!g.ok;
     const u = gpuOk ? Number(g.util) : NaN;
@@ -236,8 +277,6 @@ async function tickSys() {
     const temp = Number.isFinite(t) && t >= 0 ? t : -1;
     const cpuRaw = Number(info?.cpu_pct);
     const cpu = Number.isFinite(cpuRaw) && cpuRaw >= 0 ? cpuRaw : -1;
-    utValue = util;
-    cpuValue = cpu;
 
     setText("gUtil", util >= 0 ? num(util) : "—");
     setBar("bUtil", util >= 0 ? util : 0);
@@ -273,7 +312,7 @@ async function tickSys() {
 
     updateVerdict(util, cpu);
 
-    if (util >= 0) {
+    if (util >= 0 && gameRunning) {
       hist.push(util);
       if (hist.length > 72) hist.shift();
       drawGraph();
@@ -285,21 +324,14 @@ async function tickSys() {
   } catch { /* ignore */ }
 }
 
-window.addEventListener("storage", (ev: StorageEvent) => {
-  if (ev.key === "pivo.theme" && ev.newValue) { document.documentElement.dataset.theme = ev.newValue; applyPalette(); }
-  if (ev.key === "pivo.palette") applyPalette();
-  if (ev.key === "pivo.lang" && ev.newValue) {
-    lang = ev.newValue;
-    document.documentElement.lang = lang;
-    setText("ovStateTxt", el("ovState")?.dataset.on === "1" ? tx().live : tx().idle);
-    updateVerdict(utValue, cpuValue);
-    const first = root.querySelectorAll<HTMLElement>(".ov-k");
-    if (first[0]) first[0].textContent = tx().gpuLoad;
-    setText("ovAvg", el("ovAvg")?.textContent || "");
-  }
-});
-
-tickGame();
-tickSys();
-setInterval(tickGame, 1000);
-setInterval(tickSys, 1500);
+// Poll loops are chained with setTimeout so a slow invoke never queues overlapping ticks.
+async function loopGame() {
+  await tickGame();
+  window.setTimeout(loopGame, 1000);
+}
+async function loopSys() {
+  await tickSys();
+  window.setTimeout(loopSys, 1500);
+}
+loopGame();
+loopSys();

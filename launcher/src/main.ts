@@ -10,13 +10,14 @@ import "./studio.css";
 import "./vodka8.css";
 import "./pivo.css";
 import "./pivo-dark.css";
+import "./pivo-look.css";
 import { PAID_MODELS, DAILY_PAID_LIMIT, MODEL_LABELS, AUTO_ANY_MODELS, resolveAiProvider, paidDailyKey } from "./aiConfig";
 import { PRESET_ORDER, PRESET_MATCH_KEYS, V8_DEFAULTS, PRO_CONSOLE_EXTRA, matchPreset, presetProfile, type PresetKey } from "./presets";
 import { dedupRunners, esc, fmtBytes, hexRgba, mdLite, portInfo, sameRunnerPath, sleep } from "./helpers";
 
 type Any = Record<string, any>;
 
-const VERSION_FALLBACK = "1.8.1";
+const VERSION_FALLBACK = "1.9.0";
 const URL_DLSS5 = "https://www.nvidia.com/en-us/geforce/technologies/dlss";
 const URL_Pivo = "https://github.com/sunsetcomp/Pivo";
 const URL_STAR = "https://github.com/sunsetcomp/Pivo/stargazers";
@@ -36,7 +37,7 @@ function pivoBudgetLabel(value: unknown): string {
 }
 
 const FLUXER_URL = "https://fluxer.gg/lwgea7Sl";
-let cfg: Any = { lang: "en", theme: "vice", skin: "pivo", overlay_theme: "honey", sound: true, video: true, notify: true, overlay: false, overlay_autostart: true, launch_priority: false, auto_trim: false, ai_provider: "auto", runtime: "", launches: 0, sessions: 0, star_prompt: "", profile: "s", fluxer: FLUXER_URL, telemetry: true };
+let cfg: Any = { lang: "en", theme: "honey", skin: "pivo", overlay_theme: "honey", sound: true, video: true, notify: true, overlay: false, overlay_autostart: true, launch_priority: false, auto_trim: false, ai_provider: "auto", runtime: "", launches: 0, sessions: 0, star_prompt: "", profile: "s", fluxer: FLUXER_URL, telemetry: true, wallpaper: "honey", wallpaper_rotate: "off", sound_pack: "honey", sound_vol: 80, screensaver: "off" };
 function isVodkaSkin(): boolean { return false; }
 function isAmericasSkin(): boolean { return false; }
 function currentSkin(): string { return "pivo"; }
@@ -171,19 +172,27 @@ function flagSvg(lang: Lang): string {
 
 // ---------- sound ----------
 let audioCtx: AudioContext | null = null;
-function playCue(kind: "ok" | "start" | "error" | "warn" | "click") {
+type CueKind = "ok" | "start" | "error" | "warn" | "click" | "toggle" | "back";
+function playCue(kind: CueKind) {
   if (!cfg.sound) return;
   try {
     if (!audioCtx) audioCtx = new AudioContext();
     const ctx = audioCtx;
+    if (ctx.state === "suspended") { ctx.resume().catch(() => {}); }
     const now = ctx.currentTime;
-    const tone = (freq: number, start: number, dur: number, type: OscillatorType = "sine", vol = 0.06) => {
+    const pack = String(cfg.sound_pack || "honey");
+    const master = Math.max(0, Math.min(100, Number(cfg.sound_vol ?? 80))) / 100;
+    if (master <= 0) return;
+    const tone = (freq: number, start: number, dur: number, type: OscillatorType = "sine", vol = 0.06, glide = 0) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
-      o.type = type;
-      o.frequency.value = freq;
+      const f = pack === "retro" ? freq * 0.5 : pack === "crystal" ? freq * 1.35 : pack === "vice" ? freq * 1.18 : freq;
+      o.type = pack === "retro" ? "square" : type;
+      o.frequency.setValueAtTime(f, now + start);
+      if (glide) o.frequency.linearRampToValueAtTime(f * glide, now + start + dur);
+      const amp = vol * master * (pack === "crystal" ? 0.85 : pack === "retro" ? 0.65 : pack === "vice" ? 0.8 : 1);
       g.gain.setValueAtTime(0, now + start);
-      g.gain.linearRampToValueAtTime(vol, now + start + 0.01);
+      g.gain.linearRampToValueAtTime(amp, now + start + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
       o.connect(g).connect(ctx.destination);
       o.start(now + start);
@@ -193,6 +202,8 @@ function playCue(kind: "ok" | "start" | "error" | "warn" | "click") {
     else if (kind === "start") { tone(440, 0, 0.12, "triangle"); tone(660, 0.09, 0.16, "triangle"); tone(880, 0.18, 0.22, "triangle"); }
     else if (kind === "error") { tone(220, 0, 0.18, "sawtooth", 0.05); tone(160, 0.14, 0.24, "sawtooth", 0.05); }
     else if (kind === "warn") { tone(420, 0, 0.14, "square", 0.04); tone(330, 0.12, 0.18, "square", 0.04); }
+    else if (kind === "toggle") { tone(520, 0, 0.06, "triangle", 0.05, 1.25); }
+    else if (kind === "back") { tone(480, 0, 0.08, "sine", 0.045, 0.78); }
     else { tone(720, 0, 0.05, "sine", 0.035); }
   } catch { /* ignore */ }
 }
@@ -278,21 +289,192 @@ async function openUrl(url: string) {
   try { await invite("open_url", { url }); } catch { /* ignore */ }
 }
 
+function hexRgbTriplet(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+  if (!m) return "242, 176, 42";
+  const n = parseInt(m[1], 16);
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+}
+
+function shadeHex(hex: string, delta: number): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v + 255 * delta)));
+  return "#" + [f((n >> 16) & 255), f((n >> 8) & 255), f(n & 255)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 function applyTheme() {
-  const th = cfg.theme || "vice";
+  const th = cfg.theme || "honey";
   document.documentElement.dataset.theme = th;
   const r = document.documentElement.style;
+  const keys = ["--accent", "--accent2", "--accent-soft", "--accent2-soft", "--bg", "--pv-amber", "--pv-amber-2", "--pv-amber-ink", "--pv-amber-rgb"];
   if (th === "custom") {
-    r.setProperty("--accent", customPalette.accent);
-    r.setProperty("--accent2", customPalette.accent2);
-    r.setProperty("--accent-soft", hexRgba(customPalette.accent, 0.18));
-    r.setProperty("--accent2-soft", hexRgba(customPalette.accent2, 0.16));
-    r.setProperty("--bg", customPalette.bg);
+    r.setProperty("--accent", customPalette.accent, "important");
+    r.setProperty("--accent2", customPalette.accent2, "important");
+    r.setProperty("--accent-soft", hexRgba(customPalette.accent, 0.18), "important");
+    r.setProperty("--accent2-soft", hexRgba(customPalette.accent2, 0.16), "important");
+    r.setProperty("--bg", customPalette.bg, "important");
+    r.setProperty("--pv-amber", customPalette.accent, "important");
+    r.setProperty("--pv-amber-2", customPalette.accent2, "important");
+    r.setProperty("--pv-amber-ink", "#120c04", "important");
+    r.setProperty("--pv-amber-rgb", hexRgbTriplet(customPalette.accent), "important");
   } else {
-    ["--accent", "--accent2", "--accent-soft", "--accent2-soft", "--bg"].forEach((k) => r.removeProperty(k));
+    keys.forEach((k) => r.removeProperty(k));
   }
   try { localStorage.setItem("pivo.theme", th); localStorage.setItem("pivo.palette", JSON.stringify(customPalette)); } catch { /* ignore */ }
   applySkin();
+}
+
+// ---------- look (1.9): темы, обои, звуки ----------
+const LOOK_THEMES: [string, string, string, string, string, string, string, string][] = [
+  ["honey", "Медовая", "Honey", "Honig", "Miel", "#f2b02a", "#ffd36b", "#0c0e12"],
+  ["vice", "Vice City", "Vice City", "Vice City", "Vice City", "#ff4d8d", "#c43cff", "#0f0a17"],
+  ["ember", "Ember", "Ember", "Glut", "Brasa", "#ff7a2f", "#ffb36b", "#140d0a"],
+  ["violet", "Violet", "Violet", "Violett", "Violeta", "#b497e8", "#8a6fd6", "#0e0c1a"],
+  ["ice", "Ice", "Ice", "Eis", "Hielo", "#7ecfe3", "#b5e9f6", "#0a1318"],
+  ["winter", "Зима", "Winter", "Winter", "Invierno", "#8fd3ff", "#ffd36b", "#0a1220"],
+  ["custom", "Своя", "Custom", "Eigene", "Propia", "#cfd3ff", "#6f7bff", "#0c0e12"],
+];
+const PALETTE_SWATCHES: string[] = ["#f2b02a", "#ff4d8d", "#ff7a2f", "#b497e8", "#7ecfe3", "#8fd3ff", "#ffd166", "#7be0a3", "#ff5c6c", "#c084fc"];
+const WALLPAPERS: [string, string, string, string, string][] = [
+  ["honey", "Медовый закат", "Honey sunset", "Honig-Sonnenuntergang", "Atardecer de miel"],
+  ["vice", "Неон-Сити", "Neon City", "Neonstadt", "Ciudad neón"],
+  ["violet", "Сумерки", "Dusk", "Dämmerung", "Crepúsculo"],
+  ["ice", "Ледяной город", "Ice city", "Eisstadt", "Ciudad de hielo"],
+  ["ember", "Тёплый трафик", "Warm traffic", "Warmverkehr", "Tráfico cálido"],
+  ["winter", "Праздник", "Holiday", "Feiertage", "Fiestas"],
+];
+const SOUND_PACKS: [string, string, string, string, string][] = [
+  ["honey", "Honey", "Honey", "Honig", "Miel"],
+  ["crystal", "Crystal", "Crystal", "Kristall", "Cristal"],
+  ["vice", "Vice", "Vice", "Vice", "Vice"],
+  ["retro", "Retro", "Retro", "Retro", "Retro"],
+];
+const WALL_ROTATE_OPTS: [string, string, string, string, string][] = [
+  ["off", "Выкл", "Off", "Aus", "Apagado"],
+  ["1", "1 мин", "1 min", "1 Min", "1 min"],
+  ["5", "5 мин", "5 min", "5 Min", "5 min"],
+  ["15", "15 мин", "15 min", "15 Min", "15 min"],
+];
+const SAVER_OPTS: [string, string, string, string, string][] = [
+  ["off", "Выкл", "Off", "Aus", "Apagado"],
+  ["1", "1 мин", "1 min", "1 Min", "1 min"],
+  ["5", "5 мин", "5 min", "5 Min", "5 min"],
+  ["10", "10 мин", "10 min", "10 Min", "10 min"],
+];
+function lookL(row: [string, string, string, string, string]): string { return esc(L(row[1], row[2], row[3], row[4])); }
+
+let wallTimer: number | null = null;
+
+function currentWallpaperId(): string {
+  const ids = WALLPAPERS.map((w) => w[0]);
+  const cur = String(cfg.wallpaper || "honey");
+  return ids.includes(cur) ? cur : "honey";
+}
+function currentSoundPack(): string {
+  const ids = SOUND_PACKS.map((sp) => sp[0]);
+  const cur = String(cfg.sound_pack || "honey");
+  return ids.includes(cur) ? cur : "honey";
+}
+function applyWallpaper() {
+  const el = $("#bgWall") as HTMLElement | null;
+  if (!el) return;
+  const id = currentWallpaperId();
+  el.style.backgroundImage = `url('/media/walls/${id}.jpg')`;
+  el.dataset.wall = id;
+}
+function startWallpaperRotation() {
+  if (wallTimer) { clearInterval(wallTimer); wallTimer = null; }
+  const mins = parseInt(String(cfg.wallpaper_rotate || "off"), 10);
+  if (!mins || mins <= 0) return;
+  wallTimer = window.setInterval(async () => {
+    const ids = WALLPAPERS.map((w) => w[0]);
+    const cur = ids.indexOf(currentWallpaperId());
+    const next = ids[(cur + 1) % ids.length];
+    await persist({ wallpaper: next });
+    applyWallpaper();
+    if (page === "settings") paint(false);
+  }, mins * 60 * 1000);
+}
+function applyLook() {
+  applyTheme();
+  applyWallpaper();
+  startWallpaperRotation();
+}
+
+// ---------- screensaver (idle clock) ----------
+let saverTimer: number | null = null;
+let saverBgTimer: number | null = null;
+let saverClockTimer: number | null = null;
+let saverBgIdx = 0;
+let lastActivity = Date.now();
+let saverBound = false;
+
+function saverActive(): boolean {
+  const el = $("#pvSaver");
+  return !!(el && el.classList.contains("on"));
+}
+function saverMinutes(): number {
+  const m = parseInt(String(cfg.screensaver || "off"), 10);
+  return m > 0 ? m : 0;
+}
+function setSaverBg() {
+  const bg = $("#pvSaverBg");
+  if (!bg) return;
+  const id = WALLPAPERS[saverBgIdx % WALLPAPERS.length][0];
+  bg.style.backgroundImage = `url('/media/walls/${id}.jpg')`;
+}
+function updateSaverClock() {
+  const now = new Date();
+  const c = $("#pvSaverClock");
+  if (c) c.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const d = $("#pvSaverDate");
+  if (d) {
+    const loc = getLang() === "ru" ? "ru-RU" : getLang() === "de" ? "de-DE" : getLang() === "es" ? "es-ES" : "en-GB";
+    try { d.textContent = now.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" }); } catch { d.textContent = now.toDateString(); }
+  }
+  const h = $("#pvSaverHint");
+  if (h) h.textContent = L("Двигай мышью или нажми клавишу", "Move the mouse or press any key", "Maus bewegen oder Taste drücken", "Mueve el ratón o pulsa una tecla");
+}
+function showSaver() {
+  const el = $("#pvSaver");
+  if (!el || saverActive()) return;
+  saverBgIdx = Math.max(0, WALLPAPERS.map((w) => w[0]).indexOf(currentWallpaperId()));
+  setSaverBg();
+  el.hidden = false;
+  el.classList.add("on");
+  updateSaverClock();
+  if (saverClockTimer) clearInterval(saverClockTimer);
+  saverClockTimer = window.setInterval(updateSaverClock, 1000);
+  if (saverBgTimer) clearInterval(saverBgTimer);
+  saverBgTimer = window.setInterval(() => { saverBgIdx = (saverBgIdx + 1) % WALLPAPERS.length; setSaverBg(); }, 12000);
+}
+function hideSaver() {
+  const el = $("#pvSaver");
+  if (el) { el.classList.remove("on"); el.hidden = true; }
+  if (saverBgTimer) { clearInterval(saverBgTimer); saverBgTimer = null; }
+  if (saverClockTimer) { clearInterval(saverClockTimer); saverClockTimer = null; }
+}
+function markActivity() {
+  lastActivity = Date.now();
+  if (saverActive()) hideSaver();
+}
+function startSaverWatcher() {
+  if (!saverBound) {
+    saverBound = true;
+    for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) {
+      window.addEventListener(ev, markActivity, { passive: true });
+    }
+  }
+  if (saverTimer) clearInterval(saverTimer);
+  saverTimer = window.setInterval(() => {
+    const mins = saverMinutes();
+    if (mins <= 0) { if (saverActive()) hideSaver(); return; }
+    if (document.hidden) return;
+    if (Date.now() - lastActivity >= mins * 60 * 1000) showSaver();
+  }, 3000);
+  lastActivity = Date.now();
 }
 
 function updateVideo() {
@@ -579,11 +761,108 @@ function v8SummaryText(): string {
   return `${preset}, ${consoleName}, ${fps} FPS, ${up} ${mode}, ${res}`;
 }
 
+// ---------- Зимний фон: гирлянды и падающие снежинки ----------
+let snowFxStarted = false;
+function buildGarlandSvg(): string {
+  const W = 1600, H = 128;
+  const cols = ["#ffd166", "#ff5c6c", "#7be0a3", "#8fd3ff", "#f2b02a", "#c084fc", "#ffffff"];
+  const colors = (i: number) => cols[i % cols.length];
+  let out = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">`;
+  // three sagging strings across the top: light catenaries with warm glow bulbs
+  const swags = 3;
+  for (let s = 0; s < swags; s++) {
+    const x0 = (W / swags) * s, x1 = x0 + W / swags;
+    const midX = (x0 + x1) / 2;
+    const sag = 40 + (s % 2) * 10;
+    const y0 = 4, yc = y0 + sag * 2;
+    out += `<path d="M ${x0} ${y0} Q ${midX} ${yc} ${x1} ${y0}" fill="none" stroke="rgba(18,22,30,0.9)" stroke-width="3"/>`;
+    const bulbs = 11;
+    for (let b = 0; b < bulbs; b++) {
+      const u = (b + 0.5) / bulbs;
+      const x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * midX + u * u * x1;
+      const y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * yc + u * u * y0;
+      const col = colors(s * 11 + b);
+      const delay = ((s * 7 + b * 3) % 9) * 0.28;
+      out += `<circle class="pv-garland-glow" cx="${x.toFixed(1)}" cy="${(y + 7).toFixed(1)}" r="12" fill="${col}" opacity="0.35" style="animation-delay:${delay.toFixed(2)}s"/>`;
+      out += `<g class="pv-garland-bulb" style="animation-delay:${((s + b) % 5 * 0.35).toFixed(2)}s">`;
+      out += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y + 6).toFixed(1)}" stroke="#1b2029" stroke-width="2"/>`;
+      out += `<circle cx="${x.toFixed(1)}" cy="${(y + 9).toFixed(1)}" r="5.2" fill="${col}"/>`;
+      out += `<circle cx="${x.toFixed(1)}" cy="${(y + 8).toFixed(1)}" r="2" fill="#ffffff" opacity="0.85"/>`;
+      out += `</g>`;
+    }
+  }
+  out += `</svg>`;
+  return out;
+}
+function initWinterFx() {
+  // garlands
+  const gEl = document.getElementById("pvGarlands");
+  if (gEl && !gEl.dataset.ready) { gEl.innerHTML = buildGarlandSvg(); gEl.dataset.ready = "1"; }
+  // snow
+  const cv = document.getElementById("pvSnowFx") as HTMLCanvasElement | null;
+  if (!cv || snowFxStarted) return;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  snowFxStarted = true;
+  type Flake = { x: number; y: number; r: number; vy: number; vx: number; drift: number; phase: number; alpha: number };
+  let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+  let flakes: Flake[] = [];
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+  function makeFlake(anywhere: boolean): Flake {
+    const r = rand(0.9, 2.7);
+    return {
+      x: rand(0, W), y: anywhere ? rand(0, H) : rand(-40, -6), r,
+      vy: rand(22, 58) * (0.6 + r * 0.25),
+      vx: rand(-8, 8), drift: rand(6, 22), phase: rand(0, Math.PI * 2), alpha: rand(0.35, 0.9),
+    };
+  }
+  function resize() {
+    W = cv!.clientWidth || window.innerWidth; H = cv!.clientHeight || window.innerHeight;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv!.width = Math.round(W * dpr); cv!.height = Math.round(H * dpr);
+    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const want = Math.max(46, Math.round((W * H) / 15000));
+    if (flakes.length === 0) { for (let i = 0; i < want; i++) flakes.push(makeFlake(true)); }
+    else { flakes.length = Math.min(flakes.length, want); }
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  let last = performance.now();
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(now: number) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    ctx!.clearRect(0, 0, W, H);
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      if (!reduce) {
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(now / 1000 * 0.9 + f.phase) * f.drift) * dt;
+        if (f.y - f.r > H + 10) { flakes[i] = makeFlake(false); continue; }
+        if (f.x < -12) f.x = W + 10; else if (f.x > W + 12) f.x = -10;
+      } else if (i === 0) {
+        // static snowflakes for reduced-motion
+        for (let k = 0; k < flakes.length; k++) {
+          const q = flakes[k];
+          ctx!.beginPath(); ctx!.arc(q.x, q.y, q.r, 0, Math.PI * 2);
+          ctx!.fillStyle = `rgba(235, 242, 255, ${q.alpha * 0.75})`; ctx!.fill();
+        }
+        return;
+      }
+      ctx!.beginPath();
+      ctx!.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx!.fillStyle = `rgba(235, 242, 255, ${f.alpha})`;
+      ctx!.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 function buildShell() {
   const app = $("#app") as HTMLElement;
   if (currentSkin() === "pivo") {
     app.innerHTML = pivoShellHtml();
-    applyTheme();
+    applyLook();
     updateVideo();
     updateStateUI();
     $("#btnOverlayTop")?.classList.toggle("on", overlayVisible);
@@ -785,6 +1064,9 @@ function pivoShellHtml(): string {
   return `
 <div class="app pv-app v8-app" id="appRoot" data-page="${esc(page)}">
 <video id="bgVideo" class="bg-video hidden" src="/media/trailer.mp4" autoplay muted loop playsinline preload="auto"></video>
+<div id="bgWall" class="bg-wall" aria-hidden="true"></div>
+<canvas id="pvSnowFx" aria-hidden="true"></canvas>
+<div id="pvGarlands" aria-hidden="true"></div>
 <div class="pv-shell">
 <aside class="pv-side">
 <div class="pv-brand" data-tauri-drag-region>
@@ -852,6 +1134,7 @@ ${item("logs", "logs", L("Логи", "Logs", "Protokolle", "Registros"))}
 </footer>
 </div>
 </div>
+<div class="pv-saver" id="pvSaver" hidden><div class="pv-saver-bg" id="pvSaverBg"></div><div class="pv-saver-in"><div class="pv-saver-brand"><img src="/media/avatar.png" alt=""/><span>PIVO</span></div><div class="pv-saver-clock" id="pvSaverClock">00:00</div><div class="pv-saver-date" id="pvSaverDate"></div><div class="pv-saver-hint" id="pvSaverHint"></div></div></div>
 <div class="toasts" id="toasts"></div>
 <div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
 </div>`;
@@ -1018,7 +1301,7 @@ function bindShell() {
     booted && await remount();
   });
   $("#btnTheme")?.addEventListener("click", async () => {
-    const order = ["vice", "ember", "violet", "ice", "custom"];
+    const order = ["honey", "vice", "ember", "violet", "ice", "winter", "custom"];
     const next = order[(order.indexOf(cfg.theme || "vice") + 1) % order.length];
     await persist({ theme: next });
     applyTheme();
@@ -2360,13 +2643,12 @@ function renderSettings(): string {
   const fgOpts: [string, string][] = [["off", "Off"], ["2x", "2x"], ["3x", "3x"], ["4x", "4x"]];
   const refOpts: [string, string][] = [["off", "Off"], ["on", "On"], ["boost", "Boost"]];
   const texOpts: [string, string][] = [["full", t("tex.full")], ["1 level down", t("tex.1")], ["2 levels down", t("tex.2")]];
-  const themes: [string, string][] = [["vice", t("theme.vice")], ["ember", t("theme.ember")], ["violet", t("theme.violet")], ["ice", t("theme.ice")], ["custom", t("theme.custom")]];
   const curTheme = cfg.theme || "vice";
   const curLang = getLang();
   const vkTabs: [string, string][] = [
     ["game", L("Профиль игры", "Game profile", "Spielprofil", "Perfil de juego")],
     ["quick", L("Быстрые пресеты", "Quick presets", "Schnellprofile", "Ajustes rápidos")],
-    ["look", L("Интерфейс", "Interface", "Oberfläche", "Interfaz")],
+    ["look", L("Оформление", "Appearance", "Darstellung", "Apariencia")],
     ["folders", L("Папки", "Folders", "Ordner", "Carpetas")],
     ["extra", L("Дополнительно", "Extra settings", "Erweiterte Einstellungen", "Ajustes extra")],
   ];
@@ -2439,32 +2721,56 @@ function renderSettings(): string {
           <div class="hint" id="autoTuneHint" style="margin-top:8px">${esc(lastAutoTuneHint || "")}</div>
           <div class="hint" style="margin-top:6px">${esc(t("profile.note"))}</div>
         </div>`;
-  const lookCard = `<div class="card behavior-card">
-          <div class="card-head"><h3>${esc(isVodkaSkin() ? L("Интерфейс и поведение", "Interface & behavior", "Oberfläche & Verhalten", "Interfaz y comportamiento") : t("set.behavior"))}</h3></div>
-          <div class="field"><label>${esc(t("set.theme_l"))}</label>
-            <div class="seg" id="segTheme">${themes.map(([v, l]) => `<button type="button" data-theme-val="${v}" class="${curTheme === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>
-          </div>
-          <div class="field"><label>${esc(t("set.palette"))}</label>
+  const curWall = currentWallpaperId();
+  const curPack = currentSoundPack();
+  const curVolS = Number(cfg.sound_vol ?? 80);
+  const curWallRot = String(cfg.wallpaper_rotate || "off");
+  const curSaver = String(cfg.screensaver || "off");
+  const lookCard = `<div class="card behavior-card look-card">
+          <div class="card-head"><h3>${esc(L("Оформление", "Appearance", "Darstellung", "Apariencia"))}</h3><span class="look-ver">v${esc(version)}</span></div>
+          <div class="look-sec">
+            <div class="look-sec-head"><b>${esc(L("Цветовая тема", "Color theme", "Farbthema", "Tema de color"))}</b></div>
+            <div class="look-themes" id="lookThemes">${LOOK_THEMES.map((th) => {
+              const [id, ru, en, de, es, c1, c2, bg] = th;
+              return `<button type="button" class="look-theme${curTheme === id ? " on" : ""}" data-theme-val="${id}"><span class="look-theme-prev" style="background:linear-gradient(135deg, ${bg} 0%, ${bg} 50%, ${c1} 50%, ${c1} 76%, ${c2} 76%, ${c2} 100%)"></span><span class="look-theme-name">${esc(L(ru, en, de, es))}</span></button>`;
+            }).join("")}</div>
+            <div class="look-swatches" id="lookSwatches">${PALETTE_SWATCHES.map((c) => `<button type="button" class="look-swatch${curTheme === "custom" && String(customPalette.accent).toLowerCase() === c.toLowerCase() ? " on" : ""}" data-swatch="${c}" style="background:${c}" title="${c}"></button>`).join("")}</div>
             <div class="palette-row">
               <label class="pal-item"><input type="color" id="palAccent" value="${esc(customPalette.accent)}"/><span>${esc(t("set.pal_acc"))}</span></label>
               <label class="pal-item"><input type="color" id="palAccent2" value="${esc(customPalette.accent2)}"/><span>${esc(t("set.pal_acc2"))}</span></label>
               <label class="pal-item"><input type="color" id="palBg" value="${esc(customPalette.bg)}"/><span>${esc(t("set.pal_bg"))}</span></label>
+              <button type="button" class="btn small ghost" id="btnThemeReset">${esc(L("Сбросить к Honey", "Reset to Honey", "Auf Honig zurücksetzen", "Restablecer a Miel"))}</button>
             </div>
           </div>
-          <div class="field"><label>${esc(t("set.lang_l"))}</label>
-            <div class="lang-grid" id="langGrid">${LANG_ORDER.map((l) => `<button type="button" class="lang-btn ${curLang === l ? "on" : ""}" data-lang-val="${l}"><span class="flag">${flagSvg(l)}</span><span>${esc(LANG_NAMES[l])}</span></button>`).join("")}</div>
+          <div class="look-sec">
+            <div class="look-sec-head"><b>${esc(L("Обои", "Wallpapers", "Hintergrundbilder", "Fondos"))}</b></div>
+            <div class="look-walls" id="lookWalls">${WALLPAPERS.map((w) => `<button type="button" class="look-wall${curWall === w[0] ? " on" : ""}" data-wall="${w[0]}" style="background-image:url('/media/walls/${w[0]}.jpg')"><span>${lookL(w)}</span></button>`).join("")}</div>
+            <div class="look-line"><span class="look-line-l">${esc(L("Смена обоев", "Wallpaper rotation", "Hintergrundwechsel", "Rotación de fondos"))}</span><div class="seg" id="segWallRot">${WALL_ROTATE_OPTS.map((o) => `<button type="button" data-wallrot-val="${o[0]}" class="${curWallRot === o[0] ? "on" : ""}">${lookL(o)}</button>`).join("")}</div></div>
           </div>
-          <label class="checkline"><input type="checkbox" id="chkSound" ${cfg.sound ? "checked" : ""}/> <span>${esc(t("set.sound_on"))}</span></label>
-          <label class="checkline"><input type="checkbox" id="chkVideo" ${cfg.video ? "checked" : ""}/> <span>${esc(t("set.video_on"))}</span></label>
-          <label class="checkline"><input type="checkbox" id="chkOvAuto" ${cfg.overlay_autostart ? "checked" : ""}/> <span>${esc(t("set.overlay_auto"))}</span></label>
-          <label class="checkline"><input type="checkbox" id="chkPriority" ${cfg.launch_priority ? "checked" : ""}/> <span>${esc(t("set.priority"))}</span></label>
-          <label class="checkline"><input type="checkbox" id="chkAutoTrim" ${cfg.auto_trim ? "checked" : ""}/> <span>${esc(L("Освобождать память перед запуском игры", "Free memory before launch", "Speicher vor dem Start freigeben", "Liberar memoria antes de iniciar"))}</span></label>
-          <label class="checkline"><input type="checkbox" id="chkNotify" ${cfg.notify !== false ? "checked" : ""}/> <span>${esc(t("hint.notify"))}</span></label>
-          <label class="checkline"><input type="checkbox" id="chkTelemetry" ${cfg.telemetry !== false ? "checked" : ""}/> <span>${esc(L("Отправлять анонимную статистику (версия, ОС, раннер)", "Send anonymous statistics (version, OS, runner)", "Anonyme Statistik senden (Version, OS, Runner)", "Enviar estadísticas anónimas (versión, SO, runner)"))}</span></label>
-          <div class="row-btns" style="justify-content:flex-start;margin-top:12px">
-            <button class="btn ${overlayVisible ? "primary" : "ghost"}" id="btnOverlaySettings" data-overlay-btn>${esc(t(overlayVisible ? "ov.hide" : "ov.show"))}</button>
+          <div class="look-sec">
+            <div class="look-sec-head"><b>${esc(L("Звуки интерфейса", "Interface sounds", "Oberflächen-Sounds", "Sonidos de la interfaz"))}</b></div>
+            <div class="look-packs" id="lookPacks">${SOUND_PACKS.map((sp) => `<button type="button" class="look-pack${curPack === sp[0] ? " on" : ""}" data-soundpack="${sp[0]}">${lookL(sp)}</button>`).join("")}</div>
+            <div class="look-line"><span class="look-line-l">${esc(L("Громкость звуков", "Sound volume", "Lautstärke", "Volumen de sonidos"))}</span><input type="range" min="0" max="100" id="soundVol" value="${curVolS}"/></div>
+            <label class="checkline"><input type="checkbox" id="chkSound" ${cfg.sound ? "checked" : ""}/> <span>${esc(t("set.sound_on"))}</span></label>
           </div>
-          <div class="hint" style="margin-top:8px">${esc(t("set.overlay_hint"))}</div>
+          <div class="look-sec">
+            <div class="look-sec-head"><b>${esc(L("Заставка", "Screensaver", "Bildschirmschoner", "Salvapantallas"))}</b></div>
+            <div class="look-line"><span class="look-line-l">${esc(L("Включать через", "Show after", "Anzeigen nach", "Mostrar tras"))}</span><div class="seg" id="segSaver">${SAVER_OPTS.map((o) => `<button type="button" data-saver-val="${o[0]}" class="${curSaver === o[0] ? "on" : ""}">${lookL(o)}</button>`).join("")}</div></div>
+          </div>
+          <div class="look-sec">
+            <div class="look-sec-head"><b>${esc(L("Язык и поведение", "Language & behavior", "Sprache & Verhalten", "Idioma y comportamiento"))}</b></div>
+            <div class="field"><div class="lang-grid" id="langGrid">${LANG_ORDER.map((l) => `<button type="button" class="lang-btn ${curLang === l ? "on" : ""}" data-lang-val="${l}"><span class="flag">${flagSvg(l)}</span><span>${esc(LANG_NAMES[l])}</span></button>`).join("")}</div></div>
+            <label class="checkline"><input type="checkbox" id="chkVideo" ${cfg.video ? "checked" : ""}/> <span>${esc(t("set.video_on"))}</span></label>
+            <label class="checkline"><input type="checkbox" id="chkOvAuto" ${cfg.overlay_autostart ? "checked" : ""}/> <span>${esc(t("set.overlay_auto"))}</span></label>
+            <label class="checkline"><input type="checkbox" id="chkPriority" ${cfg.launch_priority ? "checked" : ""}/> <span>${esc(t("set.priority"))}</span></label>
+            <label class="checkline"><input type="checkbox" id="chkAutoTrim" ${cfg.auto_trim ? "checked" : ""}/> <span>${esc(L("Освобождать память перед запуском игры", "Free memory before launch", "Speicher vor dem Start freigeben", "Liberar memoria antes del lanzamiento"))}</span></label>
+            <label class="checkline"><input type="checkbox" id="chkNotify" ${cfg.notify !== false ? "checked" : ""}/> <span>${esc(t("hint.notify"))}</span></label>
+            <label class="checkline"><input type="checkbox" id="chkTelemetry" ${cfg.telemetry !== false ? "checked" : ""}/> <span>${esc(L("Отправлять анонимную статистику (версия, ОС, раннер)", "Send anonymous statistics (version, OS, runner)", "Anonyme Statistik senden (Version, OS, Runner)", "Enviar estadísticas anónimas (versión, SO, runner)"))}</span></label>
+            <div class="row-btns" style="justify-content:flex-start;margin-top:12px">
+              <button class="btn ${overlayVisible ? "primary" : "ghost"}" id="btnOverlaySettings" data-overlay-btn>${esc(t(overlayVisible ? "ov.hide" : "ov.show"))}</button>
+            </div>
+            <div class="hint" style="margin-top:8px">${esc(t("set.overlay_hint"))}</div>
+          </div>
         </div>`;
   const foldersCard = `<div class="card folders-card">
       <div class="card-head"><h3>${esc(t("set.folders"))}</h3><button class="btn small ghost" id="btnRescanAll">${esc(t("btn.rescan_all"))}</button></div>
@@ -2777,6 +3083,78 @@ function bindSettings() {
       playCue("ok");
       paint(false);
     });
+  });
+  bindLook();
+}
+
+// ---------- LOOK (1.9): темы, обои, звуки ----------
+function bindLook() {
+  document.querySelectorAll<HTMLElement>("#lookThemes [data-theme-val]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      await persist({ theme: b.dataset.themeVal || "honey" });
+      applyTheme();
+      playCue("click");
+      paint(false);
+    });
+  });
+  document.querySelectorAll<HTMLElement>("#lookSwatches [data-swatch]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const c = b.dataset.swatch || "#f2b02a";
+      customPalette.accent = c;
+      customPalette.accent2 = shadeHex(c, -0.25);
+      customPalette.bg = "#0c0e12";
+      savePalette();
+      await persist({ theme: "custom" });
+      applyTheme();
+      playCue("click");
+      paint(false);
+    });
+  });
+  $("#btnThemeReset")?.addEventListener("click", async () => {
+    customPalette = { accent: "#f2b02a", accent2: "#d59218", bg: "#0c0e12" };
+    savePalette();
+    await persist({ theme: "honey" });
+    applyTheme();
+    playCue("ok");
+    paint(false);
+  });
+  document.querySelectorAll<HTMLElement>("#lookWalls [data-wall]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      await persist({ wallpaper: b.dataset.wall || "honey" });
+      applyWallpaper();
+      playCue("click");
+      paint(false);
+    });
+  });
+  document.querySelectorAll<HTMLElement>("#segWallRot button").forEach((b) => {
+    b.addEventListener("click", async () => {
+      await persist({ wallpaper_rotate: b.dataset.wallrotVal || "off" });
+      startWallpaperRotation();
+      playCue("click");
+      paint(false);
+    });
+  });
+  document.querySelectorAll<HTMLElement>("#segSaver button").forEach((b) => {
+    b.addEventListener("click", async () => {
+      await persist({ screensaver: b.dataset.saverVal || "off" });
+      lastActivity = Date.now();
+      playCue("click");
+      paint(false);
+    });
+  });
+  document.querySelectorAll<HTMLElement>("#lookPacks [data-soundpack]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      await persist({ sound_pack: b.dataset.soundpack || "honey" });
+      playCue("ok");
+      paint(false);
+    });
+  });
+  const sv = $("#soundVol") as HTMLInputElement | null;
+  sv?.addEventListener("input", () => { cfg.sound_vol = parseInt(sv.value || "80", 10); });
+  sv?.addEventListener("change", async () => {
+    cfg.sound_vol = parseInt(sv.value || "80", 10);
+    await persist({ sound_vol: cfg.sound_vol });
+    playCue("ok");
   });
 }
 
@@ -5046,6 +5424,10 @@ async function boot() {
   await pollSystem();
   buildShell();
   booted = true;
+  try {
+    startSaverWatcher();
+    initWinterFx();
+  } catch { /* ignore */ }
   splashSet("splash.ready", 100);
   await navigate("home");
   const wait = Math.max(0, 1900 - (Date.now() - t0));

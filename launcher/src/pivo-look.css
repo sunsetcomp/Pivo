@@ -1,0 +1,170 @@
+/* Pivo 1.9.0 — «Оформление»: темы, обои, звуки интерфейса и зимний фон. */
+
+html[data-design="pivo"] {
+  --pv-amber-rgb: 242, 176, 42;
+}
+
+/* ---------- Цветовые темы (акцент + тонировка фона) ---------- */
+html[data-design="pivo"][data-theme="vice"] {
+  --pv-amber: #ff4d8d; --pv-amber-2: #ff9ecb; --pv-amber-ink: #1c0614; --pv-amber-rgb: 255, 77, 141;
+  --pv-bg: #0e0916; --pv-bg-2: #130c1d; --pv-side: #0c0814; --pv-panel: #171024; --pv-panel-2: #1d1531;
+  --pv-line: #2c2140; --pv-line-soft: #231a35; --pv-text: #f6effa; --pv-muted: #b9a8cc; --pv-dim: #7e6f94;
+  --accent: #ff4d8d !important; --accent2: #c43cff !important; --accent-soft: rgba(255, 77, 141, .16) !important; --accent2-soft: rgba(196, 60, 255, .14) !important;
+  --bg: #0e0916 !important; --ok: #ff4d8d !important;
+}
+html[data-design="pivo"][data-theme="ember"] {
+  --pv-amber: #ff7a2f; --pv-amber-2: #ffb36b; --pv-amber-ink: #1a0b04; --pv-amber-rgb: 255, 122, 47;
+  --pv-bg: #130c09; --pv-bg-2: #180f0b; --pv-side: #100a08; --pv-panel: #1b130d; --pv-panel-2: #221710;
+  --pv-line: #3a2718; --pv-line-soft: #2c1e12; --pv-text: #fbf1ea; --pv-muted: #c7ab98; --pv-dim: #8c7466;
+  --accent: #ff7a2f !important; --accent2: #e0502a !important; --accent-soft: rgba(255, 122, 47, .16) !important; --accent2-soft: rgba(224, 80, 42, .14) !important;
+  --bg: #130c09 !important; --ok: #ff7a2f !important;
+}
+html[data-design="pivo"][data-theme="violet"] {
+  --pv-amber: #b497e8; --pv-amber-2: #d3c2ff; --pv-amber-ink: #0d0818; --pv-amber-rgb: 180, 151, 232;
+  --pv-bg: #0e0c1a; --pv-bg-2: #121022; --pv-side: #0c0a16; --pv-panel: #17142e; --pv-panel-2: #1d1938;
+  --pv-line: #322c58; --pv-line-soft: #262144; --pv-text: #f1eeff; --pv-muted: #b0a8d4; --pv-dim: #7c74a6;
+  --accent: #b497e8 !important; --accent2: #8a6fd6 !important; --accent-soft: rgba(180, 151, 232, .16) !important; --accent2-soft: rgba(138, 111, 214, .14) !important;
+  --bg: #0e0c1a !important; --ok: #b497e8 !important;
+}
+html[data-design="pivo"][data-theme="ice"] {
+  --pv-amber: #7ecfe3; --pv-amber-2: #b5e9f6; --pv-amber-ink: #04161c; --pv-amber-rgb: 126, 207, 227;
+  --pv-bg: #0a1318; --pv-bg-2: #0c1820; --pv-side: #091116; --pv-panel: #122029; --pv-panel-2: #172932;
+  --pv-line: #24404e; --pv-line-soft: #1b303b; --pv-text: #eef8fc; --pv-muted: #93b6c4; --pv-dim: #5f8290;
+  --accent: #7ecfe3 !important; --accent2: #4aa8c9 !important; --accent-soft: rgba(126, 207, 227, .16) !important; --accent2-soft: rgba(74, 168, 201, .14) !important;
+  --bg: #0a1318 !important; --ok: #7ecfe3 !important;
+}
+html[data-design="pivo"][data-theme="winter"] {
+  --pv-amber: #8fd3ff; --pv-amber-2: #ffe2a0; --pv-amber-ink: #041524; --pv-amber-rgb: 143, 211, 255;
+  --pv-bg: #0a1220; --pv-bg-2: #0c1628; --pv-side: #08101c; --pv-panel: #111c30; --pv-panel-2: #15233a;
+  --pv-line: #24395a; --pv-line-soft: #1b2c48; --pv-text: #eef5ff; --pv-muted: #9db4d0; --pv-dim: #6680a0;
+  --accent: #8fd3ff !important; --accent2: #ffd36b !important; --accent-soft: rgba(143, 211, 255, .16) !important; --accent2-soft: rgba(255, 211, 107, .14) !important;
+  --bg: #0a1220 !important; --ok: #8fd3ff !important;
+}
+
+/* ---------- Обои и стеклянные панели ---------- */
+html[data-design="pivo"] .pv-app { background: #07080c !important; }
+html[data-design="pivo"] .pv-app #bgWall {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  opacity: .92; transition: background-image .45s ease;
+}
+html[data-design="pivo"] .pv-app #bgWall::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(6, 8, 12, .55) 0%, rgba(6, 8, 12, .22) 45%, rgba(6, 8, 12, .62) 100%);
+}
+html[data-design="pivo"] .pv-app #bgVideo { z-index: 1; }
+html[data-design="pivo"] .pv-app .pv-shell { z-index: 2; }
+html[data-design="pivo"] .pv-app .pv-side {
+  background: rgba(10, 12, 17, .66) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-right: 1px solid rgba(255, 255, 255, .06) !important;
+}
+html[data-design="pivo"] .pv-app .pv-main { background: transparent !important; }
+html[data-design="pivo"] .pv-app .pv-top {
+  background: rgba(10, 12, 17, .55) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, .06) !important;
+}
+html[data-design="pivo"] .pv-app .pv-dock {
+  background: rgba(10, 12, 17, .70) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, .06) !important;
+}
+html[data-design="pivo"] .pv-app .card {
+  background: rgba(15, 17, 23, .68) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+}
+
+/* ---------- Страница «Оформление» ---------- */
+.look-ver {
+  font-size: 11px; color: #8c93a1; border: 1px solid #222731;
+  padding: 3px 10px; border-radius: 99px; white-space: nowrap;
+}
+.look-sec { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--pv-line-soft, #1b1f27); }
+.look-sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.look-sec-head b { font-size: 13px; color: #eef0f4; font-weight: 700; }
+.look-sec-head span { font-size: 11.5px; color: #7e8696; }
+.look-themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.look-theme {
+  display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+  background: rgba(20, 23, 29, .8); border: 1px solid #222731; border-radius: 12px;
+  cursor: pointer; color: #dfe3ea; font-family: inherit; font-size: 12.5px; text-align: left;
+  transition: border-color .15s ease, transform .15s ease, background .15s ease;
+}
+.look-theme:hover { border-color: #3a4252; transform: translateY(-1px); }
+.look-theme.on {
+  border-color: var(--pv-amber, #f2b02a);
+  background: rgba(var(--pv-amber-rgb, 242, 176, 42), .12);
+  box-shadow: 0 0 0 1px var(--pv-amber, #f2b02a) inset;
+}
+.look-theme-prev { width: 46px; height: 27px; border-radius: 8px; flex: 0 0 46px; border: 1px solid rgba(255, 255, 255, .12); }
+.look-theme-name { font-weight: 600; }
+.look-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 10px; }
+.look-swatch { width: 26px; height: 26px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; padding: 0; transition: transform .12s ease; }
+.look-swatch:hover { transform: translateY(-2px) scale(1.06); }
+.look-swatch.on { border-color: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .45); }
+.look-walls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.look-wall {
+  position: relative; height: 78px; border-radius: 12px; border: 2px solid transparent;
+  background-size: cover; background-position: center; cursor: pointer; overflow: hidden; padding: 0;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.look-wall:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, .4); }
+.look-wall span { position: absolute; left: 8px; bottom: 6px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 5px rgba(0, 0, 0, .9); }
+.look-wall.on { border-color: var(--pv-amber, #f2b02a); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.look-line { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.look-line-l { font-size: 12px; color: #8c93a1; min-width: 130px; }
+.look-line input[type="range"] { flex: 1 1 140px; min-width: 120px; accent-color: var(--pv-amber, #f2b02a); }
+.look-packs { display: flex; gap: 8px; flex-wrap: wrap; }
+.look-pack {
+  padding: 8px 13px; border-radius: 10px; border: 1px solid #222731; background: rgba(20, 23, 29, .8);
+  color: #c8cdd8; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.look-pack:hover { border-color: #3a4252; color: #fff; }
+.look-pack.on {
+  border-color: var(--pv-amber, #f2b02a); color: var(--pv-amber, #f2b02a);
+  background: rgba(var(--pv-amber-rgb, 242, 176, 42), .1);
+}
+
+/* На «Главной» карточки-метрики тоже слегка стеклянные */
+html[data-design="pivo"] .pv-app .card { box-shadow: 0 12px 34px rgba(0, 0, 0, .28); }
+
+
+/* ---------- Зимний фон: гирлянды и падающие снежинки ---------- */
+html[data-design="pivo"] .pv-app #pvSnowFx {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  width: 100%; height: 100%; display: block;
+}
+html[data-design="pivo"] .pv-app #pvGarlands {
+  position: absolute; left: 0; right: 0; top: 0; height: 128px;
+  z-index: 1; pointer-events: none; overflow: hidden;
+}
+html[data-design="pivo"] .pv-app #pvGarlands svg { width: 100%; height: 100%; display: block; }
+html[data-design="pivo"] .pv-app .pv-garland-bulb { transform-box: fill-box; transform-origin: 50% 0%; animation: pvBulbSway 3.8s ease-in-out infinite; }
+html[data-design="pivo"] .pv-app .pv-garland-glow { animation: pvBulbGlow 2.4s ease-in-out infinite; }
+@keyframes pvBulbSway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes pvBulbGlow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+/* Заставка при бездействии */
+html[data-design="pivo"] .pv-saver {
+  position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: #06070a; opacity: 0; transition: opacity .6s ease; pointer-events: none;
+}
+html[data-design="pivo"] .pv-saver.on { opacity: 1; pointer-events: auto; }
+html[data-design="pivo"] .pv-saver-bg {
+  position: absolute; inset: -2%; background-size: cover; background-position: center;
+  transition: background-image .8s ease; filter: saturate(1.05) brightness(.78);
+}
+html[data-design="pivo"] .pv-saver-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(1100px 620px at 50% 45%, rgba(6, 8, 12, .1), rgba(6, 8, 12, .74));
+}
+html[data-design="pivo"] .pv-saver-in { position: relative; z-index: 1; text-align: center; color: #f4f5f8; }
+html[data-design="pivo"] .pv-saver-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .3em; font-size: 14px; opacity: .9; margin-bottom: 8px; }
+html[data-design="pivo"] .pv-saver-brand img { width: 30px; height: 30px; border-radius: 9px; object-fit: cover; }
+html[data-design="pivo"] .pv-saver-clock { font-size: 120px; font-weight: 800; letter-spacing: .02em; line-height: 1; text-shadow: 0 8px 40px rgba(0, 0, 0, .55); font-variant-numeric: tabular-nums; }
+html[data-design="pivo"] .pv-saver-date { margin-top: 10px; font-size: 20px; font-weight: 500; opacity: .88; }
+html[data-design="pivo"] .pv-saver-hint { margin-top: 34px; font-size: 13px; opacity: .55; letter-spacing: .04em; }
