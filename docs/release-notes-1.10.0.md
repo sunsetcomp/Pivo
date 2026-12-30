@@ -4,4 +4,4 @@
 - Automatic updates now check GitHub Releases of sunsetcomp/Pivo.
 
 ## Fixes
-- In-game menus and settings descriptions refer to `pivo.exe`.
+- In-game menus and settings descriptions refer to `pivo.exe`, and the runtime reports version 1.10.0.

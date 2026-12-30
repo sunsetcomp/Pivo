@@ -2452,4 +2452,6 @@ export default {
   "Frosted teal & glacier mist": "霜冻青绿与冰川薄雾",
   "Winter": "冬季",
   "Snowy midnight & golden lights": "雪夜与金色灯火",
+  "Open the Pivo repository on GitHub": "在 GitHub 上打开 Pivo 仓库",
+  "Pivo repository": "Pivo 仓库",
 } satisfies Record<string, string>

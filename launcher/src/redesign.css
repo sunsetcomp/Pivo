@@ -206,6 +206,11 @@
     display: none;
   }
 }
+@media (max-width: 1320px) {
+  .top .rail-link.website .rail-link-text {
+    display: none;
+  }
+}
 .top.compact-links .nv {
   font-size: 16px;
   padding-inline: 10px;

@@ -2467,4 +2467,6 @@ export default {
   "Frosted teal & glacier mist": "서리 낀 청록과 빙하 안개",
   "Winter": "윈터",
   "Snowy midnight & golden lights": "눈 내리는 자정과 황금빛 불빛",
+  "Open the Pivo repository on GitHub": "GitHub에서 Pivo 저장소 열기",
+  "Pivo repository": "Pivo 저장소",
 } satisfies Record<string, string>

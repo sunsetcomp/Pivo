@@ -91,7 +91,7 @@ test('header links keep readable opaque text at rest and on hover in every theme
   assert.match(link, /color: var\(--link-fg\);/)
   assert.match(link, /background: var\(--link-bg\);/)
   assert.match(shell, /\.rail-link:hover\s*{\s*background: var\(--link-hi\);/)
-  for (const selector of ['.rail-link', '.rail-link.website', '.rail-link.kofi']) {
+  for (const selector of ['.rail-link', '.rail-link.website', '.rail-link.github']) {
     const rules = shell.split('\n' + selector + ' {')[1].split('}')[0]
     for (const { id, tokens } of PALETTE_PRESETS) {
       const color = key => {

@@ -2441,4 +2441,6 @@ export default {
   "Frosted teal & glacier mist": "Xanh ngọc băng giá và sương băng hà",
   "Winter": "Đông",
   "Snowy midnight & golden lights": "Đêm tuyết và ánh đèn vàng",
+  "Open the Pivo repository on GitHub": "Mở kho lưu trữ Pivo trên GitHub",
+  "Pivo repository": "Kho lưu trữ Pivo",
 } satisfies Record<string, string>

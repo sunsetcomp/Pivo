@@ -6,7 +6,7 @@
 - **Launcher — updates:** automatic updates check GitHub Releases of `sunsetcomp/Pivo` (`Pivo-<version>-win64.zip` + `SHA256SUMS.txt`); rollback history lists older Pivo releases from v1.0.0.
 
 ### Fixed
-- **Runtime settings descriptions:** in-game settings text now names `pivo.exe` instead of `vodka.exe`.
+- **Runtime:** in-game settings text now names `pivo.exe` instead of `vodka.exe`; the runtime version is 1.10.0 to match the launcher.
 
 ## 1.9.0 — 2026-12-29
 

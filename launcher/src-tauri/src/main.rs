@@ -765,7 +765,7 @@ const COMMUNITY_LINKS: &[(&str, &str)] = &[
     ("report-issue", diagnostics::ISSUE_URL),
     ("website", "https://sunsetcomp.github.io/Pivo/"),
     ("fluxer", "https://fluxer.gg/lwgea7Sl"),
-    ("kofi", "https://github.com/sunsetcomp/Pivo"),
+    ("github", "https://github.com/sunsetcomp/Pivo"),
     ("larpcity-releases", "https://github.com/larpcity/larp/releases"),
     ("nvidia-driver", "https://www.nvidia.com/en-us/geforce/drivers/"),
     ("virage", "https://github.com/VIrage-bench/VIrage"),

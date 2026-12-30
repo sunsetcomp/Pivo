@@ -1050,9 +1050,9 @@ function mountShell(): void {
             <span class="rail-link-icon">${icons.fluxer}</span>
             <span class="rail-link-text"><strong>${tx('Join Fluxer')}</strong><small>${tx('Pivo community')}</small></span>
           </button>
-          <button type="button" class="rail-link kofi" data-action="open-link" data-link="kofi" aria-label="${tx('Support Pivo')}" title="${tx('Support Pivo on Ko-fi')}">
-            <span class="rail-link-icon">${icons.kofi}</span>
-            <span class="rail-link-text"><strong>${tx('Support Pivo')}</strong><small>${tx('Buy me a Ko-fi')}</small></span>
+          <button type="button" class="rail-link github" data-action="open-link" data-link="github" aria-label="${tx('Open the Pivo repository on GitHub')}" title="${tx('Open the Pivo repository on GitHub')}">
+            <span class="rail-link-icon">${icons.github}</span>
+            <span class="rail-link-text"><strong>GitHub</strong><small>${tx('Pivo repository')}</small></span>
           </button>
         </div>
       </header>

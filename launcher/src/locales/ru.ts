@@ -2505,4 +2505,6 @@ export default {
   "Frosted teal & glacier mist": "Морозный бирюзовый и ледниковая дымка",
   "Winter": "Зимний",
   "Snowy midnight & golden lights": "Снежная полночь и золотые огни",
+  "Open the Pivo repository on GitHub": "Открыть репозиторий Pivo на GitHub",
+  "Pivo repository": "Репозиторий Pivo",
 } satisfies Record<string, string>
