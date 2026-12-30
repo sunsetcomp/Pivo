@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:57:38.671Z",
+  "generatedAt": "2026-12-30T16:55:56.315Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2026-12-30T14:57:20Z"
+    "pushedAt": "2026-12-30T14:57:41Z"
   },
   "releaseCount": 21,
   "latestRelease": {
@@ -20,9 +20,9 @@
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.10.0",
     "publishedAt": "2026-12-30T14:34:34Z",
     "prerelease": false,
-    "downloads": 1,
-    "packageDownloads": 0,
-    "installerDownloads": 0,
+    "downloads": 3,
+    "packageDownloads": 1,
+    "installerDownloads": 1,
     "sourceDownloads": 0,
     "assetsCount": 4,
     "packageAssetsCount": 2,
@@ -37,7 +37,7 @@
       {
         "name": "Pivo-1.10.0-win64.zip",
         "kind": "installer",
-        "downloads": 0,
+        "downloads": 1,
         "sizeMb": 341.5,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.10.0/Pivo-1.10.0-win64.zip"
       },
@@ -51,15 +51,15 @@
       {
         "name": "SHA256SUMS.txt",
         "kind": "checksum",
-        "downloads": 0,
+        "downloads": 1,
         "sizeMb": 0,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.10.0/SHA256SUMS.txt"
       }
     ]
   },
-  "totalDownloads": 1930,
-  "packageDownloads": 519,
-  "installerDownloads": 386,
+  "totalDownloads": 1932,
+  "packageDownloads": 520,
+  "installerDownloads": 387,
   "sourceDownloads": 133,
   "releases": [
     {
@@ -68,9 +68,9 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.10.0",
       "publishedAt": "2026-12-30T14:34:34Z",
       "prerelease": false,
-      "downloads": 1,
-      "packageDownloads": 0,
-      "installerDownloads": 0,
+      "downloads": 3,
+      "packageDownloads": 1,
+      "installerDownloads": 1,
       "sourceDownloads": 0,
       "assetsCount": 4,
       "packageAssetsCount": 2,
@@ -85,7 +85,7 @@
         {
           "name": "Pivo-1.10.0-win64.zip",
           "kind": "installer",
-          "downloads": 0,
+          "downloads": 1,
           "sizeMb": 341.5,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.10.0/Pivo-1.10.0-win64.zip"
         },
@@ -99,7 +99,7 @@
         {
           "name": "SHA256SUMS.txt",
           "kind": "checksum",
-          "downloads": 0,
+          "downloads": 1,
           "sizeMb": 0,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.10.0/SHA256SUMS.txt"
         }
@@ -977,32 +977,32 @@
     {
       "name": "HLSL",
       "bytes": 45129276,
-      "pct": 63.6
+      "pct": 59.1
     },
     {
       "name": "Rust",
-      "bytes": 23747861,
-      "pct": 33.5
+      "bytes": 25285851,
+      "pct": 33.1
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 3994851,
+      "pct": 5.2
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 645934,
+      "pct": 0.8
     },
     {
       "name": "C++",
       "bytes": 563026,
-      "pct": 0.8
-    },
-    {
-      "name": "TypeScript",
-      "bytes": 462669,
       "pct": 0.7
     },
     {
-      "name": "CSS",
-      "bytes": 333562,
-      "pct": 0.5
-    },
-    {
       "name": "Python",
-      "bytes": 254925,
-      "pct": 0.4
+      "bytes": 262880,
+      "pct": 0.3
     },
     {
       "name": "PowerShell",
@@ -1010,9 +1010,9 @@
       "pct": 0.3
     },
     {
-      "name": "JavaScript",
-      "bytes": 104942,
-      "pct": 0.1
+      "name": "CSS",
+      "bytes": 187939,
+      "pct": 0.2
     },
     {
       "name": "C",
@@ -1026,7 +1026,7 @@
     },
     {
       "name": "HTML",
-      "bytes": 13820,
+      "bytes": 13189,
       "pct": 0
     },
     {
