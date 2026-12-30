@@ -1,3 +1,13 @@
+## 1.10.0 — 2026-12-30
+
+### Changed
+- **Launcher — new base:** the launcher is replaced with the VODKA 0.9.2 launcher (launcher-only), fully rebranded for Pivo: logo, wordmark, boot splash, window/executable names (`pivo-launcher.exe`), app identifier and `pivo.exe` core paths.
+- **Launcher — Pivo themes:** the theme picker now adds Pivo colours to the palette set: Honey (new default), Violet, Ice and Winter, next to Ember, Obsidian, Paper, Vice, Ocean and Leonida; the window caption colour follows every theme.
+- **Launcher — updates:** automatic updates check GitHub Releases of `sunsetcomp/Pivo` (`Pivo-<version>-win64.zip` + `SHA256SUMS.txt`); rollback history lists older Pivo releases from v1.0.0.
+
+### Fixed
+- **Runtime settings descriptions:** in-game settings text now names `pivo.exe` instead of `vodka.exe`.
+
 ## 1.9.0 — 2026-12-29
 
 ### Added
