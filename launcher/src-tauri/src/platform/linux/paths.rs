@@ -555,3 +555,8 @@ pub(crate) fn migrate_core(paths: &mut crate::config::Paths, _: Option<&Path>) -
     // Resolve for this session without rewriting settings at startup.
     false
 }
+
+/// Game folder autodetection is Windows-oriented; Wine/Proton prefixes are chosen manually.
+pub(crate) fn find_game_dir() -> Option<std::path::PathBuf> {
+    None
+}

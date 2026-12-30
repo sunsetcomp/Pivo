@@ -36,6 +36,7 @@ pub fn initial(base: &Path) -> Config {
                 .find(|dir| dir.join(GAME_EXE).is_file())
                 .map(Path::to_owned)
         })
+        .or_else(find_game_dir)
         .unwrap_or_default();
     let larp_exe = [beside, cwd.as_deref(), Some(game_dir.as_path())]
         .into_iter()
@@ -80,6 +81,94 @@ pub fn initial(base: &Path) -> Config {
         ..Config::default()
     }
 }
+/// Finds the folder that holds `game_scarlett_master.exe` in the usual install
+/// locations (Desktop, Downloads, Documents, Games folders and fixed drives)
+/// when the launcher itself does not sit next to the game.
+pub(crate) fn find_game_dir() -> Option<PathBuf> {
+    let mut roots: Vec<PathBuf> = Vec::new();
+    if let Some(home) = env::var_os("USERPROFILE").or_else(|| env::var_os("HOME")) {
+        let home = PathBuf::from(home);
+        for name in ["Desktop", "Downloads", "Documents", "Games"] {
+            roots.push(home.join(name));
+        }
+    }
+    if let Some(public) = env::var_os("PUBLIC") {
+        roots.push(PathBuf::from(public).join("Desktop"));
+    }
+    for letter in b'C'..=b'Z' {
+        let root = PathBuf::from(format!("{}:\\", letter as char));
+        if root.is_dir() && fixed_drive(&root) && !roots.contains(&root) {
+            roots.push(root);
+        }
+    }
+    roots.into_iter().find_map(|root| scan_for_game(&root, 4, 6000))
+}
+
+/// Breadth-first search for `GAME_EXE` below `root`, skipping system, cache
+/// and dependency folders and stopping after `budget` visited directories.
+fn scan_for_game(root: &Path, depth: usize, budget: usize) -> Option<PathBuf> {
+    use std::collections::VecDeque;
+    if !root.is_dir() {
+        return None;
+    }
+    let mut queue = VecDeque::from([(root.to_path_buf(), 0usize)]);
+    let mut visited = 0usize;
+    while let Some((dir, level)) = queue.pop_front() {
+        visited += 1;
+        if visited > budget {
+            break;
+        }
+        if dir.join(GAME_EXE).is_file() {
+            return Some(dir);
+        }
+        if level >= depth {
+            continue;
+        }
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            if kind.is_symlink() || !kind.is_dir() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+            if skip_scan_dir(&name) {
+                continue;
+            }
+            queue.push_back((entry.path(), level + 1));
+        }
+    }
+    None
+}
+
+fn skip_scan_dir(name: &str) -> bool {
+    matches!(
+        name,
+        "windows"
+            | "program files"
+            | "program files (x86)"
+            | "programdata"
+            | "appdata"
+            | "$recycle.bin"
+            | "system volume information"
+            | "recovery"
+            | "perflogs"
+            | "node_modules"
+            | "target"
+            | ".git"
+            | "windowsapps"
+            | "msocache"
+            | "config.msi"
+            | "$windows.~bt"
+            | "$windows.~ws"
+            | "$winreagent"
+            | "$sysreset"
+    ) || name.starts_with('.')
+}
+
 /// `<dir>/<name>` when `dir` is absolute and already holds that folder:
 /// the `data` and `cache` folders of a packaged or portable install.
 pub(crate) fn existing_subdir(dir: &Path, name: &str) -> Option<PathBuf> {

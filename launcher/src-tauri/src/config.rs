@@ -604,6 +604,13 @@ impl Config {
                     .ok()
                     .and_then(|exe| exe.parent().map(Path::to_owned));
                 let mut dirty = crate::platform::migrate_core(&mut config.paths, beside.as_deref());
+                if config.paths.game_dir.as_os_str().is_empty()
+                    && let Some(found) = crate::platform::find_game_dir()
+                {
+                    eprintln!("Detected game folder: {}", found.display());
+                    config.paths.game_dir = found;
+                    dirty = true;
+                }
                 if !SUPPORTED_LANGUAGES.contains(&config.language.as_str()) {
                     let fallback = default_language();
                     eprintln!(

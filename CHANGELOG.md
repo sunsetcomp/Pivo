@@ -4,6 +4,7 @@
 - **Launcher — new base:** the launcher is replaced with the VODKA 0.9.2 launcher (launcher-only), fully rebranded for Pivo: logo, wordmark, boot splash, window/executable names (`pivo-launcher.exe`), app identifier and `pivo.exe` core paths.
 - **Launcher — Pivo themes:** the theme picker now adds Pivo colours to the palette set: Honey (new default), Violet, Ice and Winter, next to Ember, Obsidian, Paper, Vice, Ocean and Leonida; the window caption colour follows every theme.
 - **Launcher — updates:** automatic updates check GitHub Releases of `sunsetcomp/Pivo` (`Pivo-<version>-win64.zip` + `SHA256SUMS.txt`); rollback history lists older Pivo releases from v1.0.0.
+- **Launcher — game autodetect:** on first run and whenever the saved game folder is empty, the launcher searches Desktop, Downloads, Documents, Games folders and fixed drives for `game_scarlett_master.exe` and selects the folder automatically.
 
 ### Fixed
 - **Runtime:** in-game settings text now names `pivo.exe` instead of `vodka.exe`; the runtime version is 1.10.0 to match the launcher.
