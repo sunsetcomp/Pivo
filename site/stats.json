@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T18:03:12.087Z",
+  "generatedAt": "2027-01-01T23:59:50.377Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2027-01-01T09:35:18Z"
+    "pushedAt": "2027-01-01T18:03:14Z"
   },
   "releaseCount": 21,
   "latestRelease": {
@@ -20,9 +20,9 @@
     "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.10.0",
     "publishedAt": "2026-12-30T14:34:34Z",
     "prerelease": false,
-    "downloads": 34,
-    "packageDownloads": 23,
-    "installerDownloads": 17,
+    "downloads": 36,
+    "packageDownloads": 25,
+    "installerDownloads": 19,
     "sourceDownloads": 6,
     "assetsCount": 4,
     "packageAssetsCount": 2,
@@ -37,7 +37,7 @@
       {
         "name": "Pivo-1.10.0-win64.zip",
         "kind": "installer",
-        "downloads": 17,
+        "downloads": 19,
         "sizeMb": 341.5,
         "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.10.0/Pivo-1.10.0-win64.zip"
       },
@@ -57,9 +57,9 @@
       }
     ]
   },
-  "totalDownloads": 1967,
-  "packageDownloads": 544,
-  "installerDownloads": 404,
+  "totalDownloads": 1969,
+  "packageDownloads": 546,
+  "installerDownloads": 406,
   "sourceDownloads": 140,
   "releases": [
     {
@@ -68,9 +68,9 @@
       "url": "https://github.com/sunsetcomp/Pivo/releases/tag/v1.10.0",
       "publishedAt": "2026-12-30T14:34:34Z",
       "prerelease": false,
-      "downloads": 34,
-      "packageDownloads": 23,
-      "installerDownloads": 17,
+      "downloads": 36,
+      "packageDownloads": 25,
+      "installerDownloads": 19,
       "sourceDownloads": 6,
       "assetsCount": 4,
       "packageAssetsCount": 2,
@@ -85,7 +85,7 @@
         {
           "name": "Pivo-1.10.0-win64.zip",
           "kind": "installer",
-          "downloads": 17,
+          "downloads": 19,
           "sizeMb": 341.5,
           "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.10.0/Pivo-1.10.0-win64.zip"
         },
