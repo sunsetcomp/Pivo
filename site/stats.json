@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T13:00:01.143Z",
+  "generatedAt": "2027-01-02T13:00:55.979Z",
   "repo": {
     "fullName": "sunsetcomp/Pivo",
     "description": "Pivo — a reworked and optimized fork of VODKA: standalone GTA VI recomp runtime for Windows with a honey launcher, direct game launch and runtime VRAM tuning (GPL-3.0-or-later) · Community: https://fluxer.gg/lwgea7Sl",
@@ -11,7 +11,7 @@
     "defaultBranch": "main",
     "license": "GPL-3.0",
     "createdAt": "2026-12-20T18:11:58Z",
-    "pushedAt": "2027-01-02T12:59:48Z"
+    "pushedAt": "2027-01-02T13:00:04Z"
   },
   "releaseCount": 22,
   "latestRelease": {
@@ -24,9 +24,31 @@
     "packageDownloads": 0,
     "installerDownloads": 0,
     "sourceDownloads": 0,
-    "assetsCount": 0,
-    "packageAssetsCount": 0,
-    "assets": []
+    "assetsCount": 3,
+    "packageAssetsCount": 2,
+    "assets": [
+      {
+        "name": "Pivo-1.11.0-win64.zip",
+        "kind": "installer",
+        "downloads": 0,
+        "sizeMb": 341.5,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.11.0/Pivo-1.11.0-win64.zip"
+      },
+      {
+        "name": "Pivo-Source-1.11.0.zip",
+        "kind": "source",
+        "downloads": 0,
+        "sizeMb": 25.5,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.11.0/Pivo-Source-1.11.0.zip"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "kind": "checksum",
+        "downloads": 0,
+        "sizeMb": 0,
+        "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.11.0/SHA256SUMS.txt"
+      }
+    ]
   },
   "totalDownloads": 1977,
   "packageDownloads": 552,
@@ -43,9 +65,31 @@
       "packageDownloads": 0,
       "installerDownloads": 0,
       "sourceDownloads": 0,
-      "assetsCount": 0,
-      "packageAssetsCount": 0,
-      "assets": []
+      "assetsCount": 3,
+      "packageAssetsCount": 2,
+      "assets": [
+        {
+          "name": "Pivo-1.11.0-win64.zip",
+          "kind": "installer",
+          "downloads": 0,
+          "sizeMb": 341.5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.11.0/Pivo-1.11.0-win64.zip"
+        },
+        {
+          "name": "Pivo-Source-1.11.0.zip",
+          "kind": "source",
+          "downloads": 0,
+          "sizeMb": 25.5,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.11.0/Pivo-Source-1.11.0.zip"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "kind": "checksum",
+          "downloads": 0,
+          "sizeMb": 0,
+          "downloadUrl": "https://github.com/sunsetcomp/Pivo/releases/download/v1.11.0/SHA256SUMS.txt"
+        }
+      ]
     },
     {
       "tag": "v1.10.0",
