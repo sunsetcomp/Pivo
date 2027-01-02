@@ -1,4 +1,5 @@
 import type { BackendPresetId, PresetId, Theme, Values } from './types'
+import { syncWinterFx } from './winter.ts'
 
 export interface ThemeTokenMeta {
   key: string
@@ -371,7 +372,7 @@ export function detectActivePreset(theme: Theme): PresetId {
   const found = ALL_PRESETS.find(
     preset => preset.id !== 'ink' && preset.backendPreset === theme.preset,
   )
-  return found ? found.id : 'ember'
+  return found ? found.id : 'honey'
 }
 
 export function hasCustomTokenOverrides(theme: Theme): boolean {
@@ -431,6 +432,7 @@ export function applyThemeToDocument(theme: Theme): void {
       root.style.removeProperty('--' + key)
     }
   }
+  syncWinterFx(active === 'winter')
 }
 
 export function formatCssTokensSnippet(theme: Theme): string {

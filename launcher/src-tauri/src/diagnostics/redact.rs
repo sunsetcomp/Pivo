@@ -155,7 +155,7 @@ impl Redactor {
                     pattern = format!(r"\b{pattern}\b");
                 }
                 RegexBuilder::new(&pattern)
-                    .case_insensitive(true)
+                    .case_insensitive(name.chars().count() > 4)
                     .build()
                     .ok()
             })
@@ -190,7 +190,14 @@ impl Redactor {
         line = PROFILE.replace_all(&line, "<HOME>").into_owned();
         line = ADDRESS.replace_all(&line, "<ADDRESS>").into_owned();
         for name in &self.names {
-            line = name.replace_all(&line, "<PRIVATE>").into_owned();
+            let next = name
+                .replace_all(&line, |caps: &regex::Captures<'_>| {
+                    let m = caps.get(0).unwrap();
+                    let token = line[..m.start()].ends_with('<') && line[m.end()..].starts_with('>');
+                    Cow::Owned(if token { line[m.range()].to_owned() } else { "<PRIVATE>".to_owned() })
+                })
+                .into_owned();
+            line = next;
         }
         line.retain(|c| !c.is_control());
         line

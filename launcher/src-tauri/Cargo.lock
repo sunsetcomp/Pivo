@@ -2613,7 +2613,7 @@ dependencies = [
 
 [[package]]
 name = "pivo-launcher"
-version = "1.10.0"
+version = "1.11.0"
 dependencies = [
  "anyhow",
  "quick-xml",

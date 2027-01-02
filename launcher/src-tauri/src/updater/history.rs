@@ -254,7 +254,7 @@ mod tests {
                 .into_iter()
                 .map(|i| i.latest_version)
                 .collect::<Vec<_>>(),
-            ["1.5.0", "1.1.0"]
+            ["1.5.3", "1.5.0", "1.1.0", "1.0.0"]
         );
     }
 
@@ -264,7 +264,7 @@ mod tests {
         assert!(info(fixture(tag), Some(tag)).is_ok());
         assert!(info(fixture(tag), Some("v0.5.1")).is_err());
         let mut bad = fixture(tag);
-        bad.assets[1].browser_download_url = format!("https://github.com/sunsetcomp/Pivo/releases/download/{tag}/{CHECKSUMS_NAME}");
+        bad.assets[1].browser_download_url = format!("https://evil.example/releases/download/{tag}/{CHECKSUMS_NAME}");
         assert!(info(bad, Some(tag)).is_err());
         let mut dup = fixture(tag);
         dup.assets.push(fixture(tag).assets.remove(0));
@@ -278,13 +278,13 @@ mod tests {
         for c in "VS_VERSION_INFO\0\0".encode_utf16() {
             exe.extend(c.to_le_bytes());
         }
-        for word in [0xfeef04bdu32, 0x10000, 5, 0, 5, 0] {
+        for word in [0xfeef04bdu32, 0x10000, 65538, 0, 65538, 0] {
             exe.extend(word.to_le_bytes());
         }
-        verify_pair("v5.0.0", core, &exe).unwrap();
-        assert!(verify_pair("v5.0.1", core, &exe).is_err());
+        verify_pair("v1.2.0", core, &exe).unwrap();
+        assert!(verify_pair("v1.2.1", core, &exe).is_err());
         exe[20] = b'f';
-        assert!(verify_pair("v5.0.0", core, &exe).is_err());
+        assert!(verify_pair("v1.2.0", core, &exe).is_err());
         assert!(build_stamp(b"MZ...VODKA-BUILD-ID:dev;").is_err());
     }
 

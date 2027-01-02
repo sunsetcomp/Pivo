@@ -6,7 +6,7 @@ use std::{io::Read, time::Duration};
 
 const MAX_METADATA_BYTES: u64 = 2 * 1024 * 1024;
 const INVALID: &str =
-    "Use owner/repo or an HTTPS repository URL on github.com, github.com or codeberg.org.";
+    "Use owner/repo or an HTTPS repository URL on github.com or codeberg.org.";
 const MALFORMED: &str = "Invalid release metadata.";
 const UNREACHABLE: &str = "Cannot reach the repository host.";
 const TIMEOUT: &str = "Connection timed out.";
@@ -187,15 +187,20 @@ mod tests {
 
     #[test]
     fn normalizes_only_supported_origins_and_revalidates_stored_links() {
-        for host in ["github.com", "codeberg.org"] {
-            let url = format!("https://{host}/my_team/mod.v2");
-            let normalized = normalize_repo(&format!("{url}.git/")).unwrap();
-            assert_eq!(normalized, url);
-            assert_eq!(
-                repository(&normalized).unwrap().endpoint,
-                format!("https://{host}/api/v1/repos/my_team/mod.v2/releases/latest")
-            );
-        }
+        let url = "https://github.com/my-team/mod.v2";
+        let normalized = normalize_repo(&format!("{url}.git/")).unwrap();
+        assert_eq!(normalized, "my-team/mod.v2");
+        assert_eq!(
+            repository(&normalized).unwrap().endpoint,
+            "https://api.github.com/repos/my-team/mod.v2/releases/latest"
+        );
+        let url = "https://codeberg.org/my_team/mod.v2";
+        let normalized = normalize_repo(&format!("{url}.git/")).unwrap();
+        assert_eq!(normalized, url);
+        assert_eq!(
+            repository(&normalized).unwrap().endpoint,
+            "https://codeberg.org/api/v1/repos/my_team/mod.v2/releases/latest"
+        );
         assert_eq!(
             repository("a/b").unwrap().endpoint,
             "https://api.github.com/repos/a/b/releases/latest"

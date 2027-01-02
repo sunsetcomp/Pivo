@@ -56,6 +56,16 @@ fn string(buf: &[u16]) -> OsString {
     OsString::from_wide(&buf[..len])
 }
 
+/// Shell links resolve 8.3 short components while the caller may still hold the
+/// short spelling of the same path (for example under a short TEMP name).
+fn same_path(left: &Path, right: &Path) -> bool {
+    left == right
+        || matches!(
+            (std::fs::canonicalize(left), std::fs::canonicalize(right)),
+            (Ok(a), Ok(b)) if a == b
+        )
+}
+
 pub(crate) fn inspect(path: &Path, exe: &Path) -> Result<Option<Entry>> {
     inspect_file(&File::open(path)?, exe)
 }
@@ -83,7 +93,7 @@ fn inspect_file(file: &File, exe: &Path) -> Result<Option<Entry>> {
             link.GetArguments(&mut args)?;
             link.GetDescription(&mut description)?;
         }
-        if Path::new(&string(&target)) != exe {
+        if !same_path(Path::new(&string(&target)), exe) {
             return Ok(None);
         }
         let args = string(&args);
@@ -102,9 +112,9 @@ fn inspect_file(file: &File, exe: &Path) -> Result<Option<Entry>> {
             link.GetWorkingDirectory(&mut folder)?;
             link.GetIconLocation(&mut icon, &mut index)?;
             let flags = link.cast::<IShellLinkDataList>()?.GetFlags()?;
-            Ok((Path::new(&string(&icon)) == exe
+            Ok((same_path(Path::new(&string(&icon)), exe)
                 && index == 0
-                && Some(Path::new(&string(&folder))) == exe.parent()
+                && exe.parent().is_some_and(|parent| same_path(Path::new(&string(&folder)), parent))
                 && link.GetHotkey()? == 0
                 && link.GetShowCmd()? == SW_SHOWNORMAL
                 && flags & SLDF_RUNAS_USER.0 as u32 == 0)

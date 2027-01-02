@@ -246,7 +246,7 @@ fn safe_issue_form_is_allowlisted_and_contains_no_report_data() {
     let url = reqwest::Url::parse(ISSUE_URL).unwrap();
     assert_eq!(url.scheme(), "https");
     assert_eq!(url.host_str(), Some("github.com"));
-    assert_eq!(url.path(), "/skuza-oss/pivo/issues/new");
+    assert_eq!(url.path(), "/sunsetcomp/Pivo/issues/new");
     let fields: std::collections::HashMap<_, _> = url.query_pairs().collect();
     assert_eq!(fields.len(), 4);
     assert_eq!(fields["template"], "bug_report.yml");

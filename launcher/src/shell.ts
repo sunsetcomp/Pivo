@@ -54,6 +54,7 @@ import {
 } from './palette'
 import { changePath, pickPath, refreshReady } from './paths'
 import { refreshSettings, saveConfig, scheduleColorSave } from './persistence'
+import { refreshWinterFx } from './winter.ts'
 import {
   dlssFgStackState,
   el,
@@ -362,7 +363,7 @@ function drawPaletteDrawer(): void {
 
   if (resetBtn) {
     resetBtn.textContent = custom ? t('Reset Overrides') : t('Reset Default')
-    resetBtn.disabled = !custom && activePreset === 'ember'
+    resetBtn.disabled = !custom && activePreset === 'honey'
   }
 }
 
@@ -406,7 +407,7 @@ function applyTokenColorChange(tokenKey: string, hexValue: string, fromCoreAccen
   const resetBtn = el<HTMLButtonElement>('palette-reset-btn')
   if (resetBtn) {
     resetBtn.textContent = custom ? t('Reset Overrides') : t('Reset Default')
-    resetBtn.disabled = !custom && activePreset === 'ember'
+    resetBtn.disabled = !custom && activePreset === 'honey'
   }
 
   scheduleColorSave()
@@ -815,7 +816,7 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'palette-reset': {
       const activePreset = detectActivePreset(state.config.theme)
       const custom = hasCustomTokenOverrides(state.config.theme)
-      state.config.theme = custom ? buildThemeForPreset(activePreset) : buildThemeForPreset('ember')
+      state.config.theme = custom ? buildThemeForPreset(activePreset) : buildThemeForPreset('honey')
       applyThemeToDocument(state.config.theme)
       drawPaletteDrawer()
       updatePaletteTrigger()
@@ -1083,6 +1084,7 @@ function mountShell(): void {
         <button type="button" class="btn sm primary" data-action="palette-copy">${icons.copy}<span>${tx('Copy CSS Tokens')}</span></button>
       </div>
     </aside>`
+  refreshWinterFx()
 
   if (state.coreMismatch) drawCoreMismatch()
   el<HTMLInputElement>('play-after')!.onchange = event => {

@@ -1,3 +1,16 @@
+## 1.11.0 — 2027-01-02
+
+### Added
+- **Winter palette effects:** switching the launcher to the Winter theme now adds glowing garlands with colour-cycling bulbs across the top of the window and soft falling snowflakes on a background canvas; decoration stays behind the interface, ignores pointer input and skips animation when reduced motion is requested.
+
+### Fixed
+- **Theme reset:** Reset Default in Palette Studio and Settings now returns to Honey (the launcher default) instead of the legacy Ember palette.
+- **Diagnostics privacy:** short computer/user names no longer corrupt placeholder tokens or ordinary words in copied reports; long names are still scrubbed.
+- **Game autodetect:** the automatic game-folder search is skipped in launcher test builds, so saved empty paths are no longer overwritten while tests run.
+- **Desktop shortcut:** shortcut checks now accept the launcher started through an 8.3 short path and correctly report the existing quick-play shortcut.
+- **Update history:** rollback checks match the current release number and repository host, and mirrored checksum links are validated strictly.
+- **Runtime:** the runtime reports version 1.11.0 to match the launcher.
+
 ## 1.10.0 — 2026-12-30
 
 ### Changed

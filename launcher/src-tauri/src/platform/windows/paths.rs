@@ -36,7 +36,7 @@ pub fn initial(base: &Path) -> Config {
                 .find(|dir| dir.join(GAME_EXE).is_file())
                 .map(Path::to_owned)
         })
-        .or_else(find_game_dir)
+        .or_else(|| (!cfg!(test)).then(find_game_dir).flatten())
         .unwrap_or_default();
     let larp_exe = [beside, cwd.as_deref(), Some(game_dir.as_path())]
         .into_iter()

@@ -604,7 +604,8 @@ impl Config {
                     .ok()
                     .and_then(|exe| exe.parent().map(Path::to_owned));
                 let mut dirty = crate::platform::migrate_core(&mut config.paths, beside.as_deref());
-                if config.paths.game_dir.as_os_str().is_empty()
+                if !cfg!(test)
+                    && config.paths.game_dir.as_os_str().is_empty()
                     && let Some(found) = crate::platform::find_game_dir()
                 {
                     eprintln!("Detected game folder: {}", found.display());
@@ -1332,7 +1333,7 @@ mod tests {
         assert_eq!(loaded.launch.mip_bias, None);
         assert_eq!(loaded.launch.card_budget, None);
         assert_eq!(loaded.launch.dstorage_cache_gb, None);
-        assert_eq!(loaded.theme.preset, "ember");
+        assert_eq!(loaded.theme.preset, "honey");
         assert_eq!(loaded.theme.colors.len(), 1);
         assert_eq!(loaded.theme.colors["bg"], "#123abc");
         assert!(loaded.launch.rain_fix);
